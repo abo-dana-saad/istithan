@@ -62,6 +62,7 @@ nav.tabs .bdg{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);backg
 .it.pe{border-inline-start:5px solid var(--acc)}
 .dg{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-weight:700;font-size:.9rem}.dg small{color:#fff;opacity:.85;font-weight:500}
 .it.dd{grid-template-columns:1fr}.it.dd>.row{justify-content:flex-end}@media(min-width:700px){.it.dd{grid-template-columns:1fr auto}}
+.rk{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--zebra);border:1px solid var(--bd);font-weight:800;color:var(--pri);font-size:.85rem}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}.it.ok{border-inline-start:5px solid var(--ok)}.it.no{border-inline-start:5px solid var(--ex);opacity:.75}
 .grp{margin:12px 0 6px;font-weight:700;color:var(--pri);display:flex;gap:8px;align-items:center}
 .grp small{color:var(--mut);font-weight:500}
@@ -174,9 +175,10 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
     <div class="kp" id="kpis"></div>
   </div>
   <div class="card"><h2>حسب الإدارة والشهر</h2><div class="tw"><table id="tdm"></table></div></div>
-  <div class="card"><h2>الأكثر استئذانًا في كل إدارة</h2><div id="tops"></div></div>
+  <div class="card"><h2>الأكثر استئذانًا</h2>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px"><select id="tp"></select><select id="tdp"></select><select id="tty"><option value="">كل الأنواع</option><option value="1">خروج مبكر</option><option value="0">حضور متأخر</option></select></div>
+    <div id="tops"></div></div>
   <div class="card"><h2>تجاوزوا الحد هذا الشهر</h2><div id="over"></div></div>
-  <div class="card"><h2>الموظفون حسب الشهر</h2><div class="row" style="margin-bottom:8px"><select id="sd" style="max-width:240px"></select></div><div class="tw"><table id="tem"></table></div></div>
 </section>
 
 <!-- admin: settings -->
@@ -364,18 +366,28 @@ function drawStat(){
   const thisM=A.filter(r=>r.d.slice(0,7)===mNow).length,pend=D.recs.filter(r=>r.st===PEND).length,lastM=+D.today.slice(5,7);
   $('kpis').innerHTML=`<div><b>${A.length}</b><small>معتمد في ${YEAR}</small></div><div><b>${YEAR===D.today.slice(0,4)?thisM:'—'}</b><small>هذا الشهر</small></div><div><b>${A.filter(r=>tyI(r.ty)===0).length}</b><small>حضور متأخر</small></div><div><b>${A.filter(r=>tyI(r.ty)===1).length}</b><small>خروج مبكر</small></div><div><b>${pend}</b><small>بانتظار الاعتماد</small></div><div><b>${(A.length/(YEAR===D.today.slice(0,4)?lastM:12)).toFixed(1)}</b><small>متوسط الشهر</small></div>`;
   $('tdm').innerHTML=`<thead><tr><th>الإدارة</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${allDeps.map(d=>{const a=byDM[d]||Array(12).fill(0);return`<tr><td class="l"><b>${esc(d)}</b></td>${a.map(v=>`<td>${v||''}</td>`).join('')}<td><b>${a.reduce((x,y)=>x+y,0)}</b></td></tr>`}).join('')}<tr class="tot"><td class="l">المجموع</td>${tot.map(v=>`<td>${v||''}</td>`).join('')}<td>${A.length}</td></tr></tbody>`;
-  const byE={};A.forEach(r=>{byE[r.n]=byE[r.n]||{n:r.n,d:r.dep,c:0};byE[r.n].c++});
-  $('tops').innerHTML=allDeps.map(d=>{const t=Object.values(byE).filter(x=>x.d===d).sort((a,b)=>b.c-a.c).slice(0,3);return`<div class="grp">${esc(d)}</div>${t.length?t.map((x,i)=>`<div class="it"><div><b>${i+1}. ${esc(x.n)}</b></div><span class="chip c-n">${x.c} استئذان</span></div>`).join(''):'<p class="note">لا يوجد.</p>'}`}).join('');
+  drawTops(A,allDeps,lim);
   const cm={};D.recs.filter(r=>r.st===OK&&r.d.slice(0,7)===mNow).forEach(r=>{cm[r.n]=(cm[r.n]||0)+1});
   const ov=Object.entries(cm).filter(([,c])=>lim&&c>lim).sort((a,b)=>b[1]-a[1]);
   $('over').innerHTML=!lim?'<p class="note">لم يُحدَّد حد شهري. يمكنك تحديده من «الإعدادات».</p>':ov.length?ov.map(([n,c])=>`<div class="it no" style="opacity:1"><div><b>${esc(n)}</b><small>${esc(empOf(n)?.d||'')}</small></div><span class="chip c-no">${c} من ${lim}</span></div>`).join(''):`<p class="note ok-t">✓ لا أحد تجاوز الحد (${lim}) هذا الشهر.</p>`;
-  fillSel($('sd'),allDeps.map(x=>[x,x]),'كل الإدارات',$('sd').value);const sd=$('sd').value;
-  const em=D.emps.filter(e=>!sd||e.d===sd).map(e=>e.n);Object.values(byE).forEach(x=>{if((!sd||x.d===sd)&&!em.includes(x.n))em.push(x.n)});
-  const byEM={};A.forEach(r=>{byEM[r.n]=byEM[r.n]||Array(12).fill(0);byEM[r.n][+r.d.slice(5,7)-1]++});
-  em.splice(0,em.length,...em.filter(n=>byEM[n]).sort((a,b)=>byEM[b].reduce((x,y)=>x+y,0)-byEM[a].reduce((x,y)=>x+y,0)));
-  $('tem').innerHTML=`<thead><tr><th>الموظف</th>${MON.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${em.map(n=>{const a=byEM[n]||Array(12).fill(0);return`<tr><td class="l">${esc(n)}</td>${a.map(v=>`<td class="${lim&&v>lim?'hot':''}">${v||''}</td>`).join('')}<td><b>${a.reduce((x,y)=>x+y,0)}</b></td></tr>`}).join('')||'<tr><td colspan="14">لا توجد استئذانات معتمدة.</td></tr>'}</tbody>`;
 }
-$('sy').addEventListener('change',async()=>{YEAR=$('sy').value;await load()});$('sd').addEventListener('change',drawStat);
+$('sy').addEventListener('change',async()=>{YEAR=$('sy').value;await load()});
+let TALL=false;
+function drawTops(A,allDeps,lim){
+  const pm=$('tp').value,pd=$('tdp').value,pt=$('tty').value;
+  fillSel($('tp'),MON.map((m,i)=>[String(i+1).padStart(2,'0'),m]),'السنة كاملة',pm);
+  fillSel($('tdp'),allDeps.map(x=>[x,x]),'كل الإدارات',pd);
+  const R=A.filter(r=>(!pm||r.d.slice(5,7)===pm)&&(!pd||r.dep===pd)&&(pt===''||tyI(r.ty)===+pt)),by={};
+  R.forEach(r=>{const x=by[r.n]=by[r.n]||{n:r.n,d:r.dep,c:0,t:[0,0]};x.c++;x.t[tyI(r.ty)]++});
+  const L=Object.values(by).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'ar'));let rk=0,prev=-1;L.forEach((x,i)=>{if(x.c!==prev){rk=i+1;prev=x.c}x.r=rk});
+  const show=TALL?L:L.filter(x=>x.r<=10),hot=x=>pm&&lim&&x.c>lim;
+  $('tops').innerHTML=L.length?show.map(x=>`<div class="it"${hot(x)?' style="border-inline-start:5px solid var(--ex)"':''}><div style="display:flex;gap:10px;align-items:center"><span class="rk">${x.r}</span><div><b>${esc(x.n)}</b>${pd?'':`<small style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:${dcol(x.d)};width:9px;height:9px"></span>${esc(x.d)}</small>`}</div></div>
+    <div style="text-align:center"><span class="chip ${hot(x)?'c-no':'c-n'}" style="font-size:.9rem">${x.c}${hot(x)?' من '+lim:''}</span>${pt===''&&x.t[0]&&x.t[1]?`<small style="display:block;color:var(--mut);font-size:.72rem;margin-top:2px">تأخر ${x.t[0]} · خروج ${x.t[1]}</small>`:''}</div></div>`).join('')
+    +(L.length>show.length||TALL&&L.length>10?`<button class="btn gh sm" id="tall" style="width:100%">${TALL?'عرض أقل':'عرض الكل ('+L.length+')'}</button>`:'')
+    :'<p class="note">لا توجد استئذانات معتمدة بهذه الاختيارات.</p>';
+}
+['tp','tdp','tty'].forEach(i=>$(i).addEventListener('change',()=>{TALL=false;drawStat()}));
+$('tops').addEventListener('click',e=>{if(e.target.id==='tall'){TALL=!TALL;drawStat()}});
 
 /* settings */
 let DI=null,EI=null;
