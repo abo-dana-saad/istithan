@@ -287,11 +287,11 @@ addEventListener('hashchange',()=>{if(/^#(admin|s)-/.test(location.hash))locatio
 
 /* ================= ADMIN ================= */
 let D=null,PAGE='req',YEAR=null,QD=null,QT=0;
-const Y0=2027,curY=t=>String(Math.max(Y0,+String(t||ymd(new Date())).slice(0,4)));
+const Y0=2027,curY=t=>String(Math.max(Y0,+String(t||ymd(new Date())).slice(0,4))),nowY=t=>String(t||ymd(new Date())).slice(0,4);
 try{D=JSON.parse(ls.get(CK)||'null')}catch(e){}
 const today=()=>D&&D.today||ymd(new Date());
-async function load(quiet){try{const r=await gs({a:'ad_get',ak:AK,year:YEAR||curY(today())});if(r.err){toast(errT(r),5000);if(r.err==='auth')$('gate').hidden=false;return false}
-    D=r;ls.set(CK,JSON.stringify(D));if(!YEAR)YEAR=curY(D.today);if(!QD)QD=D.today;render();return true}
+async function load(quiet){try{const r=await gs({a:'ad_get',ak:AK,year:YEAR||nowY(today())});if(r.err){toast(errT(r),5000);if(r.err==='auth')$('gate').hidden=false;return false}
+    D=r;ls.set(CK,JSON.stringify(D));if(!YEAR)YEAR=nowY(D.today);if(!QD)QD=D.today;render();return true}
   catch(e){if(!quiet)toast('لا يوجد اتصال، تُعرض آخر بيانات محفوظة',4000);render();return false}}
 const deptsN=()=>(D?.depts||[]).map(x=>x.name);
 const DCOL=['#4c2a85','#0f7c86','#c2610c','#1b7a4c','#b2352e','#2b6cb0','#8e44ad','#9a6b00','#d63384','#3d5a80','#5f7067','#6f42c1','#0d9488','#a16207','#be123c','#1e3a8a'];
@@ -657,7 +657,7 @@ $('refr').addEventListener('click',async()=>{const b=$('refr');b.disabled=true;b
 if(MODE==='sv'){try{const mf={name:'استئذان الموظفين',short_name:'الاستئذان',id:'/istithan/?sv',start_url:APP+'#s-'+SK,scope:APP,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f4f2f9',theme_color:'#4c2a85',
   icons:[{src:APP+'icon-192.png',sizes:'192x192',type:'image/png'},{src:APP+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   document.querySelector('link[rel=manifest]').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}loadSv()}
-else if(MODE==='admin'){if(D){YEAR=curY(D.today);QD=D.today}render();load(true);setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('.dlg.on'))load(true)},60000);
+else if(MODE==='admin'){if(D){YEAR=nowY(D.today);QD=D.today}render();load(true);setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('.dlg.on'))load(true)},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(true)})}
 else render();
 </script>
