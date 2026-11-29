@@ -204,11 +204,6 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
     <div class="row"><input id="lim" type="number" min="0" max="31" style="max-width:100px"><button class="btn sm" id="limsave">حفظ</button></div>
     <p class="note">يُنبَّه المشرف وتُميَّز الأرقام عند تجاوز هذا العدد في الشهر. اكتب 0 لإيقاف التنبيه.</p>
   </div>
-  <div class="card" id="testc">
-    <h2>السجلات قبل 2027</h2>
-    <p class="note">الإحصاءات تبدأ من 2027. يمكن عرض ما سُجّل قبلها باختيار سنته من قائمة السنة في الإحصاءات، أو حذفه كله من هنا.</p>
-    <button class="btn dn sm" id="tdel">حذف كل السجلات قبل 2027</button>
-  </div>
   <div class="card">
     <h2>رابط الإدارة</h2>
     <p class="note">افتحه في جوالك أو أي جهاز آخر لك. <b class="bad-t">لا ترسله لأحد</b>؛ لأنه يمنح جميع الصلاحيات.</p>
@@ -439,15 +434,6 @@ $('esave').addEventListener('click',async()=>{const n=norm($('en').value);if(n.l
 $('edel').addEventListener('click',async()=>{const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';
   D.emps.splice(EI,1);$('edlg').classList.remove('on');if(await saveLists())toast('حُذف الموظف. سجلاته السابقة تبقى في السجل')});
 $('limsave').addEventListener('click',async()=>{D.limit=Math.max(0,Math.round(+$('lim').value||0));if(await saveLists())toast(D.limit?`الحد الشهري: ${D.limit}`:'أُوقف تنبيه الحد')});
-$('tdel').addEventListener('click',async()=>{const b=$('tdel');b.disabled=true;
-  try{const ys=[];for(let y=+D.today.slice(0,4);y>=2024&&y<Y0;y--)ys.push(String(y));let ids=[];
-    for(const y of ys){const r=await gs({a:'ad_get',ak:AK,year:y});if(r.recs)ids.push(...r.recs.filter(x=>x.d<Y0+'-01-01').map(x=>x.id))}
-    ids=[...new Set(ids)];
-    if(!ids.length){toast('لا توجد سجلات قبل 2027');return}
-    if(b.dataset.n!==String(ids.length)){b.dataset.n=ids.length;b.textContent=`تأكيد حذف ${ids.length} سجل نهائيًا`;toast('اضغط الزر مرة أخرى للتأكيد. الحذف لا يمكن التراجع عنه',5000);return}
-    let n=0;for(const id of ids){const r=await gs({a:'ad_del',ak:AK,id}).catch(()=>({}));if(r.ok)n++;$('tdel').textContent=`جارٍ الحذف… ${n} من ${ids.length}`}
-    delete b.dataset.n;b.textContent='حذف كل السجلات قبل 2027';await load(true);toast(`✓ حُذف ${n} سجل`,4000)}
-  finally{b.disabled=false}});
 $('admsh').addEventListener('click',()=>share('رابط إدارة الاستئذان','رابط إدارة الاستئذان (خاص – لا تشاركه)',APP+'#admin-'+AK));
 $('unlink').addEventListener('click',()=>{const b=$('unlink');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}ls.del(AKK);ls.del(CK);location.replace(location.pathname)});
 async function share(title,text,url){if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}
