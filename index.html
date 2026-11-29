@@ -118,6 +118,36 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
 .tbtn button small{display:block;font-weight:500;font-size:.78rem;opacity:.9}
 .tbtn button:disabled{cursor:default;opacity:.85}
 .ok-t{color:var(--ok);font-weight:700}.bad-t{color:var(--ex);font-weight:700}
+
+#rep{max-width:1000px;margin:0 auto;padding:12px 12px 90px}
+body.repon .hero,body.repon nav.tabs,body.repon main{display:none!important}
+body.repon{padding-bottom:0;background:#e9eef0}
+.rtool{position:sticky;top:0;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px;margin-bottom:12px;box-shadow:var(--sh);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rtool select{width:auto}
+.rpap{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:22px 24px;box-shadow:var(--sh);color:#14232a}
+.rhd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:3px solid var(--pri);padding-bottom:8px;margin-bottom:12px;flex-wrap:wrap}
+.rhd h1{margin:0;font-size:1.3rem;color:var(--pri)}.rhd p{margin:0;color:var(--mut);font-size:.82rem}
+.rkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:10px}
+.rkp div{border:1px solid var(--bd);border-radius:8px;padding:5px 8px;text-align:center}.rkp b{display:block;font-size:1.15rem}.rkp small{color:var(--mut);font-size:.75rem}
+.rins{background:#f3f8f9;border-inline-start:4px solid var(--acc);padding:6px 10px;border-radius:6px;font-size:.88rem;margin:0 0 12px}
+.rch{margin-bottom:14px;break-inside:avoid}
+.rch h3{margin:0 0 2px;font-size:.98rem;color:var(--pri)}.rch p{margin:0 0 6px;font-size:.78rem;color:var(--mut)}
+.brow{display:grid;grid-template-columns:minmax(110px,170px) 1fr 104px;gap:8px;align-items:center;margin:4px 0}
+.brow .nm{font-size:.82rem;font-weight:600;line-height:1.25}
+.btr{display:flex;height:22px;background:#f1f4f5;border-radius:4px;overflow:hidden}
+.sg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;overflow:hidden;white-space:nowrap}
+.sg.s0{background:var(--t1)}.sg.s1{background:var(--t2)}.sg.s2{background:#9aa7ab}
+.brow .vl{font-size:.82rem;font-weight:700}.brow .vl small{display:block;font-weight:500;color:var(--mut);font-size:.7rem}
+.rlg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;margin:2px 0 8px}.rlg span{display:inline-flex;gap:5px;align-items:center}.rlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.rtb th{font-size:.74rem;padding:5px 4px;white-space:normal;line-height:1.25}.rtb td{font-size:.8rem;padding:4px}
+.rft{margin-top:10px;font-size:.74rem;color:var(--mut);border-top:1px solid var(--bd);padding-top:6px}
+@media(max-width:600px){.rpap{padding:12px}.brow{grid-template-columns:90px 1fr 78px;gap:5px}.brow .nm{font-size:.72rem}}
+@media print{@page{size:A4 portrait;margin:9mm}
+ body{background:#fff!important;padding:0!important}
+ body>*:not(#rep){display:none!important}#rep{padding:0;max-width:none}.rtool{display:none!important}
+ .rpap{border:0;box-shadow:none;padding:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html{font-size:12.5px}.rch{margin-bottom:8px}.brow{margin:2px 0;grid-template-columns:150px 1fr 100px}.btr{height:17px}.brow .vl{line-height:1.15}.tw{overflow:visible}.rkp div{padding:3px 6px}.rhd{margin-bottom:8px}.rins{margin-bottom:8px}.rtb td{padding:3px}.rk{min-width:22px;height:22px}.toast{display:none!important}}
 </style>
 </head>
 <body>
@@ -172,7 +202,7 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
 <!-- admin: stats -->
 <section class="page" id="p-stat" hidden>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">الإحصاءات</h2><div class="row"><select id="sy" style="width:auto"></select><button class="btn" id="xls">⬇ تنزيل Excel</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">الإحصاءات</h2><div class="row"><select id="sy" style="width:auto"></select><button class="btn gh" id="repb">📊 التقرير</button><button class="btn" id="xls">⬇ تنزيل Excel</button></div></div>
     <p class="note">تُحتسب الاستئذانات المعتمدة فقط.</p>
     <p class="note" id="snote" hidden></p>
     <div class="kp" id="kpis"></div>
@@ -214,6 +244,10 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
 <!-- supervisor -->
 <section class="page" id="p-sv" hidden><div id="svb"></div></section>
 </main>
+<div id="rep" hidden>
+  <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><select id="rpm"></select><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
+  <div class="rpap" id="rpap"></div>
+</div>
 
 <div class="dlg" id="edlg"><div class="card">
   <h2 id="edt">موظف</h2>
@@ -397,6 +431,46 @@ function drawTops(A,allDeps,lim){
 ['tp','tdp','tty'].forEach(i=>$(i).addEventListener('change',()=>{TALL=false;drawStat()}));
 $('tops').addEventListener('click',e=>{if(e.target.id==='tall'){TALL=!TALL;drawStat()}});
 
+
+/* report */
+let RM='';
+function openRep(){RM=$('tp').value||'';$('rep').hidden=false;document.body.classList.add('repon');drawRep();scrollTo(0,0)}
+function closeRep(){$('rep').hidden=true;document.body.classList.remove('repon');render()}
+function drawRep(){
+  if($('rep').hidden||!D)return;
+  const ys=[];for(let y=+curY(D.today);y>=Y0;y--)ys.push([String(y),String(y)]);if(+D.today.slice(0,4)<Y0)ys.push([D.today.slice(0,4),D.today.slice(0,4)]);fillSel($('rpy'),ys,null,YEAR);
+  fillSel($('rpm'),MON.map((m,i)=>[String(i+1).padStart(2,'0'),m]),'السنة كاملة',RM);
+  const A=approved().filter(r=>!RM||r.d.slice(5,7)===RM),T=A.length;
+  const ec={};(D.emps||[]).filter(e=>e.a).forEach(e=>ec[e.d]=(ec[e.d]||0)+1);
+  const by={};deptsN().forEach(d=>by[d]={d,c:0,t:[0,0,0]});
+  A.forEach(r=>{const x=by[r.dep]=by[r.dep]||{d:r.dep,c:0,t:[0,0,0]};x.c++;x.t[tyI(r.ty)]++});
+  const L=Object.values(by),HO=L.some(x=>x.t[2]),TT=[0,1,2].map(i=>L.reduce((s,x)=>s+x.t[i],0)),E=L.reduce((s,x)=>s+(ec[x.d]||0),0);
+  L.forEach(x=>{x.e=ec[x.d]||0;x.p=T?x.c/T*100:0;x.a=x.e?Math.round(x.c/x.e*10)/10:null});
+  const rank=(k)=>{let rk=0,pv=null;[...L].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k]).forEach((x,i)=>{if(x[k]!==pv){rk=i+1;pv=x[k]}x[k+'R']=rk})};rank('c');rank('a');
+  const f1=v=>(Math.round(v*10)/10).toLocaleString('en',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const per=RM?`${MON[+RM-1]} ${YEAR}`:`عام ${YEAR}`;
+  const lg=`<div class="rlg"><span><i style="background:var(--t1)"></i>حضور متأخر</span><span><i style="background:var(--t2)"></i>خروج مبكر</span>${HO?'<span><i style="background:#9aa7ab"></i>غير مصنّف (من الملف السابق)</span>':''}</div>`;
+  const bars=(rows,val,scale,lab,inner)=>rows.map(x=>{const v=val(x);return`<div class="brow"><div class="nm">${esc(x.d)}</div><div class="btr">${v==null?'':[0,1,2].map(i=>{const w=scale?inner(x,i)/scale*100:0;return x.t[i]&&w>0?`<span class="sg s${i}" style="width:${w}%" title="${TSH[i]||''}">${w>=7?inner.lab(x,i):''}</span>`:''}).join('')}</div><div class="vl">${lab(x)}</div></div>`}).join('');
+  const R1=[...L].sort((a,b)=>b.c-a.c),m1=Math.max(1,...L.map(x=>x.c));
+  const in1=(x,i)=>x.t[i];in1.lab=(x,i)=>x.t[i];
+  const R2=[...L].sort((a,b)=>(b.a??-1)-(a.a??-1)),m2=Math.max(0.1,...L.map(x=>x.a||0));
+  const in2=(x,i)=>x.e?x.t[i]/x.e:0;in2.lab=(x,i)=>f1(x.t[i]/x.e);
+  const top1=R1[0],top2=R2.find(x=>x.a!=null);
+  const ins=T&&top1&&top2?(top1.d===top2.d?`<b>${esc(top1.d)}</b> الأعلى في مجموع الاستئذانات وفي متوسطها لكل موظف معًا.`:`أعلى إدارة في مجموع الاستئذانات: <b>${esc(top1.d)}</b> (${f1(top1.p)}٪)، لكن الأعلى نسبةً إلى عدد موظفيها: <b>${esc(top2.d)}</b> (${f1(top2.a)} لكل موظف).`):'';
+  $('rpap').innerHTML=`<div class="rhd"><div><h1>تقرير الاستئذان — ${per}</h1><p>${esc(document.title)}</p></div><p>تاريخ الإعداد: ${hj(D.today,'dmy')} الموافق ${D.today.split('-').reverse().join('/')}م</p></div>
+  ${T?`<div class="rkp"><div><b>${T}</b><small>إجمالي الاستئذانات</small></div><div><b>${TT[0]}</b><small>حضور متأخر</small></div><div><b>${TT[1]}</b><small>خروج مبكر</small></div>${HO?`<div><b>${TT[2]}</b><small>غير مصنّف</small></div>`:''}<div><b>${E}</b><small>عدد الموظفين</small></div><div><b>${E?f1(T/E):'—'}</b><small>متوسط لكل موظف</small></div></div>
+  ${ins?`<p class="rins">${ins}</p>`:''}
+  <div class="rch"><h3>١) نسبة كل إدارة من المجموع العام</h3><p>طول العمود يمثّل عدد استئذانات الإدارة، مقسّمًا حسب النوع.</p>${lg}${bars(R1,x=>x.c,m1,x=>`${f1(x.p)}٪<small>${x.c} استئذانًا</small>`,in1)}</div>
+  <div class="rch"><h3>٢) متوسط الاستئذان لكل موظف في الإدارة</h3><p>عدد استئذانات الإدارة مقسومًا على عدد موظفيها؛ لمقارنة الإدارات مقارنةً عادلة بصرف النظر عن حجمها.</p>${lg}${bars(R2,x=>x.a,m2,x=>x.a==null?'<small>لا يوجد موظفون</small>':`${f1(x.a)}<small>لكل موظف (${x.e})</small>`,in2)}</div>
+  <div class="rch"><h3>٣) ترتيب الإدارات</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>المجموع</th><th>النسبة من المجموع</th><th>الترتيب حسب المجموع</th><th>لكل موظف</th><th>الترتيب حسب الموظف</th></tr></thead><tbody>
+  ${R1.map(x=>`<tr><td class="l"><b>${esc(x.d)}</b></td><td>${x.e||'—'}</td><td>${x.t[0]}</td><td>${x.t[1]}</td>${HO?`<td>${x.t[2]}</td>`:''}<td><b>${x.c}</b></td><td>${f1(x.p)}٪</td><td><span class="rk">${x.cR||'—'}</span></td><td>${x.a==null?'—':f1(x.a)}</td><td>${x.aR?`<span class="rk">${x.aR}</span>`:'—'}</td></tr>`).join('')}
+  <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${TT[0]}</td><td>${TT[1]}</td>${HO?`<td>${TT[2]}</td>`:''}<td>${T}</td><td>100٪</td><td></td><td>${E?f1(T/E):'—'}</td><td></td></tr></tbody></table></div></div>`
+  :'<p class="note" style="text-align:center;padding:30px">لا توجد استئذانات معتمدة في هذه الفترة.</p>'}
+  <div class="rft">تُحتسب الاستئذانات المعتمدة فقط. عدد الموظفين حسب قائمة الموظفين الحالية في التطبيق.${HO?` يشمل ${TT[2]} استئذانًا من أرصدة الملف السابق غير مصنّفة حسب النوع.`:''}</div>`;
+}
+$('repb').addEventListener('click',openRep);$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
+$('rpm').addEventListener('change',()=>{RM=$('rpm').value;drawRep()});
+$('rpy').addEventListener('change',async()=>{YEAR=$('rpy').value;await load();drawRep()});
 /* settings */
 let DI=null,EI=null;
 function drawSet(){
