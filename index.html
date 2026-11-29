@@ -243,6 +243,7 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
   <div id="imby" style="display:grid;gap:6px;margin:6px 0"></div><div id="imprev" style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0"></div>
   <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="imrep" style="width:20px;height:20px;min-height:0"> استبدال القائمة الحالية بالكامل</label>
   <p class="note" id="imnote"></p><div class="row"><button class="btn" id="imok">استيراد</button><button class="btn gh" id="imcan">إلغاء</button></div></div></div>
+<div class="dlg" id="qdlg"><div class="card"><h2 id="qdt"></h2><div id="qdm" class="note" style="font-size:.95rem;color:var(--tx)"></div><div class="row"><button class="btn ok" id="qok">نعم، أبلغ الإدارة</button><button class="btn gh" id="qno">رجوع لإكمال الرصد</button></div></div></div>
 <div class="dlg" id="cdlg"><div class="card"><h2 id="cdt"></h2><p class="note" id="cdd" style="margin:0"></p><div class="tbtn" id="cbt"></div><button class="btn gh" id="cok" style="width:100%">تم</button></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo" hidden>تراجع</button></div>
 
@@ -268,7 +269,7 @@ const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);retu
 const dayName=s=>DAYS[new Date(s+'T12:00:00').getDay()];
 const fmtD=s=>{const d=new Date(s+'T12:00:00');return `${dayName(s)} ${d.getDate()} ${MON[d.getMonth()]}`};
 const weekOf=s=>{const d=+s.slice(8,10);return d<=7?1:d<=14?2:d<=21?3:4};
-const ERR={future:'لا يمكن تسجيل استئذان ليوم لم يأتِ بعد',auth:'الرابط غير صالح أو تم تغييره',dup:'مسجّل له استئذان في هذا التاريخ مسبقًا',date:'التاريخ غير مقبول',nf:'الموظف غير موجود',decided:'تم البت فيه من الإدارة ولا يمكن حذفه',server:'خطأ في الخادم',bad:'طلب غير صالح'};
+const ERR={old:'لا يمكن التسجيل أو التعديل في أسبوع سابق للأسبوع الماضي، ويُرجى التواصل مع الإدارة',future:'لا يمكن تسجيل استئذان ليوم لم يأتِ بعد',auth:'الرابط غير صالح أو تم تغييره',dup:'مسجّل له استئذان في هذا التاريخ مسبقًا',date:'التاريخ غير مقبول',nf:'الموظف غير موجود',decided:'تم البت فيه من الإدارة ولا يمكن حذفه',server:'خطأ في الخادم',bad:'طلب غير صالح'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
 /* ---------- mode ---------- */
@@ -581,10 +582,10 @@ function renderSv(){$('gate').hidden=true;$('tabs').style.display='none';$('refr
   const days=[0,1,2,3,4].map(i=>addD(SV.w,i)),m=days[4].slice(0,7),lim=+SV.limit||0,q=norm(($('svq')||{}).value||'');
   const d0=new Date(days[0]+'T12:00:00'),d4=new Date(days[4]+'T12:00:00');
   const wr=SV.recs.filter(r=>r.d>=days[0]&&r.d<=days[4]&&r.st!==NO),done=(SV.done||'').slice(0,10)===SV.w;
-  const nextOk=addD(SV.w,7)<=SV.today;
+  const nextOk=addD(SV.w,7)<=SV.today,minW=SV.minDay||addD(wkStart(SV.today),-7),prevOk=addD(SV.w,-7)>=minW;
   b.innerHTML=`<div class="card"><h2>${esc(SV.dept)}</h2>
     <p class="note">اضغط على خانة اليوم أمام الموظف، ثم اختر <b>حضور متأخر</b> أو <b>خروج مبكر</b>. يُحفظ كل تسجيل فورًا ويصل إلى الإدارة.</p>
-    <div class="wk"><button class="btn gh sm" data-w="-7" title="الأسبوع السابق">›</button><b>أسبوع ${d0.getDate()} ${MON[d0.getMonth()]} – ${d4.getDate()} ${MON[d4.getMonth()]}${SV.w===wkStart(SV.today)?' (الحالي)':''}</b><button class="btn gh sm" data-w="7" title="الأسبوع التالي"${nextOk?'':' disabled'}>‹</button></div>
+    <div class="wk"><button class="btn gh sm" data-w="-7" title="الأسبوع السابق"${prevOk?'':' disabled'}>›</button><b>أسبوع ${d0.getDate()} ${MON[d0.getMonth()]} – ${d4.getDate()} ${MON[d4.getMonth()]}${SV.w===wkStart(SV.today)?' (الحالي)':''}</b><button class="btn gh sm" data-w="7" title="الأسبوع التالي"${nextOk?'':' disabled'}>‹</button></div>
     <div class="row note" style="gap:10px"><span><span class="ty t1">تأخر</span> حضور متأخر</span><span><span class="ty t2">خروج</span> خروج مبكر</span><span><span class="ty t1 pe">منقّط</span> بانتظار الاعتماد</span><span><span class="ty" style="background:repeating-linear-gradient(135deg,#f4f2f9,#f4f2f9 4px,#e3deef 4px,#e3deef 8px);color:var(--mut)">مخطّط</span> يوم لم يأتِ</span></div>
     ${SV.emps.length>8?`<input id="svq" placeholder="ابحث بالاسم" value="${esc(q)}" style="margin-bottom:8px">`:''}
     <div class="tw"><table class="wg"><thead><tr><th>الموظف</th>${days.map(d=>{const x=new Date(d+'T12:00:00');return`<th class="${d===SV.today?'td':''}">${DAYS[x.getDay()].replace(/^ال/,'')}<br><small>${x.getDate()}/${x.getMonth()+1}</small></th>`}).join('')}<th title="مجموع الشهر">الشهر</th></tr></thead>
@@ -612,7 +613,14 @@ document.addEventListener('click',async e=>{if(MODE!=='sv')return;if(e.target.id
   if(e.target.closest('td.fut')){toast(ERR.future);return}
   const c=e.target.closest('td[data-c]');if(c){const i=c.dataset.c.lastIndexOf('|');SV.cell=[c.dataset.c.slice(0,i),c.dataset.c.slice(i+1)];drawCell();return}
   if(e.target.id==='svdone'){const b=e.target;if((SV.done||'').slice(0,10)===SV.w){toast('سبق إبلاغ الإدارة. ما تسجّله الآن يصلها مباشرة أيضًا');return}
-    b.disabled=true;const r=await gs({a:'sv_done',k:SK,w:SV.w}).catch(()=>({}));b.disabled=false;if(r.ok){SV.done=r.done;renderSv();toast('✓ أُبلغت الإدارة بإنهاء رصد الأسبوع')}else toast(errT(r))}});
+    const last=addD(SV.w,4),passed=SV.today>=last?5:Math.max(1,(new Date(SV.today+'T12:00:00').getDay())+1),cnt=SV.recs.filter(r=>r.d>=SV.w&&r.d<=last&&r.st!==NO).length;
+    if(passed<5||!cnt){const dn=['','يوم واحد فقط','يومان فقط','ثلاثة أيام فقط','أربعة أيام فقط'][passed]||'';
+      $('qdt').textContent='تنبيه قبل إبلاغ الإدارة';
+      $('qdm').innerHTML=(passed<5?`<p>لم ينتهِ هذا الأسبوع بعد؛ إذ مضى منه <b>${dn}</b> من أصل خمسة أيام عمل.</p>`:'')+(cnt?`<p>عدد الاستئذانات المسجّلة في هذا الأسبوع: <b>${cnt}</b>.</p>`:'<p>لم يُسجَّل أي استئذان في هذا الأسبوع.</p>')+'<p>هل تريد إبلاغ الإدارة بإنهاء رصد الأسبوع الآن؟</p>';
+      $('qdlg').classList.add('on');return}
+    await svDone()}});
+async function svDone(){const b=$('svdone');if(b)b.disabled=true;const r=await gs({a:'sv_done',k:SK,w:SV.w}).catch(()=>({}));if(b)b.disabled=false;if(r.ok){SV.done=r.done;renderSv();toast('✓ أُبلغت الإدارة بإنهاء رصد الأسبوع')}else toast(ERR[r.err]||errT(r))}
+$('qok').addEventListener('click',()=>{$('qdlg').classList.remove('on');svDone()});$('qno').addEventListener('click',()=>$('qdlg').classList.remove('on'));
 document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id==='cdlg')SV.cell=null}));
 
 /* ---------- common ---------- */
