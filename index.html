@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#4c2a85">
+<meta name="theme-color" content="#0f4c5c">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f2f9;--card:#fff;--tx:#1d1730;--mut:#625a7a;--bd:#e3deef;--pri:#4c2a85;--pri2:#7b4fc4;--acc:#e0a32e;--th:#2e1a55;--zebra:#f8f6fc;--t1:#c2610c;--t1b:#fdebd9;--t2:#0f7c86;--t2b:#dcf2f3;
+:root{--bg:#f1f5f6;--card:#fff;--tx:#14232a;--mut:#5a6b70;--bd:#dbe5e8;--pri:#0f4c5c;--pri2:#1f7a8c;--acc:#d4a017;--th:#0a3440;--zebra:#f5f9fa;--t1:#c2610c;--t1b:#fdebd9;--t2:#3056a8;--t2b:#e3ebf8;
 --ok:#1b7a4c;--okb:#e3f3e9;--ex:#b2352e;--exb:#fbe8e6;--pe:#9a6b00;--peb:#fff4d6;--sh:0 1px 2px rgba(16,30,60,.06),0 6px 20px rgba(16,30,60,.06)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55;font-variant-numeric:tabular-nums;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
@@ -82,7 +82,7 @@ th{background:var(--th);color:#fff;padding:7px 6px;font-size:.8rem;font-weight:6
 td{border-bottom:1px solid var(--bd);padding:6px;text-align:center;font-size:.88rem}
 tbody tr:nth-child(even) td{background:var(--zebra)}
 td.l{text-align:start;white-space:nowrap}
-tr.tot td{font-weight:700;background:#efeaf8!important}
+tr.tot td{font-weight:700;background:#e6f0f2!important}
 td.hot{background:var(--exb)!important;color:var(--ex);font-weight:700}
 .dchips{display:flex;gap:6px;flex-wrap:wrap}
 .dchips button{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:5px 14px;font-weight:600;cursor:pointer}
@@ -106,7 +106,7 @@ table.wg{table-layout:fixed}table.wg th{padding:5px 2px;font-size:.72rem;line-he
 table.wg td{padding:2px;height:46px}table.wg td.c{cursor:pointer;vertical-align:middle}table.wg td.c .ty{font-size:.66rem;padding:0 3px}
 table.wg td.c:hover{outline:2px solid var(--pri2);outline-offset:-2px}
 table.wg td.c .ty{display:block;margin:2px auto;width:max-content}
-table.wg td.c:empty::after{content:"+";color:#c9c2da;font-size:1.1rem}
+table.wg td.c:empty::after{content:"+";color:#b9cbd0;font-size:1.1rem}
 table.wg td.fut{cursor:default}
 table.wg th.td,table.wg td.td{box-shadow:inset 0 0 0 2px var(--acc)}
 table.wg td.l{font-weight:600;font-size:.82rem;white-space:normal;line-height:1.3}
@@ -294,7 +294,7 @@ async function load(quiet){try{const r=await gs({a:'ad_get',ak:AK,year:YEAR||now
     D=r;ls.set(CK,JSON.stringify(D));if(!YEAR)YEAR=nowY(D.today);if(!QD)QD=D.today;render();return true}
   catch(e){if(!quiet)toast('لا يوجد اتصال، تُعرض آخر بيانات محفوظة',4000);render();return false}}
 const deptsN=()=>(D?.depts||[]).map(x=>x.name);
-const DCOL=['#4c2a85','#0f7c86','#c2610c','#1b7a4c','#b2352e','#2b6cb0','#8e44ad','#9a6b00','#d63384','#3d5a80','#5f7067','#6f42c1','#0d9488','#a16207','#be123c','#1e3a8a'];
+const DCOL=['#0f4c5c','#6b3fa0','#c2610c','#1b7a4c','#b2352e','#2b6cb0','#8e44ad','#9a6b00','#d63384','#3d5a80','#5f7067','#6f42c1','#0d9488','#a16207','#be123c','#1e3a8a'];
 const dcol=d=>{const i=deptsN().indexOf(d);return i<0?'#8a8a9a':DCOL[i%DCOL.length]};
 const empOf=n=>(D?.emps||[]).find(e=>e.n===n);
 function render(){
@@ -515,8 +515,8 @@ function sheetXml(rows,{widths=[],merges=[],freeze=null,land=false}={}){
     if(o.v===''||o.v==null)return o.s?`<c r="${ref}"${s}/>`:'';return typeof o.v==='number'?`<c r="${ref}"${s}><v>${o.v}</v></c>`:`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`}).join('')}</row>`:'').join('');
   const pane=freeze?`<pane xSplit="${freeze[0]}" ySplit="${freeze[1]}" topLeftCell="${col(freeze[0])}${freeze[1]+1}" activePane="bottomLeft" state="frozen"/>`:'';
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView rightToLeft="1" workbookViewId="0">${pane}</sheetView></sheetViews>${widths.length?`<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:''}<sheetData>${sd}</sheetData>${merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`}
-const STY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><fonts count="4"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF4C2A85"/><name val="Arial"/></font></fonts>
-<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF4C2A85"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF1FB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDF2D9"/></patternFill></fill></fills>
+const STY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><fonts count="4"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF0F4C5C"/><name val="Arial"/></font></fonts>
+<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F4C5C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F0F2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDF2D9"/></patternFill></fill></fills>
 <borders count="2"><border/><border><left style="thin"><color rgb="FFBFC8D6"/></left><right style="thin"><color rgb="FFBFC8D6"/></right><top style="thin"><color rgb="FFBFC8D6"/></top><bottom style="thin"><color rgb="FFBFC8D6"/></bottom></border></borders>
 <cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="7"><xf/>
 <xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
@@ -654,7 +654,7 @@ $('refr').addEventListener('click',async()=>{const b=$('refr');b.disabled=true;b
     $('isteps').innerHTML=ios?'<li>افتح الرابط في <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b>.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>':'<li>افتح الرابط في <b>Chrome</b>.</li><li>اضغط القائمة <b>⋮</b>.</li><li>اختر <b>«تثبيت التطبيق»</b>.</li>';$('idlg').classList.add('on')});
   $('ix').addEventListener('click',()=>$('idlg').classList.remove('on'));
   document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.classList.remove('on')}));})();
-if(MODE==='sv'){try{const mf={name:'استئذان الموظفين',short_name:'الاستئذان',id:'/istithan/?sv',start_url:APP+'#s-'+SK,scope:APP,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f4f2f9',theme_color:'#4c2a85',
+if(MODE==='sv'){try{const mf={name:'استئذان الموظفين',short_name:'الاستئذان',id:'/istithan/?sv',start_url:APP+'#s-'+SK,scope:APP,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f5f6',theme_color:'#0f4c5c',
   icons:[{src:APP+'icon-192.png',sizes:'192x192',type:'image/png'},{src:APP+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   document.querySelector('link[rel=manifest]').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}loadSv()}
 else if(MODE==='admin'){if(D){YEAR=nowY(D.today);QD=D.today}render();load(true);setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('.dlg.on'))load(true)},60000);
