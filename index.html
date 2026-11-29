@@ -154,6 +154,7 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">بانتظار الاعتماد</h2><button class="btn ok sm" id="okall" hidden>✓ اعتماد الكل</button></div>
     <p class="note">ما سجّله المشرفون. اعتمده بعد موافقتك في النظام، أو ارفضه.</p>
     <div id="wdone"></div>
+    <select id="pdep" style="margin-bottom:8px"></select>
     <div id="plist"></div>
   </div>
 </section>
@@ -268,6 +269,8 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)};
 const dayName=s=>DAYS[new Date(s+'T12:00:00').getDay()];
 const fmtD=s=>{const d=new Date(s+'T12:00:00');return `${dayName(s)} ${d.getDate()} ${MON[d.getMonth()]}`};
+const HF=(()=>{const m=o=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',o)}catch(e){return null}};return{dm:m({day:'numeric',month:'long'}),dmy:m({day:'numeric',month:'long',year:'numeric'}),num:m({day:'numeric',month:'numeric',year:'numeric'}),short:m({day:'numeric',month:'numeric'})}})();
+const hj=(s,k='dm')=>{try{const f=HF[k];if(!f)return'';const t=f.format(new Date(s+'T12:00:00')).replace(/[\u200e\u200f]/g,'').replace(/\s*هـ/,'').trim();if(k==='num'){const [d,m,y]=t.split('/');return`${y}/${m.padStart(2,'0')}/${d.padStart(2,'0')}`}return t+(k==='dmy'?' هـ':'')}catch(e){return''}};
 const weekOf=s=>{const d=+s.slice(8,10);return d<=7?1:d<=14?2:d<=21?3:4};
 const ERR={dup1:'للموظف استئذان مسجّل في هذا اليوم، ولا يُقبل أكثر من استئذان واحد في اليوم',old:'لا يمكن التسجيل أو التعديل في أسبوع سابق للأسبوع الماضي، ويُرجى التواصل مع الإدارة',future:'لا يمكن تسجيل استئذان ليوم لم يأتِ بعد',auth:'الرابط غير صالح أو تم تغييره',dup:'مسجّل له استئذان في هذا التاريخ مسبقًا',date:'التاريخ غير مقبول',nf:'الموظف غير موجود',decided:'تم البت فيه من الإدارة ولا يمكن حذفه',server:'خطأ في الخادم',bad:'طلب غير صالح'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
@@ -315,12 +318,15 @@ function drawReq(){
   const q=norm($('qs').value),has=new Map();D.recs.filter(r=>r.d===QD&&r.st!==NO&&tyI(r.ty)===QT).forEach(r=>has.set(r.n,r));
   const list=D.emps.filter(e=>e.a&&(!q||e.n.includes(q))).slice(0,q?40:0);
   $('qres').innerHTML=q?(list.map(e=>{const r=has.get(e.n);return`<button class="emp${r?' has'+(r.st===PEND?' pe':''):''}" data-qa="${esc(e.n)}"><b>${esc(e.n)}</b><small>${esc(e.d)}${r?` · ${TSH[QT]}: ${r.st}`:''}</small></button>`}).join('')||'<p class="note">لا يوجد موظف بهذا الاسم.</p>'):'';
-  const P=D.recs.filter(r=>r.st===PEND).sort((a,b)=>b.d.localeCompare(a.d)||a.dep.localeCompare(b.dep));
-  $('okall').hidden=P.length<2;
-  let h='',last='';P.forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${r.d}</small></div>`}
-    h+=`<div class="it pe"><div><b>${esc(r.n)} ${tyChip(r)}</b><small>${esc(r.dep)} · سجّله: ${esc(r.by)} · ${esc(r.t.slice(11))}</small></div><div class="row"><button class="btn ok sm" data-ok="${r.id}">✓ اعتماد</button><button class="btn gh sm" data-no="${r.id}">✕ رفض</button></div></div>`});
+  const PA=D.recs.filter(r=>r.st===PEND),pd=$('pdep').value,pc=d=>PA.filter(r=>r.dep===d).length;
+  const pdeps=[...new Set([...deptsN(),...PA.map(r=>r.dep)])];
+  $('pdep').innerHTML=`<option value="">كل الإدارات (${PA.length})</option>`+pdeps.map(d=>`<option value="${esc(d)}"${d===pd?' selected':''}>${esc(d)} (${pc(d)})</option>`).join('');
+  const P=PA.filter(r=>!pd||r.dep===pd).sort((a,b)=>b.d.localeCompare(a.d)||a.dep.localeCompare(b.dep)||a.n.localeCompare(b.n,'ar'));
+  $('okall').hidden=P.length<2;if(!$('okall').dataset.sure)$('okall').textContent=pd?'✓ اعتماد طلبات '+pd:'✓ اعتماد الكل';
+  let h='',last='';P.forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${hj(r.d,'dmy')}</small></div>`}
+    h+=`<div class="it pe"><div><b>${esc(r.n)} ${tyChip(r)}</b><small><span class="dot" style="background:${dcol(r.dep)};width:8px;height:8px"></span> ${esc(r.dep)} · سجّله: ${esc(r.by)} · ${esc(r.t.slice(11))}</small></div><div class="row"><button class="btn ok sm" data-ok="${r.id}">✓ اعتماد</button><button class="btn gh sm" data-no="${r.id}">✕ رفض</button></div></div>`});
   const cw=wkStart(D.today);$('wdone').innerHTML=D.depts.length?`<div class="row" style="margin-bottom:8px">${D.depts.map(x=>{const w=(x.done||'').slice(0,10),ok=w===cw||w===addD(cw,-7)&&new Date(D.today+'T12:00:00').getDay()<2;return`<span class="chip ${ok?'c-ok':'c-n'}" title="${esc(x.done||'')}">${ok?'✓':'…'} ${esc(x.name)}${w?' · أنهى أسبوع '+fmtD(w).replace(/^\S+ /,''):' · لم يُنهِ'}</span>`}).join('')}</div>`:'';
-  $('plist').innerHTML=h||'<p class="note ok-t">✓ لا توجد طلبات بانتظار الاعتماد.</p>';
+  $('plist').innerHTML=h||(pd?`<p class="note ok-t">✓ لا توجد طلبات من ${esc(pd)} بانتظار الاعتماد.</p>`:'<p class="note ok-t">✓ لا توجد طلبات بانتظار الاعتماد.</p>');
 }
 $('qty').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){QT=+b.dataset.t;drawReq()}});
 $('qs').addEventListener('input',drawReq);$('qd').addEventListener('change',()=>{if($('qd').value){QD=$('qd').value;drawReq()}});
@@ -335,8 +341,9 @@ async function setSt(ids,st){const r=await gs({a:'ad_status',ak:AK,ids,st}).catc
   D.recs.forEach(x=>{if(ids.includes(x.id)){x.st=st;x.at=st===PEND?'':'الآن'}});ls.set(CK,JSON.stringify(D));render();return true}
 $('plist').addEventListener('click',async e=>{const b=e.target.closest('[data-ok],[data-no]');if(!b)return;b.disabled=true;const id=b.dataset.ok||b.dataset.no,st=b.dataset.ok?OK:NO;
   if(await setSt([id],st))toast(st===OK?'✓ اعتُمد':'رُفض الطلب',3000,()=>setSt([id],PEND))});
-$('okall').addEventListener('click',async()=>{const b=$('okall');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='✓ اعتماد الكل'},4000);return}
-  delete b.dataset.sure;b.textContent='✓ اعتماد الكل';const ids=D.recs.filter(r=>r.st===PEND).map(r=>r.id);if(await setSt(ids,OK))toast(`✓ اعتُمدت جميع الطلبات (${ids.length})`)});
+$('pdep').addEventListener('change',drawReq);
+$('okall').addEventListener('click',async()=>{const b=$('okall');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{delete b.dataset.sure;drawReq()},4000);return}
+  delete b.dataset.sure;const pd=$('pdep').value,ids=D.recs.filter(r=>r.st===PEND&&(!pd||r.dep===pd)).map(r=>r.id);if(await setSt(ids,OK))toast(`✓ اعتُمدت ${pd?'طلبات '+pd:'جميع الطلبات'} (${ids.length})`)});
 
 /* log page */
 function fillSel(sel,arr,all,cur){sel.innerHTML=(all?`<option value="">${all}</option>`:'')+arr.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}
@@ -347,7 +354,7 @@ function drawLog(){
   const fm=$('lm').value,fd=$('ld').value,fs=$('lst').value,ft=$('lty').value,q=norm($('lq').value);
   const R=D.recs.filter(r=>r.d.slice(0,4)===YEAR&&(!fm||r.d.slice(0,7)===fm)&&(!fd||r.dep===fd)&&(!fs||r.st===fs)&&(!ft||(r.ty||TYPES[0])===ft)&&(!q||r.n.includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||a.n.localeCompare(b.n));
   const c=s=>R.filter(r=>r.st===s).length,ct=i=>R.filter(r=>tyI(r.ty)===i).length;$('lsum').innerHTML=`العدد: <b>${R.length}</b> (حضور متأخر ${ct(0)} · خروج مبكر ${ct(1)}) · معتمد ${c(OK)} · معلق ${c(PEND)} · مرفوض ${c(NO)}`;
-  let h='',last='';R.slice(0,400).forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${r.d}</small></div>`}
+  let h='',last='';R.slice(0,400).forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${hj(r.d,'dmy')}</small></div>`}
     h+=`<div class="it ${r.st===OK?'ok':r.st===PEND?'pe':'no'}"><div><b>${esc(r.n)} ${tyChip(r)}</b><small>${esc(r.dep)} · ${esc(r.by)}</small></div><div class="row"><span class="chip ${stc(r.st)}">${r.st}</span>${r.st!==OK?`<button class="btn ok sm" data-lok="${r.id}">✓</button>`:''}<button class="btn gh sm" data-ldel="${r.id}" title="حذف">🗑</button></div></div>`});
   $('llist').innerHTML=h||'<p class="note">لا توجد سجلات.</p>';
 }
@@ -544,8 +551,8 @@ async function exportXlsx(){
   const s2=sheetXml(r,{widths:[26,11,11,9,9,9,9,9,9,9,9,9,9,10],merges:['A1:N1'],land:true});
   // sheet3: full log
   const L=D.recs.filter(x=>x.d.slice(0,4)===Y).sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n));
-  const r3s=[[{v:'التاريخ',s:H},{v:'اليوم',s:H},{v:'الموظف',s:H},{v:'الإدارة',s:H},{v:'النوع',s:H},{v:'الحالة',s:H},{v:'سُجّل بواسطة',s:H},{v:'وقت التسجيل',s:H},{v:'وقت القرار',s:H}],...L.map(x=>[{v:x.d,s:C},{v:dayName(x.d),s:C},{v:x.n,s:N},{v:x.dep,s:N},{v:x.ty||TYPES[0],s:C},{v:x.st,s:C},{v:x.by,s:N},{v:x.t,s:C},{v:x.at,s:C}])];
-  const s3=sheetXml(r3s,{widths:[12,10,26,20,12,9,16,17,17],freeze:[0,1]});
+  const r3s=[[{v:'التاريخ',s:H},{v:'التاريخ الهجري',s:H},{v:'اليوم',s:H},{v:'الموظف',s:H},{v:'الإدارة',s:H},{v:'النوع',s:H},{v:'الحالة',s:H},{v:'سُجّل بواسطة',s:H},{v:'وقت التسجيل',s:H},{v:'وقت القرار',s:H}],...L.map(x=>[{v:x.d,s:C},{v:hj(x.d,'num'),s:C},{v:dayName(x.d),s:C},{v:x.n,s:N},{v:x.dep,s:N},{v:x.ty||TYPES[0],s:C},{v:x.st,s:C},{v:x.by,s:N},{v:x.t,s:C},{v:x.at,s:C}])];
+  const s3=sheetXml(r3s,{widths:[12,13,10,26,20,12,9,16,17,17],freeze:[0,1]});
   const names=[`الملخص الأسبوعي ${Y}`,'حسب الشهر','السجل الكامل'],te=new TextEncoder();
   const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${names.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
   const wr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((n,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
@@ -582,7 +589,7 @@ function weekTable(w,title,showDone){const days=[0,1,2,3,4].map(i=>addD(w,i)),la
   const names=SV.emps.filter(n=>R.some(r=>r.n===n)).concat([...new Set(R.map(r=>r.n))].filter(n=>!SV.emps.includes(n)));
   const done=(SV.done||'').slice(0,10)===w,act=R.filter(r=>r.st!==NO);
   return`<div class="card"><h2>${title}</h2>
-    ${names.length?`<div class="tw"><table class="wg"><thead><tr><th>الموظف</th>${days.map(d=>{const x=new Date(d+'T12:00:00');return`<th class="${d===SV.today?'td':''}">${DAYS[x.getDay()].replace(/^ال/,'')}<br><small>${x.getDate()}/${x.getMonth()+1}</small></th>`}).join('')}<th title="مجموع الشهر الحالي">الشهر</th></tr></thead>
+    ${names.length?`<div class="tw"><table class="wg"><thead><tr><th>الموظف</th>${days.map(d=>{const x=new Date(d+'T12:00:00');return`<th class="${d===SV.today?'td':''}">${DAYS[x.getDay()].replace(/^ال/,'')}<br><small>${x.getDate()}/${x.getMonth()+1}</small><br><small style="opacity:.75">${hj(d,'short')}</small></th>`}).join('')}<th title="مجموع الشهر الحالي">الشهر</th></tr></thead>
     <tbody>${names.map(n=>{const c=svMonth(n,m);return`<tr><td class="l">${esc(n)}</td>${days.map(d=>`<td class="${d===SV.today?'td':''}">${R.filter(r=>r.n===n&&r.d===d).map(r=>`<span data-r="${r.id}" style="cursor:pointer">${tyB(r)}</span>`).join('')}</td>`).join('')}<td class="cnt${lim&&c>lim?' hot':''}">${c}${lim?'/'+lim:''}</td></tr>`}).join('')}</tbody></table></div>
     <p class="note">المسجّل: <b>${act.length}</b> (حضور متأخر ${act.filter(r=>tyI(r.ty)===0).length} · خروج مبكر ${act.filter(r=>tyI(r.ty)===1).length}). للإلغاء اضغط على الاستئذان في الجدول.</p>`
     :'<p class="note">لم يُسجَّل أي استئذان في هذا الأسبوع.</p>'}
@@ -599,15 +606,15 @@ function renderSv(){$('gate').hidden=true;$('tabs').style.display='none';$('refr
     <p class="note">اختر الموظف ونوع الاستئذان واليوم، ثم اضغط «تم». يُحفظ التسجيل فورًا ويصل إلى الإدارة.</p>
     <div style="display:grid;gap:8px">
       <select id="sve"><option value="">اختر الموظف</option>${SV.emps.map(n=>{const c=svMonth(n,m);return`<option value="${esc(n)}"${n===SV.fe?' selected':''}>${esc(n)}${c?` (${c})`:''}</option>`}).join('')}</select>
-      <div class="grid" style="grid-template-columns:1fr 1fr"><select id="svt"><option value="">اختر النوع</option><option value="1"${SV.ft==='1'?' selected':''}>خروج مبكر</option><option value="0"${SV.ft==='0'?' selected':''}>حضور متأخر</option></select>
-      <select id="svdd">${days.map(d=>`<option value="${d}"${d===SV.fd?' selected':''}>${d===SV.today?'اليوم ':dayName(d)+' '}${+d.slice(8)}/${+d.slice(5,7)}</option>`).join('')}</select></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"><select id="svt"><option value="">اختر النوع</option><option value="1"${SV.ft==='1'?' selected':''}>خروج مبكر</option><option value="0"${SV.ft==='0'?' selected':''}>حضور متأخر</option></select>
+      <select id="svdd">${days.map(d=>`<option value="${d}"${d===SV.fd?' selected':''}>${d===SV.today?'اليوم ':dayName(d)+' '}${+d.slice(8)}/${+d.slice(5,7)} — ${hj(d)}</option>`).join('')}</select></div>
       <button class="btn ok" id="svadd" style="min-height:46px;font-size:1.05rem">تم</button>
     </div></div>
     ${weekTable(cw,`الأسبوع الحالي: ${fmtW(cw)}`,true)}
     ${pHas||!pDone?weekTable(pw,`الأسبوع الماضي: ${fmtW(pw)}`,!pDone):''}`;
 }
 function drawCell(){const r=SV.recs.find(x=>x.id===SV.cell);if(!r){$('cdlg').classList.remove('on');SV.cell=null;return}
-  $('cdt').textContent=r.n;$('cdd').textContent=`${fmtD(r.d)} · ${r.ty||TYPES[0]}`;
+  $('cdt').textContent=r.n;$('cdd').textContent=`${fmtD(r.d)} (${hj(r.d)}) · ${r.ty||TYPES[0]}`;
   $('cbt').innerHTML=r.st===PEND?`<button data-t="${tyI(r.ty)}" class="on" data-act="del" data-id="${r.id}">إلغاء هذا التسجيل<small>بانتظار اعتماد الإدارة</small></button>`
     :`<button data-t="${tyI(r.ty)}" class="on" disabled>${r.st===OK?'معتمد من الإدارة':'رُفض من الإدارة'}<small>${r.st===OK?'لا يمكن إلغاؤه إلا من الإدارة':'يمكنك تسجيل استئذان جديد لهذا اليوم إن لزم'}</small></button>`;
   $('cdlg').classList.add('on')}
