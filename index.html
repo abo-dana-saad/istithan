@@ -269,7 +269,7 @@ const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);retu
 const dayName=s=>DAYS[new Date(s+'T12:00:00').getDay()];
 const fmtD=s=>{const d=new Date(s+'T12:00:00');return `${dayName(s)} ${d.getDate()} ${MON[d.getMonth()]}`};
 const weekOf=s=>{const d=+s.slice(8,10);return d<=7?1:d<=14?2:d<=21?3:4};
-const ERR={old:'لا يمكن التسجيل أو التعديل في أسبوع سابق للأسبوع الماضي، ويُرجى التواصل مع الإدارة',future:'لا يمكن تسجيل استئذان ليوم لم يأتِ بعد',auth:'الرابط غير صالح أو تم تغييره',dup:'مسجّل له استئذان في هذا التاريخ مسبقًا',date:'التاريخ غير مقبول',nf:'الموظف غير موجود',decided:'تم البت فيه من الإدارة ولا يمكن حذفه',server:'خطأ في الخادم',bad:'طلب غير صالح'};
+const ERR={dup1:'للموظف استئذان مسجّل في هذا اليوم، ولا يُقبل أكثر من استئذان واحد في اليوم',old:'لا يمكن التسجيل أو التعديل في أسبوع سابق للأسبوع الماضي، ويُرجى التواصل مع الإدارة',future:'لا يمكن تسجيل استئذان ليوم لم يأتِ بعد',auth:'الرابط غير صالح أو تم تغييره',dup:'مسجّل له استئذان في هذا التاريخ مسبقًا',date:'التاريخ غير مقبول',nf:'الموظف غير موجود',decided:'تم البت فيه من الإدارة ولا يمكن حذفه',server:'خطأ في الخادم',bad:'طلب غير صالح'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
 /* ---------- mode ---------- */
@@ -325,7 +325,8 @@ function drawReq(){
 $('qty').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){QT=+b.dataset.t;drawReq()}});
 $('qs').addEventListener('input',drawReq);$('qd').addEventListener('change',()=>{if($('qd').value){QD=$('qd').value;drawReq()}});
 $('qres').addEventListener('click',async e=>{const b=e.target.closest('[data-qa]');if(!b||b.disabled)return;const n=b.dataset.qa,d=QD,ty=TYPES[QT];b.disabled=true;
-  const ex=D.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO&&tyI(r.ty)===QT);
+  const ex=D.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO&&tyI(r.ty)===QT),ot=D.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO&&tyI(r.ty)!==QT);
+  if(ot){toast(`${n} مسجّل له ${ot.ty||TYPES[0]} (${ot.st}) في هذا اليوم، ولا يُقبل أكثر من استئذان واحد في اليوم`,5000);b.disabled=false;return}
   if(ex){if(ex.st===PEND){await setSt([ex.id],OK);toast(`اعتُمد استئذان ${n}`)}else toast(`${n} مسجّل له ${ty} معتمد في هذا اليوم`);b.disabled=false;return}
   const r=await gs({a:'ad_add',ak:AK,n,d,ty}).catch(()=>({}));b.disabled=false;
   if(!r.ok){toast(errT(r),4000);return}D.recs.push(r.rec);ls.set(CK,JSON.stringify(D));$('qs').value='';render();
@@ -595,7 +596,7 @@ function renderSv(){$('gate').hidden=true;$('tabs').style.display='none';$('refr
   </div>`;
 }
 function drawCell(){const [n,d]=SV.cell,h=[0,1].map(t=>{const r=svRec(n,d,t),rej=SV.recs.some(x=>x.n===n&&x.d===d&&tyI(x.ty)===t&&x.st===NO);
-    if(!r)return`<button data-t="${t}" data-act="add">＋ ${TYPES[t]}<small>${rej?'رُفض سابقًا · ':''}اضغط للتسجيل</small></button>`;
+    if(!r){if(svRec(n,d,1-t))return`<button data-t="${t}" disabled style="opacity:.4">${TYPES[t]}<small>لا يُقبل أكثر من استئذان واحد في اليوم</small></button>`;return`<button data-t="${t}" data-act="add">＋ ${TYPES[t]}<small>${rej?'رُفض سابقًا · ':''}اضغط للتسجيل</small></button>`}
     if(r.st===PEND)return`<button data-t="${t}" class="on" data-act="del" data-id="${r.id}">✓ ${TYPES[t]}<small>بانتظار الاعتماد · اضغط للإلغاء</small></button>`;
     return`<button data-t="${t}" class="on" disabled>✓ ${TYPES[t]}<small>معتمد من الإدارة</small></button>`}).join('');
   $('cdt').textContent=n;$('cdd').textContent=fmtD(d);$('cbt').innerHTML=h;$('cdlg').classList.add('on')}
