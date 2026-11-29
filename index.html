@@ -185,7 +185,8 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
   </div>
   <div class="card">
     <h2>الموظفون</h2>
-    <div class="row"><button class="btn sm" id="eadd">+ موظف</button><label class="btn gh sm" style="display:inline-flex;align-items:center"><input type="file" accept=".xlsx" hidden id="eimp">استيراد الأسماء من ملف الاستئذان</label></div>
+    <p class="note">يمكن الاستيراد من ملف التقييم (ورقة «الموظفون») أو من ملف الاستئذان.</p>
+    <div class="row"><button class="btn sm" id="eadd">+ موظف</button><label class="btn gh sm" style="display:inline-flex;align-items:center"><input type="file" accept=".xlsx" hidden id="eimp">استيراد الأسماء من Excel</label></div>
     <div class="row" style="margin-top:8px"><input id="eq" placeholder="ابحث بالاسم" style="max-width:260px"></div>
     <div id="elist" style="margin-top:6px"></div>
   </div>
@@ -227,6 +228,10 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
 </div></div>
 
 <div class="dlg" id="idlg"><div class="card"><h2>تثبيت التطبيق</h2><ol id="isteps" class="note"></ol><button class="btn" id="ix" style="width:100%">تم</button></div></div>
+<div class="dlg" id="imdlg"><div class="card"><h2>استيراد الموظفين</h2><p class="note" id="imsum"></p>
+  <div id="imby" style="display:grid;gap:6px;margin:6px 0"></div><div id="imprev" style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0"></div>
+  <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="imrep" style="width:20px;height:20px;min-height:0"> استبدال القائمة الحالية بالكامل</label>
+  <p class="note" id="imnote"></p><div class="row"><button class="btn" id="imok">استيراد</button><button class="btn gh" id="imcan">إلغاء</button></div></div></div>
 <div class="dlg" id="cdlg"><div class="card"><h2 id="cdt"></h2><p class="note" id="cdd" style="margin:0"></p><div class="tbtn" id="cbt"></div><button class="btn gh" id="cok" style="width:100%">تم</button></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo" hidden>تراجع</button></div>
 
@@ -429,17 +434,36 @@ async function readNames(file){const files=await unzip(await file.arrayBuffer())
   let best=[];for(const s of wb.getElementsByTagNameNS(NS,'sheet')){if(s.getAttribute('state')==='hidden')continue;let t=rmap[s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')];t=t.startsWith('/')?t.slice(1):'xl/'+t;
     const doc=xml(t);if(!doc)continue;const cells={};for(const c of doc.getElementsByTagNameNS(NS,'c')){const ty=c.getAttribute('t'),v=c.getElementsByTagNameNS(NS,'v')[0];let val=null;
       if(ty==='inlineStr')val=[...c.getElementsByTagNameNS(NS,'t')].map(x=>x.textContent).join('');else if(v)val=ty==='s'?sst[+v.textContent]:v.textContent;if(val!=null)cells[c.getAttribute('r')]=val}
-    let hdr=0;for(let r=1;r<=10;r++)if(norm(cells['C'+r])==='اسم الموظف'){hdr=r;break}if(!hdr)continue;
-    const out=[];let dep='';for(let r=hdr+1;r<=1000;r++){const a=norm(cells['A'+r]);if(a)dep=a;const c=norm(cells['C'+r]);if(c&&!/^[\d.=]/.test(c)&&!/مجموع|إجمالي|اجمالي|المتوسط|متوسط/.test(c)&&dep)out.push({n:c,d:dep})}
-    const depSet=new Set(out.map(x=>x.d));for(let i=out.length-1;i>=0;i--)if(depSet.has(out[i].n))out.splice(i,1);
-    if(out.length>best.length)best=out}
+    const sname=s.getAttribute('name')||'';let hdr=0,nc='',dc='',sc='';
+    for(let r=1;r<=12&&!hdr;r++)for(let ci=0;ci<30;ci++){const L=col(ci);if(norm(cells[L+r])==='اسم الموظف'){hdr=r;nc=L;break}}
+    if(!hdr)continue;for(let ci=0;ci<30;ci++){const L=col(ci),v=norm(cells[L+hdr]);if(v==='الإدارة')dc=L;else if(v==='القسم')sc=L}
+    const out=[];
+    if(dc){for(let r=hdr+1;r<=2000;r++){const n=norm(cells[nc+r]),d=norm(cells[dc+r]);if(n&&d&&!/^[\d.=]/.test(n))out.push({n,d,s:sc?norm(cells[sc+r])||d:''})}}
+    else{let dep='';for(let r=hdr+1;r<=1000;r++){const a=norm(cells['A'+r]);if(a)dep=a;const c=norm(cells[nc+r]);if(c&&!/^[\d.=]/.test(c)&&!/مجموع|إجمالي|اجمالي|المتوسط|متوسط/.test(c)&&dep)out.push({n:c,d:dep,s:''})}
+      const depSet=new Set(out.map(x=>x.d));for(let i=out.length-1;i>=0;i--)if(depSet.has(out[i].n))out.splice(i,1);}
+    const seen=new Set(),uq=out.filter(x=>!seen.has(x.n)&&seen.add(x.n));
+    if(sname==='الموظفون'&&uq.length){best=uq;break}
+    if(uq.length>best.length)best=uq;
+
+  }
   return best}
+let IMP=null;
 $('eimp').addEventListener('change',async()=>{const f=$('eimp').files[0];$('eimp').value='';if(!f)return;
   try{const L=await readNames(f);if(!L.length){toast('لم أجد أسماء. تأكد أن الملف فيه عمود «اسم الموظف»',5000);return}
-    const deps=[...new Set(L.map(x=>x.d))],newD=deps.filter(d=>!deptsN().includes(d)),newE=L.filter(x=>!D.emps.some(e=>e.n===x.n));
-    if(!confirm(`وُجد ${L.length} موظفًا في ${deps.length} إدارات.\nسيُضاف ${newE.length} موظفًا جديدًا و${newD.length} إدارة جديدة.\nمتابعة؟`))return;
-    newD.forEach(d=>D.depts.push({name:d,sup:''}));newE.forEach(x=>D.emps.push({n:x.n,d:x.d,a:true}));if(await saveLists())toast(`✓ أُضيف ${newE.length} موظفًا و${newD.length} إدارة`,4000)}
+    IMP=L;const hasS=L.some(x=>x.s&&x.s!==x.d),cnt=k=>new Set(L.map(x=>x[k])).size;
+    $('imsum').textContent=`وُجد ${L.length} موظفًا. لا تُستورد أرقام الهوية ولا أي بيانات أخرى غير الاسم والإدارة.`;
+    $('imby').innerHTML=hasS?`<label class="f" style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="radio" name="imby" value="d" checked style="width:20px;min-height:0"> حسب <b>الإدارة</b> (${cnt('d')} إدارات)</label><label class="f" style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="radio" name="imby" value="s" style="width:20px;min-height:0"> حسب <b>القسم</b> (${cnt('s')} أقسام)</label>`:'';
+    drawImp();$('imdlg').classList.add('on')}
   catch(e){console.error(e);toast('تعذّرت قراءة الملف',4000)}});
+function impList(){const by=(document.querySelector('input[name=imby]:checked')||{}).value||'d';return IMP.map(x=>({n:x.n,d:by==='s'&&x.s?x.s:x.d}))}
+function drawImp(){const L=impList(),g={};L.forEach(x=>g[x.d]=(g[x.d]||0)+1);const newE=L.filter(x=>!D.emps.some(e=>e.n===x.n)).length,rep=$('imrep').checked;
+  $('imprev').innerHTML=Object.entries(g).map(([d,c])=>`<span class="chip c-n">${esc(d)} · ${c}</span>`).join(' ');
+  $('imnote').textContent=rep?`ستُستبدل القائمة الحالية (${D.emps.length} موظف) بهذه القائمة. السجلات السابقة تبقى.`:`سيُضاف ${newE} موظفًا جديدًا، ومن هو موجود بالاسم نفسه لا يتكرر.`}
+$('imby').addEventListener('change',drawImp);$('imrep').addEventListener('change',drawImp);$('imcan').addEventListener('click',()=>$('imdlg').classList.remove('on'));
+$('imok').addEventListener('click',async()=>{const L=impList(),rep=$('imrep').checked,deps=[...new Set(L.map(x=>x.d))];
+  if(rep){D.emps=L.map(x=>({n:x.n,d:x.d,a:true}));const keep=D.depts.filter(d=>deps.includes(d.name));deps.forEach(d=>{if(!keep.some(k=>k.name===d))keep.push({name:d,sup:''})});D.depts=keep}
+  else{deps.forEach(d=>{if(!deptsN().includes(d))D.depts.push({name:d,sup:''})});L.forEach(x=>{if(!D.emps.some(e=>e.n===x.n))D.emps.push({n:x.n,d:x.d,a:true})})}
+  $('imdlg').classList.remove('on');if(await saveLists())toast(`✓ تم الاستيراد: ${D.emps.length} موظف في ${D.depts.length} إدارات`,4000)});
 
 const xe=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const col=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
