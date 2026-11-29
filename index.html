@@ -198,6 +198,11 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
     <div class="row"><input id="lim" type="number" min="0" max="31" style="max-width:100px"><button class="btn sm" id="limsave">حفظ</button></div>
     <p class="note">يُنبَّه المشرف وتُميَّز الأرقام عند تجاوز هذا العدد في الشهر. اكتب 0 لإيقاف التنبيه.</p>
   </div>
+  <div class="card" id="testc">
+    <h2>سجلات التجربة</h2>
+    <p class="note">الإحصاءات تبدأ من 2027. كل ما سُجّل قبل ذلك يُعدّ تجربة، ويمكن عرضه باختيار «(تجربة)» من قائمة السنة في الإحصاءات، وحذفه كله من هنا.</p>
+    <button class="btn dn sm" id="tdel">حذف كل سجلات التجربة</button>
+  </div>
   <div class="card">
     <h2>رابط الإدارة</h2>
     <p class="note">افتحه في جوالك أو أي جهاز آخر لك. <b class="bad-t">لا ترسله لأحد</b>؛ لأنه يمنح جميع الصلاحيات.</p>
@@ -350,7 +355,7 @@ $('llist').addEventListener('click',async e=>{const b=e.target.closest('[data-lo
 /* stats */
 const approved=()=>D.recs.filter(r=>r.st===OK&&r.d.slice(0,4)===YEAR);
 function drawStat(){
-  const ys=[];for(let y=+curY(D.today);y>=Y0;y--)ys.push([String(y),String(y)]);fillSel($('sy'),ys,null,YEAR);
+  const ys=[];for(let y=+curY(D.today);y>=Y0;y--)ys.push([String(y),String(y)]);if(+D.today.slice(0,4)<Y0)ys.push([D.today.slice(0,4),D.today.slice(0,4)+' (تجربة)']);fillSel($('sy'),ys,null,YEAR);
   const A=approved(),dep=deptsN(),mNow=D.today.slice(0,7),lim=+D.limit||0;
   const byDM={};A.forEach(r=>{const k=r.dep;byDM[k]=byDM[k]||Array(12).fill(0);byDM[k][+r.d.slice(5,7)-1]++});
   const allDeps=[...new Set([...dep,...Object.keys(byDM)])];
@@ -408,6 +413,15 @@ $('esave').addEventListener('click',async()=>{const n=norm($('en').value);if(n.l
 $('edel').addEventListener('click',async()=>{const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';
   D.emps.splice(EI,1);$('edlg').classList.remove('on');if(await saveLists())toast('حُذف الموظف. سجلاته السابقة تبقى في السجل')});
 $('limsave').addEventListener('click',async()=>{D.limit=Math.max(0,Math.round(+$('lim').value||0));if(await saveLists())toast(D.limit?`الحد الشهري: ${D.limit}`:'أُوقف تنبيه الحد')});
+$('tdel').addEventListener('click',async()=>{const b=$('tdel');b.disabled=true;
+  try{const ys=[];for(let y=+D.today.slice(0,4);y>=2024&&y<Y0;y--)ys.push(String(y));let ids=[];
+    for(const y of ys){const r=await gs({a:'ad_get',ak:AK,year:y});if(r.recs)ids.push(...r.recs.filter(x=>x.d<Y0+'-01-01').map(x=>x.id))}
+    ids=[...new Set(ids)];
+    if(!ids.length){toast('لا توجد سجلات تجربة');return}
+    if(b.dataset.n!==String(ids.length)){b.dataset.n=ids.length;b.textContent=`تأكيد حذف ${ids.length} سجل نهائيًا`;toast('اضغط الزر مرة أخرى للتأكيد. الحذف لا يمكن التراجع عنه',5000);return}
+    let n=0;for(const id of ids){const r=await gs({a:'ad_del',ak:AK,id}).catch(()=>({}));if(r.ok)n++;$('tdel').textContent=`جارٍ الحذف… ${n} من ${ids.length}`}
+    delete b.dataset.n;b.textContent='حذف كل سجلات التجربة';await load(true);toast(`✓ حُذف ${n} سجل تجربة`,4000)}
+  finally{b.disabled=false}});
 $('admsh').addEventListener('click',()=>share('رابط إدارة الاستئذان','رابط إدارة الاستئذان (خاص – لا تشاركه)',APP+'#admin-'+AK));
 $('unlink').addEventListener('click',()=>{const b=$('unlink');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}ls.del(AKK);ls.del(CK);location.replace(location.pathname)});
 async function share(title,text,url){if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}
