@@ -174,6 +174,7 @@ table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cn
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">الإحصاءات</h2><div class="row"><select id="sy" style="width:auto"></select><button class="btn" id="xls">⬇ تنزيل Excel</button></div></div>
     <p class="note">تُحتسب الاستئذانات المعتمدة فقط.</p>
+    <p class="note" id="snote" hidden></p>
     <div class="kp" id="kpis"></div>
   </div>
   <div class="card"><h2>حسب الإدارة والشهر</h2><div class="tw"><table id="tdm"></table></div></div>
@@ -258,7 +259,7 @@ const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const PEND='معلق',OK='معتمد',NO='مرفوض',TYPES=['حضور متأخر','خروج مبكر'],TSH=['تأخر','خروج'];
-const tyI=t=>t===TYPES[1]?1:0,tyB=r=>`<span class="ty t${tyI(r.ty)+1}${r.st===PEND?' pe':r.st===NO?' no':''}">${TSH[tyI(r.ty)]}</span>`,tyChip=r=>`<span class="ty t${tyI(r.ty)+1}">${r.ty||TYPES[0]}</span>`;
+const OLDT='من الملف السابق',tyI=t=>t===TYPES[1]?1:t===OLDT?2:0,tyB=r=>`<span class="ty t${tyI(r.ty)+1}${r.st===PEND?' pe':r.st===NO?' no':''}">${TSH[tyI(r.ty)]}</span>`,tyChip=r=>`<span class="ty t${tyI(r.ty)+1}">${r.ty||TYPES[0]}</span>`;
 const wkStart=s=>addD(s,-new Date(s+'T12:00:00').getDay());
 const stc=s=>s===OK?'c-ok':s===PEND?'c-pe':'c-no';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -366,15 +367,17 @@ $('llist').addEventListener('click',async e=>{const b=e.target.closest('[data-lo
   const id=b.dataset.ldel,r=await gs({a:'ad_del',ak:AK,id}).catch(()=>({}));if(!r.ok){toast(errT(r));return}D.recs=D.recs.filter(x=>x.id!==id);render();toast('حُذف السجل')});
 
 /* stats */
-const approved=()=>D.recs.filter(r=>r.st===OK&&r.d.slice(0,4)===YEAR);
+const oldRecs=()=>{const o=[];(D.old||[]).forEach(x=>{for(let i=0;i<x.c;i++)o.push({n:x.n,dep:x.d,d:`${YEAR}-${String(x.mo).padStart(2,'0')}-01`,st:OK,ty:OLDT,old:1})});return o};
+const approved=()=>D.recs.filter(r=>r.st===OK&&r.d.slice(0,4)===YEAR).concat(oldRecs());
 function drawStat(){
   const ys=[];for(let y=+curY(D.today);y>=Y0;y--)ys.push([String(y),String(y)]);if(+D.today.slice(0,4)<Y0)ys.push([D.today.slice(0,4),D.today.slice(0,4)]);fillSel($('sy'),ys,null,YEAR);
   const A=approved(),dep=deptsN(),mNow=D.today.slice(0,7),lim=+D.limit||0;
   const byDM={};A.forEach(r=>{const k=r.dep;byDM[k]=byDM[k]||Array(12).fill(0);byDM[k][+r.d.slice(5,7)-1]++});
   const allDeps=[...new Set([...dep,...Object.keys(byDM)])];
   const tot=Array(12).fill(0);allDeps.forEach(d=>(byDM[d]||[]).forEach((v,i)=>tot[i]+=v));
+  const OC=A.filter(r=>r.old).length,om=[...new Set(A.filter(r=>r.old).map(r=>+r.d.slice(5,7)))].sort((a,b)=>a-b);$('snote').hidden=!OC;if(OC)$('snote').innerHTML=`تشمل أرقام ${YEAR} أرصدةً من الملف السابق (${MON[om[0]-1]} – ${MON[om[om.length-1]-1]}): <b>${OC}</b> استئذانًا، وهي غير مصنّفة حسب النوع؛ فتظهر في «كل الأنواع» فقط.`;
   const thisM=A.filter(r=>r.d.slice(0,7)===mNow).length,pend=D.recs.filter(r=>r.st===PEND).length,lastM=+D.today.slice(5,7);
-  $('kpis').innerHTML=`<div><b>${A.length}</b><small>معتمد في ${YEAR}</small></div><div><b>${YEAR===D.today.slice(0,4)?thisM:'—'}</b><small>هذا الشهر</small></div><div><b>${A.filter(r=>tyI(r.ty)===0).length}</b><small>حضور متأخر</small></div><div><b>${A.filter(r=>tyI(r.ty)===1).length}</b><small>خروج مبكر</small></div><div><b>${pend}</b><small>بانتظار الاعتماد</small></div><div><b>${(A.length/(YEAR===D.today.slice(0,4)?lastM:12)).toFixed(1)}</b><small>متوسط الشهر</small></div>`;
+  $('kpis').innerHTML=`<div><b>${A.length}</b><small>معتمد في ${YEAR}</small></div><div><b>${YEAR===D.today.slice(0,4)?thisM:'—'}</b><small>هذا الشهر</small></div><div><b>${A.filter(r=>tyI(r.ty)===0).length}</b><small>حضور متأخر</small></div><div><b>${A.filter(r=>tyI(r.ty)===1).length}</b><small>خروج مبكر</small></div>${OC?`<div><b>${OC}</b><small>من الملف السابق</small></div>`:''}<div><b>${pend}</b><small>بانتظار الاعتماد</small></div><div><b>${(A.length/(YEAR===D.today.slice(0,4)?lastM:12)).toFixed(1)}</b><small>متوسط الشهر</small></div>`;
   $('tdm').innerHTML=`<thead><tr><th>الإدارة</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${allDeps.map(d=>{const a=byDM[d]||Array(12).fill(0);return`<tr><td class="l"><b>${esc(d)}</b></td>${a.map(v=>`<td>${v||''}</td>`).join('')}<td><b>${a.reduce((x,y)=>x+y,0)}</b></td></tr>`}).join('')}<tr class="tot"><td class="l">المجموع</td>${tot.map(v=>`<td>${v||''}</td>`).join('')}<td>${A.length}</td></tr></tbody>`;
   drawTops(A,allDeps,lim);
   const cm={};D.recs.filter(r=>r.st===OK&&r.d.slice(0,7)===mNow).forEach(r=>{cm[r.n]=(cm[r.n]||0)+1});
@@ -388,7 +391,7 @@ function drawTops(A,allDeps,lim){
   fillSel($('tp'),MON.map((m,i)=>[String(i+1).padStart(2,'0'),m]),'السنة كاملة',pm);
   fillSel($('tdp'),allDeps.map(x=>[x,x]),'كل الإدارات',pd);
   const R=A.filter(r=>(!pm||r.d.slice(5,7)===pm)&&(!pd||r.dep===pd)&&(pt===''||tyI(r.ty)===+pt)),by={};
-  R.forEach(r=>{const x=by[r.n]=by[r.n]||{n:r.n,d:r.dep,c:0,t:[0,0]};x.c++;x.t[tyI(r.ty)]++});
+  R.forEach(r=>{const x=by[r.n]=by[r.n]||{n:r.n,d:r.dep,c:0,t:[0,0,0]};x.c++;x.t[tyI(r.ty)]++});
   const L=Object.values(by).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'ar'));let rk=0,prev=-1;L.forEach((x,i)=>{if(x.c!==prev){rk=i+1;prev=x.c}x.r=rk});
   const show=TALL?L:L.filter(x=>x.r<=10),hot=x=>pm&&lim&&x.c>lim;
   TOPL=L;
@@ -526,29 +529,30 @@ const STY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xm
 <xf fontId="3" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf fontId="1" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" textRotation="90"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 async function exportXlsx(){
-  const Y=YEAR,A=approved(),H=1,C=2,N=3,T=4,TI=5,DV=6;
+  const Y=YEAR,A=approved(),AW=A.filter(r=>!r.old),OC=A.length-AW.length,H=1,C=2,N=3,T=4,TI=5,DV=6;
   const deps=[...new Set([...deptsN(),...A.map(r=>r.dep)])];
   // sheet1: weekly grid like the original file
   const r1=[[{v:`رصد الاستئذان للعام ${Y}`,s:TI}]],r2=[{v:'الإدارة',s:H},{v:'م',s:H},{v:'اسم الموظف',s:H}],r3=[{v:'',s:H},{v:'',s:H},{v:'',s:H}],merges=[`A1:${col(51)}1`,'A2:A3','B2:B3','C2:C3'];
   MON.forEach((m,i)=>{r2.push({v:m,s:H},{v:'',s:H},{v:'',s:H},{v:'',s:H});r3.push(...[1,2,3,4].map(w=>({v:w,s:H})));merges.push(`${col(3+i*4)}2:${col(6+i*4)}2`)});
   r2.push({v:'المجموع',s:H});r3.push({v:'',s:H});merges.push(`${col(51)}2:${col(51)}3`);
   const rows=[r1[0],r2,r3],grand=Array(48).fill(0);
-  deps.forEach(d=>{const es=[...new Set([...D.emps.filter(e=>e.d===d).map(e=>e.n),...A.filter(r=>r.dep===d).map(r=>r.n)])];if(!es.length)return;
+  deps.forEach(d=>{const es=[...new Set([...D.emps.filter(e=>e.d===d).map(e=>e.n),...AW.filter(r=>r.dep===d).map(r=>r.n)])];if(!es.length)return;
     const start=rows.length+1,sub=Array(48).fill(0);
-    es.forEach((n,k)=>{const w=Array(48).fill(0);A.filter(r=>r.n===n&&r.dep===d).forEach(r=>{w[(+r.d.slice(5,7)-1)*4+weekOf(r.d)-1]++});w.forEach((v,i)=>{sub[i]+=v;grand[i]+=v});
+    es.forEach((n,k)=>{const w=Array(48).fill(0);AW.filter(r=>r.n===n&&r.dep===d).forEach(r=>{w[(+r.d.slice(5,7)-1)*4+weekOf(r.d)-1]++});w.forEach((v,i)=>{sub[i]+=v;grand[i]+=v});
       rows.push([{v:k===0?d:'',s:DV},{v:k+1,s:C},{v:n,s:N},...w.map(v=>({v:v||'',s:C})),{v:w.reduce((a,b)=>a+b,0),s:T}])});
     merges.push(`A${start}:A${rows.length}`);
     rows.push([{v:'',s:T},{v:'',s:T},{v:`مجموع ${d}`,s:T},...sub.map(v=>({v:v||'',s:T})),{v:sub.reduce((a,b)=>a+b,0),s:T}])});
   rows.push([{v:'',s:H},{v:'',s:H},{v:'المجموع الكلي',s:H},...grand.map(v=>({v:v||'',s:H})),{v:grand.reduce((a,b)=>a+b,0),s:H}]);
+  if(OC)rows.push(null,[{v:'',s:0},{v:'',s:0},{v:`ملاحظة: لا تشمل هذه الورقة ${OC} استئذانًا من الملف السابق؛ لأنها مسجّلة شهريًا لا أسبوعيًا، وهي محتسبة في ورقة «حسب الشهر».`,s:N}]);
   const s1=sheetXml(rows,{widths:[8,5,26,...Array(48).fill(4.2),9],merges,freeze:[3,3],land:true});
   // sheet2: monthly by department + top
   const r=[[{v:`الاستئذانات المعتمدة حسب الإدارة والشهر — ${Y}`,s:TI}],[{v:'الإدارة',s:H},...MON.map(m=>({v:m,s:H})),{v:'المجموع',s:H}]],tot=Array(12).fill(0);
   deps.forEach(d=>{const a=Array(12).fill(0);A.filter(x=>x.dep===d).forEach(x=>a[+x.d.slice(5,7)-1]++);a.forEach((v,i)=>tot[i]+=v);r.push([{v:d,s:N},...a.map(v=>({v:v||'',s:C})),{v:a.reduce((x,y)=>x+y,0),s:T}])});
   r.push([{v:'المجموع',s:T},...tot.map(v=>({v:v||'',s:T})),{v:A.length,s:T}],null,[{v:'الأكثر استئذانًا في كل إدارة',s:TI}],[{v:'الإدارة',s:H},{v:'الترتيب',s:H},{v:'الموظف',s:H},{v:'العدد',s:H}]);
   deps.forEach(d=>{const c={};A.filter(x=>x.dep===d).forEach(x=>c[x.n]=(c[x.n]||0)+1);Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([n,k],i)=>r.push([{v:i?'':d,s:N},{v:i+1,s:C},{v:n,s:N},{v:k,s:C}]))});
-  r.push(null,[{v:'حسب النوع',s:TI}],[{v:'الإدارة',s:H},{v:'حضور متأخر',s:H},{v:'خروج مبكر',s:H},{v:'المجموع',s:H}]);
-  deps.forEach(d=>{const x=A.filter(z=>z.dep===d),a=x.filter(z=>tyI(z.ty)===0).length;r.push([{v:d,s:N},{v:a,s:C},{v:x.length-a,s:C},{v:x.length,s:T}])});
-  {const a=A.filter(z=>tyI(z.ty)===0).length;r.push([{v:'المجموع',s:T},{v:a,s:T},{v:A.length-a,s:T},{v:A.length,s:T}])}
+  r.push(null,[{v:'حسب النوع',s:TI}],[{v:'الإدارة',s:H},{v:'حضور متأخر',s:H},{v:'خروج مبكر',s:H},...(OC?[{v:'من الملف السابق',s:H}]:[]),{v:'المجموع',s:H}]);
+  deps.forEach(d=>{const x=A.filter(z=>z.dep===d),a=x.filter(z=>tyI(z.ty)===0).length,b=x.filter(z=>tyI(z.ty)===1).length;r.push([{v:d,s:N},{v:a,s:C},{v:b,s:C},...(OC?[{v:x.length-a-b,s:C}]:[]),{v:x.length,s:T}])});
+  {const a=A.filter(z=>tyI(z.ty)===0).length,b=A.filter(z=>tyI(z.ty)===1).length;r.push([{v:'المجموع',s:T},{v:a,s:T},{v:b,s:T},...(OC?[{v:A.length-a-b,s:T}]:[]),{v:A.length,s:T}])}
   const s2=sheetXml(r,{widths:[26,11,11,9,9,9,9,9,9,9,9,9,9,10],merges:['A1:N1'],land:true});
   // sheet3: full log
   const L=D.recs.filter(x=>x.d.slice(0,4)===Y).sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n));
@@ -570,12 +574,12 @@ async function mkBook(sheets,fname){const te=new TextEncoder();
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $('topx').addEventListener('click',async()=>{if(!TOPL.length){toast('لا توجد بيانات لتصديرها');return}
   try{const H=1,C=2,N=3,T=4,TI=5,pm=$('tp').value,pd=$('tdp').value,pt=$('tty').value,lim=+D.limit||0;
-    const per=pm?`${MON[+pm-1]} ${YEAR}`:`عام ${YEAR}`,dep=pd||'كل الإدارات',typ=pt===''?'كل الأنواع':TYPES[+pt];
+    const HO=TOPL.some(x=>x.t[2]),per=pm?`${MON[+pm-1]} ${YEAR}`:`عام ${YEAR}`,dep=pd||'كل الإدارات',typ=pt===''?'كل الأنواع':TYPES[+pt];
     const rows=[[{v:'الأكثر استئذانًا',s:TI}],[{v:`الفترة: ${per}   ·   الإدارة: ${dep}   ·   النوع: ${typ}`,s:N}],[{v:'تُحتسب الاستئذانات المعتمدة فقط · تاريخ التصدير: '+D.today,s:N}],null,
-      [{v:'الترتيب',s:H},{v:'اسم الموظف',s:H},{v:'الإدارة',s:H},{v:'حضور متأخر',s:H},{v:'خروج مبكر',s:H},{v:'المجموع',s:H}],
-      ...TOPL.map(x=>[{v:x.r,s:C},{v:x.n,s:N},{v:x.d,s:N},{v:x.t[0],s:C},{v:x.t[1],s:C},{v:x.c,s:pm&&lim&&x.c>lim?T:C}]),
-      [{v:'',s:T},{v:'المجموع',s:T},{v:'',s:T},{v:TOPL.reduce((a,x)=>a+x.t[0],0),s:T},{v:TOPL.reduce((a,x)=>a+x.t[1],0),s:T},{v:TOPL.reduce((a,x)=>a+x.c,0),s:T}]];
-    await mkBook([{name:'الأكثر استئذانًا',xml:sheetXml(rows,{widths:[9,34,24,12,12,10],merges:['A1:F1','A2:F2','A3:F3'],freeze:[0,5]})}],`الأكثر استئذانًا - ${per}${pd?' - '+pd:''}.xlsx`);toast('نُزّل الملف ✓ يمكنك إرساله مباشرة')}
+      [{v:'الترتيب',s:H},{v:'اسم الموظف',s:H},{v:'الإدارة',s:H},{v:'حضور متأخر',s:H},{v:'خروج مبكر',s:H},...(HO?[{v:'من الملف السابق',s:H}]:[]),{v:'المجموع',s:H}],
+      ...TOPL.map(x=>[{v:x.r,s:C},{v:x.n,s:N},{v:x.d,s:N},{v:x.t[0],s:C},{v:x.t[1],s:C},...(HO?[{v:x.t[2],s:C}]:[]),{v:x.c,s:pm&&lim&&x.c>lim?T:C}]),
+      [{v:'',s:T},{v:'المجموع',s:T},{v:'',s:T},{v:TOPL.reduce((a,x)=>a+x.t[0],0),s:T},{v:TOPL.reduce((a,x)=>a+x.t[1],0),s:T},...(HO?[{v:TOPL.reduce((a,x)=>a+x.t[2],0),s:T}]:[]),{v:TOPL.reduce((a,x)=>a+x.c,0),s:T}]];
+    await mkBook([{name:'الأكثر استئذانًا',xml:sheetXml(rows,{widths:[9,34,24,12,12,...(HO?[15]:[]),10],merges:HO?['A1:G1','A2:G2','A3:G3']:['A1:F1','A2:F2','A3:F3'],freeze:[0,5]})}],`الأكثر استئذانًا - ${per}${pd?' - '+pd:''}.xlsx`);toast('نُزّل الملف ✓ يمكنك إرساله مباشرة')}
   catch(e){console.error(e);toast('تعذّر إنشاء الملف')}});
 $('xls').addEventListener('click',()=>exportXlsx().catch(e=>{console.error(e);toast('تعذّر إنشاء الملف')}));
 
