@@ -107,7 +107,7 @@ table.wg td{padding:2px;height:46px}table.wg td.c{cursor:pointer;vertical-align:
 table.wg td.c:hover{outline:2px solid var(--pri2);outline-offset:-2px}
 table.wg td.c .ty{display:block;margin:2px auto;width:max-content}
 table.wg td.c:empty::after{content:"+";color:#c9c2da;font-size:1.1rem}
-table.wg td.fut{background:repeating-linear-gradient(135deg,#f4f2f9,#f4f2f9 6px,#ebe7f3 6px,#ebe7f3 12px)!important;cursor:not-allowed}
+table.wg td.fut{cursor:default}
 table.wg th.td,table.wg td.td{box-shadow:inset 0 0 0 2px var(--acc)}
 table.wg td.l{font-weight:600;font-size:.82rem;white-space:normal;line-height:1.3}
 table.wg td.cnt{font-weight:700;color:var(--mut);font-size:.75rem}table.wg td.cnt.hot{color:var(--ex)}
@@ -587,7 +587,7 @@ function renderSv(){$('gate').hidden=true;$('tabs').style.display='none';$('refr
   b.innerHTML=`<div class="card"><h2>${esc(SV.dept)}</h2>
     <p class="note">اضغط على خانة اليوم أمام الموظف، ثم اختر <b>حضور متأخر</b> أو <b>خروج مبكر</b>. يُحفظ كل تسجيل فورًا ويصل إلى الإدارة.</p>
     <div class="wk"><button class="btn gh sm" data-w="-7" title="الأسبوع السابق"${prevOk?'':' disabled'}>›</button><b>أسبوع ${d0.getDate()} ${MON[d0.getMonth()]} – ${d4.getDate()} ${MON[d4.getMonth()]}${SV.w===wkStart(SV.today)?' (الحالي)':''}</b><button class="btn gh sm" data-w="7" title="الأسبوع التالي"${nextOk?'':' disabled'}>‹</button></div>
-    <div class="row note" style="gap:10px"><span><span class="ty t1">تأخر</span> حضور متأخر</span><span><span class="ty t2">خروج</span> خروج مبكر</span><span><span class="ty t1 pe">منقّط</span> بانتظار الاعتماد</span><span><span class="ty" style="background:repeating-linear-gradient(135deg,#f4f2f9,#f4f2f9 4px,#e3deef 4px,#e3deef 8px);color:var(--mut)">مخطّط</span> يوم لم يأتِ</span></div>
+    <div class="row note" style="gap:10px"><span><span class="ty t1">تأخر</span> حضور متأخر</span><span><span class="ty t2">خروج</span> خروج مبكر</span></div>
     ${SV.emps.length>8?`<input id="svq" placeholder="ابحث بالاسم" value="${esc(q)}" style="margin-bottom:8px">`:''}
     <div class="tw"><table class="wg"><thead><tr><th>الموظف</th>${days.map(d=>{const x=new Date(d+'T12:00:00');return`<th class="${d===SV.today?'td':''}">${DAYS[x.getDay()].replace(/^ال/,'')}<br><small>${x.getDate()}/${x.getMonth()+1}</small></th>`}).join('')}<th title="مجموع الشهر">الشهر</th></tr></thead>
     <tbody>${SV.emps.filter(n=>!q||n.includes(q)).map(n=>{const c=svMonth(n,m);return`<tr><td class="l">${esc(n)}</td>${days.map(d=>d>SV.today?`<td class="fut" title="لم يأتِ بعد"></td>`:`<td class="c${d===SV.today?' td':''}" data-c="${esc(n)}|${d}">${[0,1].map(t=>{const r=svRec(n,d,t);return r?tyB(r):''}).join('')}</td>`).join('')}<td class="cnt${lim&&c>lim?' hot':''}">${c}${lim?'/'+lim:''}</td></tr>`}).join('')||'<tr><td colspan="7">لا يوجد موظفون.</td></tr>'}</tbody></table></div>
@@ -611,7 +611,7 @@ $('cok').addEventListener('click',()=>{$('cdlg').classList.remove('on');SV.cell=
 document.addEventListener('input',e=>{if(e.target.id==='svq'){const p=e.target.selectionStart;renderSv();const i=$('svq');i.focus();i.setSelectionRange(p,p)}});
 document.addEventListener('click',async e=>{if(MODE!=='sv')return;if(e.target.id==='svre'){loadSv();return}
   const w=e.target.closest('[data-w]');if(w&&!w.disabled){SV.w=addD(SV.w,+w.dataset.w);renderSv();return}
-  if(e.target.closest('td.fut')){toast(ERR.future);return}
+  if(e.target.closest('td.fut'))return;
   const c=e.target.closest('td[data-c]');if(c){const i=c.dataset.c.lastIndexOf('|');SV.cell=[c.dataset.c.slice(0,i),c.dataset.c.slice(i+1)];drawCell();return}
   if(e.target.id==='svdone'){const b=e.target;if((SV.done||'').slice(0,10)===SV.w){toast('سبق إبلاغ الإدارة. ما تسجّله الآن يصلها مباشرة أيضًا');return}
     const last=addD(SV.w,4),passed=SV.today>=last?5:Math.max(1,(new Date(SV.today+'T12:00:00').getDay())+1),cnt=SV.recs.filter(r=>r.d>=SV.w&&r.d<=last&&r.st!==NO).length;
