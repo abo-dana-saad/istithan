@@ -572,55 +572,67 @@ $('topx').addEventListener('click',async()=>{if(!TOPL.length){toast('لا توج
 $('xls').addEventListener('click',()=>exportXlsx().catch(e=>{console.error(e);toast('تعذّر إنشاء الملف')}));
 
 /* ================= SUPERVISOR ================= */
-const SV={dept:'',sup:'',emps:[],recs:[],today:'',limit:0,err:'',w:null,done:'',cell:null};
-async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SV.err=ERR[r.err]||'تعذّر التحميل'}else{Object.assign(SV,r,{err:''});if(!SV.w)SV.w=wkStart(r.today)}}catch(e){SV.err='لا يوجد اتصال بالإنترنت، أعد المحاولة.'}renderSv();if(SV.cell)drawCell()}
-const svRec=(n,d,t)=>SV.recs.find(r=>r.n===n&&r.d===d&&tyI(r.ty)===t&&r.st!==NO);
+const SV={dept:'',sup:'',emps:[],recs:[],today:'',limit:0,err:'',done:'',cell:null,fe:'',ft:'',fd:'',wDone:null};
+async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SV.err=ERR[r.err]||'تعذّر التحميل'}else{Object.assign(SV,r,{err:''})}}catch(e){SV.err='لا يوجد اتصال بالإنترنت، أعد المحاولة.'}renderSv();if(SV.cell)drawCell()}
+const svAny=(n,d)=>SV.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO);
 const svMonth=(n,m)=>SV.recs.filter(r=>r.n===n&&r.st!==NO&&r.d.slice(0,7)===m).length;
+const svMin=()=>SV.minDay||addD(wkStart(SV.today),-7);
+function svDays(){const out=[];for(let d=SV.today;d>=svMin();d=addD(d,-1)){const g=new Date(d+'T12:00:00').getDay();if(g<=4)out.push(d)}return out}
+function weekTable(w,title,showDone){const days=[0,1,2,3,4].map(i=>addD(w,i)),last=days[4],R=SV.recs.filter(r=>r.d>=w&&r.d<=last),m=SV.today.slice(0,7),lim=+SV.limit||0;
+  const names=SV.emps.filter(n=>R.some(r=>r.n===n)).concat([...new Set(R.map(r=>r.n))].filter(n=>!SV.emps.includes(n)));
+  const done=(SV.done||'').slice(0,10)===w,act=R.filter(r=>r.st!==NO);
+  return`<div class="card"><h2>${title}</h2>
+    ${names.length?`<div class="tw"><table class="wg"><thead><tr><th>الموظف</th>${days.map(d=>{const x=new Date(d+'T12:00:00');return`<th class="${d===SV.today?'td':''}">${DAYS[x.getDay()].replace(/^ال/,'')}<br><small>${x.getDate()}/${x.getMonth()+1}</small></th>`}).join('')}<th title="مجموع الشهر الحالي">الشهر</th></tr></thead>
+    <tbody>${names.map(n=>{const c=svMonth(n,m);return`<tr><td class="l">${esc(n)}</td>${days.map(d=>`<td class="${d===SV.today?'td':''}">${R.filter(r=>r.n===n&&r.d===d).map(r=>`<span data-r="${r.id}" style="cursor:pointer">${tyB(r)}</span>`).join('')}</td>`).join('')}<td class="cnt${lim&&c>lim?' hot':''}">${c}${lim?'/'+lim:''}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="note">المسجّل: <b>${act.length}</b> (حضور متأخر ${act.filter(r=>tyI(r.ty)===0).length} · خروج مبكر ${act.filter(r=>tyI(r.ty)===1).length}). للإلغاء اضغط على الاستئذان في الجدول.</p>`
+    :'<p class="note">لم يُسجَّل أي استئذان في هذا الأسبوع.</p>'}
+    ${showDone?`<div class="row"><button class="btn ${done?'gh':'ok'}" data-done="${w}">${done?'✓ أُبلغت الإدارة بإنهاء رصد هذا الأسبوع':'✓ أنهيت رصد هذا الأسبوع'}</button>${done?`<small class="note">وقت الإبلاغ: ${esc(SV.done.slice(13))}</small>`:''}</div>`:''}
+  </div>`}
 function renderSv(){$('gate').hidden=true;$('tabs').style.display='none';$('refr').hidden=false;document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-sv');const b=$('svb');
   if(SV.err){b.innerHTML=`<div class="card empty"><h2 style="justify-content:center">تعذّر فتح الصفحة</h2><p class="note">${esc(SV.err)}</p><button class="btn" id="svre">إعادة المحاولة</button></div>`;return}
   if(!SV.dept){b.innerHTML='<div class="card empty"><p class="note">جارٍ التحميل…</p></div>';return}
   $('sub').textContent='استئذانات '+SV.dept+(SV.sup?' · '+SV.sup:'');
-  const days=[0,1,2,3,4].map(i=>addD(SV.w,i)),m=days[4].slice(0,7),lim=+SV.limit||0,q=norm(($('svq')||{}).value||'');
-  const d0=new Date(days[0]+'T12:00:00'),d4=new Date(days[4]+'T12:00:00');
-  const wr=SV.recs.filter(r=>r.d>=days[0]&&r.d<=days[4]&&r.st!==NO),done=(SV.done||'').slice(0,10)===SV.w;
-  const nextOk=addD(SV.w,7)<=SV.today,minW=SV.minDay||addD(wkStart(SV.today),-7),prevOk=addD(SV.w,-7)>=minW;
-  b.innerHTML=`<div class="card"><h2>${esc(SV.dept)}</h2>
-    <p class="note">اضغط على خانة اليوم أمام الموظف، ثم اختر <b>حضور متأخر</b> أو <b>خروج مبكر</b>. يُحفظ كل تسجيل فورًا ويصل إلى الإدارة.</p>
-    <div class="wk"><button class="btn gh sm" data-w="-7" title="الأسبوع السابق"${prevOk?'':' disabled'}>›</button><b>أسبوع ${d0.getDate()} ${MON[d0.getMonth()]} – ${d4.getDate()} ${MON[d4.getMonth()]}${SV.w===wkStart(SV.today)?' (الحالي)':''}</b><button class="btn gh sm" data-w="7" title="الأسبوع التالي"${nextOk?'':' disabled'}>‹</button></div>
-    <div class="row note" style="gap:10px"><span><span class="ty t1">تأخر</span> حضور متأخر</span><span><span class="ty t2">خروج</span> خروج مبكر</span></div>
-    ${SV.emps.length>8?`<input id="svq" placeholder="ابحث بالاسم" value="${esc(q)}" style="margin-bottom:8px">`:''}
-    <div class="tw"><table class="wg"><thead><tr><th>الموظف</th>${days.map(d=>{const x=new Date(d+'T12:00:00');return`<th class="${d===SV.today?'td':''}">${DAYS[x.getDay()].replace(/^ال/,'')}<br><small>${x.getDate()}/${x.getMonth()+1}</small></th>`}).join('')}<th title="مجموع الشهر">الشهر</th></tr></thead>
-    <tbody>${SV.emps.filter(n=>!q||n.includes(q)).map(n=>{const c=svMonth(n,m);return`<tr><td class="l">${esc(n)}</td>${days.map(d=>d>SV.today?`<td class="fut" title="لم يأتِ بعد"></td>`:`<td class="c${d===SV.today?' td':''}" data-c="${esc(n)}|${d}">${[0,1].map(t=>{const r=svRec(n,d,t);return r?tyB(r):''}).join('')}</td>`).join('')}<td class="cnt${lim&&c>lim?' hot':''}">${c}${lim?'/'+lim:''}</td></tr>`}).join('')||'<tr><td colspan="7">لا يوجد موظفون.</td></tr>'}</tbody></table></div>
-    <p class="note">مسجّل هذا الأسبوع: <b>${wr.length}</b> (تأخر ${wr.filter(r=>tyI(r.ty)===0).length} · خروج ${wr.filter(r=>tyI(r.ty)===1).length})</p>
-    <div class="row"><button class="btn ${done?'gh':'ok'}" id="svdone">${done?'✓ أُبلغت الإدارة بإنهاء هذا الأسبوع':'✓ أنهيت رصد هذا الأسبوع'}</button>${done?`<small class="note">وقت الإبلاغ: ${esc(SV.done.slice(13))}</small>`:''}</div>
-  </div>`;
+  const days=svDays();if(!days.includes(SV.fd))SV.fd=days[0]||'';const m=SV.today.slice(0,7);
+  const cw=wkStart(SV.today),pw=addD(cw,-7),fmtW=w=>{const a=new Date(w+'T12:00:00'),z=new Date(addD(w,4)+'T12:00:00');return`${a.getDate()} ${MON[a.getMonth()]} – ${z.getDate()} ${MON[z.getMonth()]}`};
+  const pHas=SV.recs.some(r=>r.d>=pw&&r.d<=addD(pw,4)),pDone=(SV.done||'').slice(0,10)>=pw;
+  b.innerHTML=`<div class="card"><h2>تسجيل استئذان</h2>
+    <p class="note">اختر الموظف ونوع الاستئذان واليوم، ثم اضغط «تم». يُحفظ التسجيل فورًا ويصل إلى الإدارة.</p>
+    <div style="display:grid;gap:8px">
+      <select id="sve"><option value="">اختر الموظف</option>${SV.emps.map(n=>{const c=svMonth(n,m);return`<option value="${esc(n)}"${n===SV.fe?' selected':''}>${esc(n)}${c?` (${c})`:''}</option>`}).join('')}</select>
+      <div class="grid" style="grid-template-columns:1fr 1fr"><select id="svt"><option value="">اختر النوع</option><option value="1"${SV.ft==='1'?' selected':''}>خروج مبكر</option><option value="0"${SV.ft==='0'?' selected':''}>حضور متأخر</option></select>
+      <select id="svdd">${days.map(d=>`<option value="${d}"${d===SV.fd?' selected':''}>${d===SV.today?'اليوم ':dayName(d)+' '}${+d.slice(8)}/${+d.slice(5,7)}</option>`).join('')}</select></div>
+      <button class="btn ok" id="svadd" style="min-height:46px;font-size:1.05rem">تم</button>
+    </div></div>
+    ${weekTable(cw,`الأسبوع الحالي: ${fmtW(cw)}`,true)}
+    ${pHas||!pDone?weekTable(pw,`الأسبوع الماضي: ${fmtW(pw)}`,!pDone):''}`;
 }
-function drawCell(){const [n,d]=SV.cell,h=[0,1].map(t=>{const r=svRec(n,d,t),rej=SV.recs.some(x=>x.n===n&&x.d===d&&tyI(x.ty)===t&&x.st===NO);
-    if(!r){if(svRec(n,d,1-t))return`<button data-t="${t}" disabled style="opacity:.4">${TYPES[t]}<small>لا يُقبل أكثر من استئذان واحد في اليوم</small></button>`;return`<button data-t="${t}" data-act="add">＋ ${TYPES[t]}<small>${rej?'رُفض سابقًا · ':''}اضغط للتسجيل</small></button>`}
-    if(r.st===PEND)return`<button data-t="${t}" class="on" data-act="del" data-id="${r.id}">✓ ${TYPES[t]}<small>بانتظار الاعتماد · اضغط للإلغاء</small></button>`;
-    return`<button data-t="${t}" class="on" disabled>✓ ${TYPES[t]}<small>معتمد من الإدارة</small></button>`}).join('');
-  $('cdt').textContent=n;$('cdd').textContent=fmtD(d);$('cbt').innerHTML=h;$('cdlg').classList.add('on')}
-$('cbt').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const [n,d]=SV.cell,t=+b.dataset.t;b.disabled=true;
-  if(b.dataset.act==='add'){const r=await gs({a:'sv_add',k:SK,n,d,ty:TYPES[t]}).catch(()=>({}));
-    if(!r.ok){b.disabled=false;toast(ERR[r.err]||'لم يُسجَّل، تأكد من الاتصال',4000);return}
-    SV.recs.push(r.rec);const c=svMonth(n,d.slice(0,7)),lim=+SV.limit||0;toast(`✓ ${TYPES[t]}: ${n}${lim&&c>lim?` · ⚠ تجاوز الحد الشهري (${c} من ${lim})`:''}`,3500)}
-  else{const id=b.dataset.id,r=await gs({a:'sv_del',k:SK,id}).catch(()=>({}));if(!r.ok){b.disabled=false;toast(ERR[r.err]||'تعذّر الإلغاء');if(r.err==='decided')loadSv();return}
-    SV.recs=SV.recs.filter(z=>z.id!==id);toast('أُلغي التسجيل')}
-  renderSv();drawCell()});
+function drawCell(){const r=SV.recs.find(x=>x.id===SV.cell);if(!r){$('cdlg').classList.remove('on');SV.cell=null;return}
+  $('cdt').textContent=r.n;$('cdd').textContent=`${fmtD(r.d)} · ${r.ty||TYPES[0]}`;
+  $('cbt').innerHTML=r.st===PEND?`<button data-t="${tyI(r.ty)}" class="on" data-act="del" data-id="${r.id}">إلغاء هذا التسجيل<small>بانتظار اعتماد الإدارة</small></button>`
+    :`<button data-t="${tyI(r.ty)}" class="on" disabled>${r.st===OK?'معتمد من الإدارة':'رُفض من الإدارة'}<small>${r.st===OK?'لا يمكن إلغاؤه إلا من الإدارة':'يمكنك تسجيل استئذان جديد لهذا اليوم إن لزم'}</small></button>`;
+  $('cdlg').classList.add('on')}
+$('cbt').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;b.disabled=true;
+  const id=b.dataset.id,r=await gs({a:'sv_del',k:SK,id}).catch(()=>({}));if(!r.ok){b.disabled=false;toast(ERR[r.err]||'تعذّر الإلغاء');if(r.err==='decided')loadSv();return}
+  SV.recs=SV.recs.filter(z=>z.id!==id);$('cdlg').classList.remove('on');SV.cell=null;renderSv();toast('أُلغي التسجيل')});
 $('cok').addEventListener('click',()=>{$('cdlg').classList.remove('on');SV.cell=null});
-document.addEventListener('input',e=>{if(e.target.id==='svq'){const p=e.target.selectionStart;renderSv();const i=$('svq');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{if(MODE!=='sv')return;if(e.target.id==='sve')SV.fe=e.target.value;if(e.target.id==='svt')SV.ft=e.target.value;if(e.target.id==='svdd')SV.fd=e.target.value});
 document.addEventListener('click',async e=>{if(MODE!=='sv')return;if(e.target.id==='svre'){loadSv();return}
-  const w=e.target.closest('[data-w]');if(w&&!w.disabled){SV.w=addD(SV.w,+w.dataset.w);renderSv();return}
-  if(e.target.closest('td.fut'))return;
-  const c=e.target.closest('td[data-c]');if(c){const i=c.dataset.c.lastIndexOf('|');SV.cell=[c.dataset.c.slice(0,i),c.dataset.c.slice(i+1)];drawCell();return}
-  if(e.target.id==='svdone'){const b=e.target;if((SV.done||'').slice(0,10)===SV.w){toast('سبق إبلاغ الإدارة. ما تسجّله الآن يصلها مباشرة أيضًا');return}
-    const last=addD(SV.w,4),passed=SV.today>=last?5:Math.max(1,(new Date(SV.today+'T12:00:00').getDay())+1),cnt=SV.recs.filter(r=>r.d>=SV.w&&r.d<=last&&r.st!==NO).length;
+  const rr=e.target.closest('[data-r]');if(rr){SV.cell=rr.dataset.r;drawCell();return}
+  if(e.target.id==='svadd'){const n=SV.fe,t=SV.ft,d=SV.fd;
+    if(!n){toast('اختر الموظف أولًا');return}if(t===''){toast('اختر نوع الاستئذان');return}if(!d){toast('اختر اليوم');return}
+    const ex=svAny(n,d);if(ex){toast(tyI(ex.ty)===+t?ERR.dup:ERR.dup1,4500);return}
+    const b=e.target;b.disabled=true;b.textContent='جارٍ التسجيل…';const r=await gs({a:'sv_add',k:SK,n,d,ty:TYPES[+t]}).catch(()=>({}));b.disabled=false;b.textContent='تم';
+    if(!r.ok){toast(ERR[r.err]||'لم يُسجَّل، تأكد من الاتصال',4500);return}
+    SV.recs.push(r.rec);SV.fe='';SV.ft='';const c=svMonth(n,d.slice(0,7)),lim=+SV.limit||0;renderSv();
+    toast(`✓ سُجّل ${TYPES[+t]} لـ ${n} — ${fmtD(d)}${lim&&c>lim?` · ⚠ تجاوز الحد الشهري (${c} من ${lim})`:''}`,4000);return}
+  const db=e.target.closest('[data-done]');if(db){const w=db.dataset.done;SV.wDone=w;if((SV.done||'').slice(0,10)===w){toast('سبق إبلاغ الإدارة. ما تسجّله الآن يصلها مباشرة أيضًا');return}
+    const last=addD(w,4),passed=SV.today>=last?5:Math.max(1,(new Date(SV.today+'T12:00:00').getDay())+1),cnt=SV.recs.filter(r=>r.d>=w&&r.d<=last&&r.st!==NO).length;
     if(passed<5||!cnt){const dn=['','يوم واحد فقط','يومان فقط','ثلاثة أيام فقط','أربعة أيام فقط'][passed]||'';
       $('qdt').textContent='تنبيه قبل إبلاغ الإدارة';
       $('qdm').innerHTML=(passed<5?`<p>لم ينتهِ هذا الأسبوع بعد؛ إذ مضى منه <b>${dn}</b> من أصل خمسة أيام عمل.</p>`:'')+(cnt?`<p>عدد الاستئذانات المسجّلة في هذا الأسبوع: <b>${cnt}</b>.</p>`:'<p>لم يُسجَّل أي استئذان في هذا الأسبوع.</p>')+'<p>هل تريد إبلاغ الإدارة بإنهاء رصد الأسبوع الآن؟</p>';
       $('qdlg').classList.add('on');return}
-    await svDone()}});
-async function svDone(){const b=$('svdone');if(b)b.disabled=true;const r=await gs({a:'sv_done',k:SK,w:SV.w}).catch(()=>({}));if(b)b.disabled=false;if(r.ok){SV.done=r.done;renderSv();toast('✓ أُبلغت الإدارة بإنهاء رصد الأسبوع')}else toast(ERR[r.err]||errT(r))}
+    await svDone(w)}});
+async function svDone(w){w=w||SV.wDone;const r=await gs({a:'sv_done',k:SK,w}).catch(()=>({}));if(r.ok){SV.done=r.done;renderSv();toast('✓ أُبلغت الإدارة بإنهاء رصد الأسبوع')}else toast(ERR[r.err]||errT(r))}
 $('qok').addEventListener('click',()=>{$('qdlg').classList.remove('on');svDone()});$('qno').addEventListener('click',()=>$('qdlg').classList.remove('on'));
 document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id==='cdlg')SV.cell=null}));
 
