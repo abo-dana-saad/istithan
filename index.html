@@ -142,7 +142,7 @@ body.repon{padding-bottom:0;background:#e9eef0}
 .rtb th{font-size:.74rem;padding:5px 4px;white-space:normal;line-height:1.25}.brow.be{grid-template-columns:minmax(150px,230px) 1fr 104px}.rtb td{font-size:.8rem;padding:4px}
 .rft{margin-top:10px;font-size:.74rem;color:var(--mut);border-top:1px solid var(--bd);padding-top:6px}
 @media(max-width:600px){.rpap{padding:12px}.brow,.brow.be{grid-template-columns:90px 1fr 78px;gap:5px}.brow .nm{font-size:.72rem}}
-@media print{@page{size:A4 portrait;margin:9mm}
+@media print{@page{size:A4 portrait;margin:0}
  body{background:#fff!important;padding:0!important}
  body>*:not(#rep):not(#ecard){display:none!important}#rep,#ecard{padding:0;max-width:none}.rtool{display:none!important}
  .rpap{border:0;box-shadow:none;padding:0}
@@ -201,9 +201,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .ec .ehd{display:inline-block;text-align:center;font-weight:800;color:var(--pri);line-height:1.6;margin-bottom:10px;font-size:1rem}
 .ec .esig{margin-top:26px;display:grid;justify-items:center;gap:4px;font-size:1.2rem;width:max-content;min-width:220px;margin-inline-start:auto}
 .ec .esig .sp{height:16px}.ec .esig>b,.ec .esig .mg{font-weight:800;font-size:1.25rem}
-@media print{.ec th{background:var(--th)!important;color:#fff!important}.ec{font-size:13px}#ecard{page:ec;padding:14mm 14mm 0!important}#rep{page:rp;padding:10mm 10mm 0!important}.rpage+.rpage{padding-top:10mm!important}}
-@page rp{size:A4 portrait;margin:0}
-@page ec{size:A4 portrait;margin:0}
+@media print{.ec th{background:var(--th)!important;color:#fff!important}.ec{font-size:13px}#ecard{padding:14mm 14mm 0!important}#rep{padding:10mm 10mm 0!important}.rpage+.rpage{padding-top:10mm!important}html,body{height:auto!important;min-height:0!important}.rpap>:last-child,.rpage>:last-child{margin-bottom:0!important}}
 
 .msel{position:relative;min-width:0}
 .msel>button{width:100%;min-height:42px;border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:6px 10px 6px 28px;font:inherit;font-weight:700;text-align:start;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
@@ -571,7 +569,7 @@ function drawRep(){
   const SA=L.reduce((s,x)=>s+(x.a||0),0);L.forEach(x=>{x.q=x.a==null?null:(SA?x.a/SA*100:0)});
   const f1=v=>(Math.round(v*10)/10).toLocaleString('en',{minimumFractionDigits:1,maximumFractionDigits:1});
   const rank=(arr,k)=>{let rk=0,pv=null;[...arr].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k]).forEach((x,i)=>{const v=Math.round(x[k]*10);if(v!==pv){rk=i+1;pv=v}x[k+'R']=rk})};rank(L,'c');rank(L,'q');
-  const per=perLab(),nD=L.filter(x=>x.q!=null).length;
+  const RT=RK?'تقرير الاستئذان والحسم المنفذ':'تقرير الاستئذان',per=perLab(),nD=L.filter(x=>x.q!=null).length;
   const A=RD?AA.filter(r=>r.dep===RD):AA,N=A.length,HO=A.some(r=>r.old),TT=[0,1,2].map(i=>A.filter(r=>tyI(r.ty)===i).length);
   $('rpk').checked=RK;const KK=RK?(D.ded||[]).filter(k=>mOK(k.d)):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
   const kTh=RK?'<th class="ka">أيام غياب منفذة</th><th class="kh">ساعات منفذة</th>':'',kTd=(g,b)=>RK?`<td class="ka">${b?'<b>':''}${g.a||'—'}${b?'</b>':''}</td><td class="kh">${b?'<b>':''}${g.h||'—'}${b?'</b>':''}</td>`:'',kKp=g=>RK?[[g.a,'أيام غياب منفذة'],[g.h,'ساعات منفذة']]:[];
@@ -581,7 +579,7 @@ function drawRep(){
   const hd=t=>`<div class="rhd"><div><h1>${t}</h1><p>${esc(document.title)}</p></div><p>تاريخ الإعداد: ${hj(D.today,'dmy')} الموافق ${D.today.split('-').reverse().join('/')}م</p></div>`;
   const ft=`<div class="rft">تُحتسب الاستئذانات المعتمدة فقط.${kNote} عدد الموظفين حسب قائمة الموظفين الحالية في التطبيق. النسبة لعدد الموظفين: تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات (100٪).${HO?` يشمل ${TT[2]} استئذانًا من أرصدة الملف السابق غير مصنّفة حسب النوع.`:''}</div>`;
   const kp=(arr)=>`<div class="rkp">${arr.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
-  if(!N){$('rsel').hidden=true;$('rpap').innerHTML=hd(`تقرير الاستئذان — ${RD?esc(RD)+' — ':''}${per}`)+'<p class="note" style="text-align:center;padding:30px">لا توجد استئذانات معتمدة في هذه الفترة.</p>';return}
+  if(!N){$('rsel').hidden=true;$('rpap').innerHTML=hd(`${RT} — ${RD?esc(RD)+' — ':''}${per}`)+'<p class="note" style="text-align:center;padding:30px">لا توجد استئذانات معتمدة في هذه الفترة.</p>';return}
   if(!RD)$('rsel').hidden=true;
   if(!RD){
     const E=L.reduce((s,x)=>s+x.e,0);
@@ -591,7 +589,7 @@ function drawRep(){
     const in2=(x,i)=>x.e&&SA?x.t[i]/x.e/SA*100:0;in2.lab=(x,i)=>f1(in2(x,i))+'٪';
     const top1=R1[0],top2=R2.find(x=>x.q!=null);
     const ins=top1&&top2?(top1.d===top2.d?`<b>${esc(top1.d)}</b> الأعلى في النسبة من المجموع وفي النسبة لعدد الموظفين معًا.`:`أعلى إدارة في النسبة من المجموع: <b>${esc(top1.d)}</b> (${f1(top1.p)}٪)، لكن الأعلى في النسبة لعدد الموظفين: <b>${esc(top2.d)}</b> (${f1(top2.q)}٪).`):'';
-    $('rpap').innerHTML=hd(`تقرير الاستئذان — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[E,'عدد الموظفين'],[nD,'عدد الإدارات'],...kKp(kS(()=>1))])+
+    $('rpap').innerHTML=hd(`${RT} — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[E,'عدد الموظفين'],[nD,'عدد الإدارات'],...kKp(kS(()=>1))])+
     (ins?`<p class="rins">${ins}</p>`:'')+
     `<div class="rch"><h3>١) نسبة كل إدارة من المجموع العام</h3><p>طول العمود يمثّل عدد استئذانات الإدارة، مقسّمًا حسب النوع.</p>${lg}${bars(R1,m1,x=>`${f1(x.p)}٪<small>${x.c} استئذانًا</small>`,in1)}</div>
     <div class="rch"><h3>٢) النسبة لعدد الموظفين</h3><p>تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات؛ لمقارنة الإدارات مقارنةً عادلة بصرف النظر عن حجمها.</p>${lg}${bars(R2,m2,x=>x.q==null?'<small>لا يوجد موظفون</small>':`${f1(x.q)}٪<small>${x.e} موظفًا</small>`,in2)}</div>
@@ -620,13 +618,13 @@ function drawRep(){
   if(SEL.size){
     const EL=ALL.filter(x=>SEL.has(x.d)),n=EL.reduce((s,x)=>s+x.c,0),tt=[0,1,2].map(i=>EL.reduce((s,x)=>s+x.t[i],0));
     if(RMODE==='t'){
-      $('rpap').innerHTML=hd(`تقرير الاستئذان — موظفون مختارون — ${esc(RD)} — ${per}`)+kp([[EL.length,'عدد الموظفين'],[n,'إجمالي استئذاناتهم'],[tt[0],'حضور متأخر'],[tt[1],'خروج مبكر'],...(tt[2]?[[tt[2],'غير مصنّف']]:[]),...kKp(kS(k=>EL.some(x=>x.d===k.n)))])+
+      $('rpap').innerHTML=hd(`${RT} — موظفون مختارون — ${esc(RD)} — ${per}`)+kp([[EL.length,'عدد الموظفين'],[n,'إجمالي استئذاناتهم'],[tt[0],'حضور متأخر'],[tt[1],'خروج مبكر'],...(tt[2]?[[tt[2],'غير مصنّف']]:[]),...kKp(kS(k=>EL.some(x=>x.d===k.n)))])+
       `<div class="rch"><h3>١) استئذانات الموظفين</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,Math.max(1,...EL.map(x=>x.c)),x=>`${x.c}`,ine,' be')}</div>
       <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,EL.length>1)}</div>`+ftS;
     }else{
       const lim=+D.limit||0;
       $('rpap').innerHTML=EL.map(x=>{const rs=[...x.rs].sort((a,b)=>a.d<b.d?-1:1),ms=MS.length?MS:SELM;
-        return`<div class="rpage">${hd(`بيان استئذانات موظف — ${per}`)}
+        return`<div class="rpage">${hd(`${RK?'بيان استئذانات وحسميات موظف':'بيان استئذانات موظف'} — ${per}`)}
         <div class="pinfo"><div>الموظف: <b>${esc(x.d)}</b></div><div>الإدارة: <b>${esc(RD)}</b></div></div>
         ${kp([[x.c,'إجمالي الاستئذانات'],[x.t[0],'حضور متأخر'],[x.t[1],'خروج مبكر'],...(x.t[2]?[[x.t[2],'غير مصنّف']]:[])])}
         <div class="rch"><h3>١) التوزيع الشهري</h3><div class="tw"><table class="rtb"><thead><tr>${ms.map(i=>`<th>${MON[i]}</th>`).join('')}${ms.length>1?'<th>المجموع</th>':''}</tr></thead><tbody><tr>${ms.map(i=>`<td class="${lim&&x.m[i]>lim?'hot':''}">${x.m[i]||'—'}</td>`).join('')}${ms.length>1?`<td><b>${x.c}</b></td>`:''}</tr></tbody></table></div>${lim?`<p class="note">الحد الشهري: ${lim}${ms.some(i=>x.m[i]>lim)?' — الأشهر المظلّلة تجاوزت الحد.':''}</p>`:''}</div>
@@ -639,7 +637,7 @@ function drawRep(){
     return}
   const EL=ALL,used=EL.filter(x=>x.c).length;
   const ins=X.q!=null?`نسبة الإدارة من مجموع المحكمة <b>${f1(X.p)}٪</b> (الترتيب ${X.cR} من ${L.filter(x=>x.c||x.e).length})، ونسبتها لعدد الموظفين <b>${f1(X.q)}٪</b> (الترتيب ${X.qR} من ${nD}). استأذن ${used} من ${EL.length} موظفين.`:'';
-  $('rpap').innerHTML=hd(`تقرير الاستئذان — ${esc(RD)} — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[X.e||'—','عدد الموظفين'],[f1(X.p)+'٪','النسبة من مجموع المحكمة'],[X.q==null?'—':f1(X.q)+'٪','النسبة لعدد الموظفين'],...kKp(kS(k=>k.dep===RD))])+
+  $('rpap').innerHTML=hd(`${RT} — ${esc(RD)} — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[X.e||'—','عدد الموظفين'],[f1(X.p)+'٪','النسبة من مجموع المحكمة'],[X.q==null?'—':f1(X.q)+'٪','النسبة لعدد الموظفين'],...kKp(kS(k=>k.dep===RD))])+
   (ins?`<p class="rins">${ins}</p>`:'')+
   `<div class="rch"><h3>١) استئذانات موظفي الإدارة</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,me,x=>x.c?`${x.c}<small>${f1(x.c/N*100)}٪ من الإدارة</small>`:'0',ine,' be')}</div>
   <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>`+ft;
