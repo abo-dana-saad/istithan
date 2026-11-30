@@ -194,7 +194,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .ec .einf{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:.95rem}
 .ec .einf span{color:var(--mut)}.ec .blank{display:inline-block;min-width:150px;border-bottom:1px dotted #8a979b}
 .ec .eper{font-size:.92rem;margin:0 0 10px;border:1px solid var(--bd);border-radius:8px;padding:8px 12px}.ec .eper>span{color:var(--mut)}
-.ec table{width:100%;border-collapse:collapse;font-size:.92rem}
+.ec table{width:100%;border-collapse:collapse;font-size:.92rem;table-layout:fixed}.ec th{line-height:1.3;white-space:normal!important;padding:5px 4px}
 .ec th,.ec td{border:1px solid #9fb0b5;padding:6px 8px;text-align:center}
 .ec th{background:var(--th);color:#fff}.ec td.l{text-align:start;font-weight:700}
 .ec tr.tot td{background:#eef3f4;font-weight:800}
@@ -754,7 +754,7 @@ async function drawEC(){if($('ecard').hidden)return;
   const gd=x=>x.split('-').reverse().join('/');
   $('ecpap').innerHTML=`<div class="ehd">وزارة العدل<br>المحكمة العامة بالمجمعة</div><h1 style="margin-bottom:14px">بطاقة موظف</h1>
    <div class="einf"><div><span>الاسم:</span> <b>${esc(EC.n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(EC.dep)}</b></div></div><div class="eper"><span>الفترة:</span> من <b>${hj(EC.f,'dmy')}</b> (${gd(EC.f)}م) إلى <b>${hj(EC.t,'dmy')}</b> (${gd(EC.t)}م)</div>
-   <table><thead><tr><th>الشهر</th><th>عدد أيام الغياب المنفذ</th><th>تواريخ الغياب</th><th>الساعات المحسومة</th></tr></thead><tbody>
+   <table><colgroup><col style="width:21%"><col style="width:11%"><col style="width:54%"><col style="width:14%"></colgroup><thead><tr><th>الشهر</th><th>أيام الغياب المنفذ</th><th>تواريخ الغياب</th><th>الساعات المحسومة</th></tr></thead><tbody>
    ${rows.map(r=>`<tr><td class="l">${r.lab}</td><td>${r.a.length||'—'}</td><td>${r.a.length?r.a.map(k=>+k.d.slice(8)).join('، '):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
    <tr class="tot"><td class="l">المجموع</td><td>${ta}</td><td></td><td>${th}</td></tr></tbody></table>
    <p style="margin:10px 0 0;font-weight:700">بلغ مجموع غياب المذكور (${ta}) ${ta>=3&&ta<=10?'أيام':'يومًا'}، ومجموع الساعات المحسومة (${th}) ${th>=3&&th<=10?'ساعات':'ساعة'} خلال الفترة المشار إليها.</p>
