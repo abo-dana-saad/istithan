@@ -162,6 +162,29 @@ body.repon{padding-bottom:0;background:#e9eef0}
 .dl li b{color:var(--mut);font-weight:600}
 .pinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;font-size:.92rem;margin-bottom:10px}
 @media print{.rsel{display:none!important}.rpage+.rpage{margin-top:0;padding-top:0;border:0;break-before:page}.dl{font-size:.78rem}}
+
+.tsel button.on[data-k="0"]{background:var(--ex);border-color:var(--ex);color:#fff}.tsel button.on[data-k="1"]{background:var(--t2);border-color:var(--t2);color:#fff}
+.kcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.kcal .wh{text-align:center;font-size:.72rem;color:var(--mut);font-weight:700}
+.kcal button{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:4px 2px;cursor:pointer;display:grid;justify-items:center;line-height:1.15;min-height:46px;position:relative}
+.kcal button b{font-size:1rem}.kcal button small{font-size:.66rem;color:var(--mut)}
+.kcal button.we{background:var(--zebra)}
+.kcal button.sel{background:var(--ex);border-color:var(--ex);color:#fff}.kcal button.sel small{color:#fff}
+.kcal button.has{background:var(--exb);border-color:color-mix(in srgb,var(--ex) 45%,transparent);cursor:not-allowed}
+.kcal button.pm::before{content:'';position:absolute;top:4px;inset-inline-start:4px;width:7px;height:7px;border-radius:50%;background:var(--t1)}
+.kcal button:disabled:not(.has){opacity:.35;cursor:not-allowed}
+.kch{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 4px 2px 10px;font-size:.78rem;font-weight:700;margin:2px;border:1px solid transparent;white-space:nowrap}
+.kch.a{background:var(--exb);color:var(--ex);border-color:color-mix(in srgb,var(--ex) 35%,transparent)}
+.kch.h{background:#e8eefb;color:var(--t2);border-color:color-mix(in srgb,var(--t2) 35%,transparent)}
+.kch button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:.7rem;background:rgba(0,0,0,.08)}
+.kch button.sure{width:auto;padding:0 6px;border-radius:9px;background:var(--ex);color:#fff}
+.ksel{display:flex;gap:8px;align-items:center;background:var(--zebra);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-top:8px}
+.ksel b{flex:1}
+td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}
+.kmx td,.kmx th{font-size:.8rem;padding:5px 4px;text-align:center}.kmx td.l{text-align:start}
+.kmx td small{display:block;font-size:.7rem}
+.lnk{all:unset;cursor:pointer;color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.rkt{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:.85rem;cursor:pointer}.rkt input{width:auto;min-height:0;margin:0}
 </style>
 </head>
 <body>
@@ -174,6 +197,7 @@ body.repon{padding-bottom:0;background:#e9eef0}
   <button data-p="req" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>الطلبات<span class="bdg" id="pbdg" hidden></span></button>
   <button data-p="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>السجل</button>
   <button data-p="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الإحصاءات</button>
+  <button data-p="ded"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M5 5l14 14"/></svg>الحسم المنفذ</button>
   <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
 </nav>
 
@@ -228,6 +252,29 @@ body.repon{padding-bottom:0;background:#e9eef0}
   <div class="card"><h2>تجاوزوا الحد هذا الشهر</h2><div id="over"></div></div>
 </section>
 
+<!-- admin: executed deductions -->
+<section class="page" id="p-ded" hidden>
+  <div class="card">
+    <h2>تسجيل حسم منفذ</h2>
+    <div class="tsel" id="kty"><button data-k="0" class="on">غياب منفذ</button><button data-k="1">ساعات منفذة</button></div>
+    <div class="row" style="margin-top:8px"><select id="km" style="max-width:200px"></select></div>
+    <div id="kemp"></div>
+    <div id="kin"></div>
+    <p class="note" id="kwarn" style="color:var(--ex);font-weight:700" hidden></p>
+    <div class="row" style="margin-top:8px"><button class="btn" id="ksave" disabled>حفظ</button><span class="note" id="kinfo" style="margin:0"></span></div>
+  </div>
+  <div class="card" id="kcard" hidden></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="kmt">المسجّل في الشهر</h2><select id="kdep" style="width:auto"></select></div>
+    <div id="klist"></div>
+  </div>
+  <div class="card">
+    <h2 id="kyt">ملخص السنة</h2>
+    <p class="note">غ: أيام الغياب المنفذة · س: الساعات المنفذة. اضغط على اسم الموظف لعرض بطاقته.</p>
+    <div class="tw"><table class="kmx" id="kmx"></table></div>
+  </div>
+</section>
+
 <!-- admin: settings -->
 <section class="page" id="p-set" hidden>
   <div class="card">
@@ -259,7 +306,7 @@ body.repon{padding-bottom:0;background:#e9eef0}
 <section class="page" id="p-sv" hidden><div id="svb"></div></section>
 </main>
 <div id="rep" hidden>
-  <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><select id="rpm"></select><select id="rpd"></select><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
+  <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><select id="rpm"></select><select id="rpd"></select><label class="rkt"><input type="checkbox" id="rpk"> إظهار الحسم المنفذ</label><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
   <div class="rsel" id="rsel" hidden></div>
   <div class="rpap" id="rpap"></div>
 </div>
@@ -350,7 +397,7 @@ function render(){
   const pend=D.recs.filter(r=>r.st===PEND).length;$('pbdg').hidden=!pend;$('pbdg').textContent=pend;
   $('sub').textContent=`${D.emps.filter(e=>e.a).length} موظف · ${D.depts.length} إدارات · بانتظار الاعتماد: ${pend}`;
   document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-'+PAGE);
-  ({req:drawReq,log:drawLog,stat:drawStat,set:drawSet})[PAGE]();
+  ({req:drawReq,log:drawLog,stat:drawStat,ded:drawDed,set:drawSet})[PAGE]();
 }
 function go(p){PAGE=p;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render();scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
@@ -448,7 +495,7 @@ $('tops').addEventListener('click',e=>{if(e.target.id==='tall'){TALL=!TALL;drawS
 
 
 /* report */
-let RM='',RD='',SEL=new Set(),SELD='',RMODE='t';
+let RM='',RD='',SEL=new Set(),SELD='',RMODE='t',RK=false;
 function openRep(){RM=$('tp').value||'';RD=$('tdp').value||'';$('rep').hidden=false;document.body.classList.add('repon');drawRep();scrollTo(0,0)}
 function closeRep(){$('rep').hidden=true;document.body.classList.remove('repon');render()}
 function drawRep(){
@@ -468,10 +515,13 @@ function drawRep(){
   const rank=(arr,k)=>{let rk=0,pv=null;[...arr].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k]).forEach((x,i)=>{const v=Math.round(x[k]*10);if(v!==pv){rk=i+1;pv=v}x[k+'R']=rk})};rank(L,'c');rank(L,'q');
   const per=RM?`${MON[+RM-1]} ${YEAR}`:`عام ${YEAR}`,nD=L.filter(x=>x.q!=null).length;
   const A=RD?AA.filter(r=>r.dep===RD):AA,N=A.length,HO=A.some(r=>r.old),TT=[0,1,2].map(i=>A.filter(r=>tyI(r.ty)===i).length);
+  $('rpk').checked=RK;const KK=RK?(D.ded||[]).filter(k=>!RM||k.d.slice(5,7)===RM):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
+  const kTh=RK?'<th>أيام غياب منفذة</th><th>ساعات منفذة</th>':'',kTd=(g,b)=>RK?`<td class="ka">${b?'<b>':''}${g.a||'—'}${b?'</b>':''}</td><td class="kh">${b?'<b>':''}${g.h||'—'}${b?'</b>':''}</td>`:'',kKp=g=>RK?[[g.a,'أيام غياب منفذة'],[g.h,'ساعات منفذة']]:[];
+  const kNote=RK?' الحسم المنفذ (أيام الغياب والساعات) بند مستقل لا يدخل في أعداد الاستئذان ونسبه.':'';
   const lg=`<div class="rlg"><span><i style="background:var(--t1)"></i>حضور متأخر</span><span><i style="background:var(--t2)"></i>خروج مبكر</span>${HO?'<span><i style="background:#9aa7ab"></i>غير مصنّف (من الملف السابق)</span>':''}</div>`;
   const bars=(rows,scale,lab,inner,cls='')=>rows.map(x=>`<div class="brow${cls}"><div class="nm">${esc(x.d)}</div><div class="btr">${[0,1,2].map(i=>{const w=scale?inner(x,i)/scale*100:0;return x.t[i]&&w>0?`<span class="sg s${i}" style="width:${w}%">${w>=7?inner.lab(x,i):''}</span>`:''}).join('')}</div><div class="vl">${lab(x)}</div></div>`).join('');
   const hd=t=>`<div class="rhd"><div><h1>${t}</h1><p>${esc(document.title)}</p></div><p>تاريخ الإعداد: ${hj(D.today,'dmy')} الموافق ${D.today.split('-').reverse().join('/')}م</p></div>`;
-  const ft=`<div class="rft">تُحتسب الاستئذانات المعتمدة فقط. عدد الموظفين حسب قائمة الموظفين الحالية في التطبيق. النسبة لعدد الموظفين: تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات (100٪).${HO?` يشمل ${TT[2]} استئذانًا من أرصدة الملف السابق غير مصنّفة حسب النوع.`:''}</div>`;
+  const ft=`<div class="rft">تُحتسب الاستئذانات المعتمدة فقط.${kNote} عدد الموظفين حسب قائمة الموظفين الحالية في التطبيق. النسبة لعدد الموظفين: تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات (100٪).${HO?` يشمل ${TT[2]} استئذانًا من أرصدة الملف السابق غير مصنّفة حسب النوع.`:''}</div>`;
   const kp=(arr)=>`<div class="rkp">${arr.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
   if(!N){$('rsel').hidden=true;$('rpap').innerHTML=hd(`تقرير الاستئذان — ${RD?esc(RD)+' — ':''}${per}`)+'<p class="note" style="text-align:center;padding:30px">لا توجد استئذانات معتمدة في هذه الفترة.</p>';return}
   if(!RD)$('rsel').hidden=true;
@@ -483,13 +533,13 @@ function drawRep(){
     const in2=(x,i)=>x.e&&SA?x.t[i]/x.e/SA*100:0;in2.lab=(x,i)=>f1(in2(x,i))+'٪';
     const top1=R1[0],top2=R2.find(x=>x.q!=null);
     const ins=top1&&top2?(top1.d===top2.d?`<b>${esc(top1.d)}</b> الأعلى في النسبة من المجموع وفي النسبة لعدد الموظفين معًا.`:`أعلى إدارة في النسبة من المجموع: <b>${esc(top1.d)}</b> (${f1(top1.p)}٪)، لكن الأعلى في النسبة لعدد الموظفين: <b>${esc(top2.d)}</b> (${f1(top2.q)}٪).`):'';
-    $('rpap').innerHTML=hd(`تقرير الاستئذان — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[E,'عدد الموظفين'],[nD,'عدد الإدارات']])+
+    $('rpap').innerHTML=hd(`تقرير الاستئذان — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[E,'عدد الموظفين'],[nD,'عدد الإدارات'],...kKp(kS(()=>1))])+
     (ins?`<p class="rins">${ins}</p>`:'')+
     `<div class="rch"><h3>١) نسبة كل إدارة من المجموع العام</h3><p>طول العمود يمثّل عدد استئذانات الإدارة، مقسّمًا حسب النوع.</p>${lg}${bars(R1,m1,x=>`${f1(x.p)}٪<small>${x.c} استئذانًا</small>`,in1)}</div>
     <div class="rch"><h3>٢) النسبة لعدد الموظفين</h3><p>تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات؛ لمقارنة الإدارات مقارنةً عادلة بصرف النظر عن حجمها.</p>${lg}${bars(R2,m2,x=>x.q==null?'<small>لا يوجد موظفون</small>':`${f1(x.q)}٪<small>${x.e} موظفًا</small>`,in2)}</div>
-    <div class="rch"><h3>٣) ترتيب الإدارات حسب النسبة لعدد الموظفين</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>المجموع</th><th>النسبة لعدد الموظفين</th><th>الترتيب حسب النسبة لعدد الموظفين</th><th>النسبة من المجموع</th><th>الترتيب حسب المجموع</th></tr></thead><tbody>
-    ${R2.map(x=>`<tr><td class="l"><b>${esc(x.d)}</b></td><td>${x.e||'—'}</td><td>${x.t[0]}</td><td>${x.t[1]}</td>${HO?`<td>${x.t[2]}</td>`:''}<td>${x.c}</td><td><b>${x.q==null?'—':f1(x.q)+'٪'}</b></td><td>${x.qR?`<span class="rk" style="background:var(--pri);color:#fff;border-color:var(--pri)">${x.qR}</span>`:'—'}</td><td>${f1(x.p)}٪</td><td><span class="rk">${x.cR||'—'}</span></td></tr>`).join('')}
-    <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${TT[0]}</td><td>${TT[1]}</td>${HO?`<td>${TT[2]}</td>`:''}<td>${N}</td><td>100٪</td><td></td><td>100٪</td><td></td></tr></tbody></table></div></div>`+ft;
+    <div class="rch"><h3>٣) ترتيب الإدارات حسب النسبة لعدد الموظفين</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>المجموع</th><th>النسبة لعدد الموظفين</th><th>الترتيب حسب النسبة لعدد الموظفين</th><th>النسبة من المجموع</th><th>الترتيب حسب المجموع</th>${kTh}</tr></thead><tbody>
+    ${R2.map(x=>`<tr><td class="l"><b>${esc(x.d)}</b></td><td>${x.e||'—'}</td><td>${x.t[0]}</td><td>${x.t[1]}</td>${HO?`<td>${x.t[2]}</td>`:''}<td>${x.c}</td><td><b>${x.q==null?'—':f1(x.q)+'٪'}</b></td><td>${x.qR?`<span class="rk" style="background:var(--pri);color:#fff;border-color:var(--pri)">${x.qR}</span>`:'—'}</td><td>${f1(x.p)}٪</td><td><span class="rk">${x.cR||'—'}</span></td>${kTd(kS(k=>k.dep===x.d))}</tr>`).join('')}
+    <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${TT[0]}</td><td>${TT[1]}</td>${HO?`<td>${TT[2]}</td>`:''}<td>${N}</td><td>100٪</td><td></td><td>100٪</td><td></td>${kTd(kS(()=>1),1)}</tr></tbody></table></div></div>`+ft;
     return}
   // single department
   const X=by[RD],emps=[...new Set([...(D.emps||[]).filter(e=>e.a&&e.d===RD).map(e=>e.n),...A.map(r=>r.n)])];
@@ -505,14 +555,14 @@ function drawRep(){
   {const el=$('rsel').querySelector('.el');if(el)el.scrollTop=elS}
   const me=Math.max(1,...ALL.map(x=>x.c)),ine=(x,i)=>x.t[i];ine.lab=(x,i)=>x.t[i];
   const lastM=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12,MS=RM?[]:[...Array(lastM).keys()];
-  const empTable=(EL,tot)=>`<div class="tw"><table class="rtb"><thead><tr><th>م</th><th>الموظف</th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>المجموع</th></tr></thead><tbody>
-  ${EL.map(x=>`<tr><td>${x.c?x.cR:'—'}</td><td class="l"><b>${esc(x.d)}</b></td>${MS.map(i=>`<td>${x.m[i]||''}</td>`).join('')}<td>${x.t[0]}</td><td>${x.t[1]}</td>${HO?`<td>${x.t[2]}</td>`:''}<td><b>${x.c}</b></td></tr>`).join('')}
-  ${tot?`<tr class="tot"><td></td><td class="l">المجموع</td>${MS.map(i=>`<td>${EL.reduce((s,x)=>s+x.m[i],0)||''}</td>`).join('')}<td>${EL.reduce((s,x)=>s+x.t[0],0)}</td><td>${EL.reduce((s,x)=>s+x.t[1],0)}</td>${HO?`<td>${EL.reduce((s,x)=>s+x.t[2],0)}</td>`:''}<td>${EL.reduce((s,x)=>s+x.c,0)}</td></tr>`:''}</tbody></table></div>`;
-  const ftS=`<div class="rft">تُحتسب الاستئذانات المعتمدة فقط.${HO?' الاستئذانات «غير المصنّفة» من أرصدة الملف السابق، وهي مسجّلة عددًا شهريًا دون تواريخ.':''}</div>`;
+  const empTable=(EL,tot)=>`<div class="tw"><table class="rtb"><thead><tr><th>م</th><th>الموظف</th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>المجموع</th>${kTh}</tr></thead><tbody>
+  ${EL.map(x=>`<tr><td>${x.c?x.cR:'—'}</td><td class="l"><b>${esc(x.d)}</b></td>${MS.map(i=>`<td>${x.m[i]||''}</td>`).join('')}<td>${x.t[0]}</td><td>${x.t[1]}</td>${HO?`<td>${x.t[2]}</td>`:''}<td><b>${x.c}</b></td>${kTd(kS(k=>k.n===x.d))}</tr>`).join('')}
+  ${tot?`<tr class="tot"><td></td><td class="l">المجموع</td>${MS.map(i=>`<td>${EL.reduce((s,x)=>s+x.m[i],0)||''}</td>`).join('')}<td>${EL.reduce((s,x)=>s+x.t[0],0)}</td><td>${EL.reduce((s,x)=>s+x.t[1],0)}</td>${HO?`<td>${EL.reduce((s,x)=>s+x.t[2],0)}</td>`:''}<td>${EL.reduce((s,x)=>s+x.c,0)}</td>${kTd(kS(k=>EL.some(x=>x.d===k.n)),1)}</tr>`:''}</tbody></table></div>`;
+  const ftS=`<div class="rft">تُحتسب الاستئذانات المعتمدة فقط.${kNote}${HO?' الاستئذانات «غير المصنّفة» من أرصدة الملف السابق، وهي مسجّلة عددًا شهريًا دون تواريخ.':''}</div>`;
   if(SEL.size){
     const EL=ALL.filter(x=>SEL.has(x.d)),n=EL.reduce((s,x)=>s+x.c,0),tt=[0,1,2].map(i=>EL.reduce((s,x)=>s+x.t[i],0));
     if(RMODE==='t'){
-      $('rpap').innerHTML=hd(`تقرير الاستئذان — موظفون مختارون — ${esc(RD)} — ${per}`)+kp([[EL.length,'عدد الموظفين'],[n,'إجمالي استئذاناتهم'],[tt[0],'حضور متأخر'],[tt[1],'خروج مبكر'],...(tt[2]?[[tt[2],'غير مصنّف']]:[])])+
+      $('rpap').innerHTML=hd(`تقرير الاستئذان — موظفون مختارون — ${esc(RD)} — ${per}`)+kp([[EL.length,'عدد الموظفين'],[n,'إجمالي استئذاناتهم'],[tt[0],'حضور متأخر'],[tt[1],'خروج مبكر'],...(tt[2]?[[tt[2],'غير مصنّف']]:[]),...kKp(kS(k=>EL.some(x=>x.d===k.n)))])+
       `<div class="rch"><h3>١) استئذانات الموظفين</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,Math.max(1,...EL.map(x=>x.c)),x=>`${x.c}`,ine,' be')}</div>
       <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,EL.length>1)}</div>`+ftS;
     }else{
@@ -523,21 +573,129 @@ function drawRep(){
         ${kp([[x.c,'إجمالي الاستئذانات'],[x.t[0],'حضور متأخر'],[x.t[1],'خروج مبكر'],...(x.t[2]?[[x.t[2],'غير مصنّف']]:[])])}
         <div class="rch"><h3>١) التوزيع الشهري</h3><div class="tw"><table class="rtb"><thead><tr>${ms.map(i=>`<th>${MON[i]}</th>`).join('')}${ms.length>1?'<th>المجموع</th>':''}</tr></thead><tbody><tr>${ms.map(i=>`<td class="${lim&&x.m[i]>lim?'hot':''}">${x.m[i]||'—'}</td>`).join('')}${ms.length>1?`<td><b>${x.c}</b></td>`:''}</tr></tbody></table></div>${lim?`<p class="note">الحد الشهري: ${lim}${ms.some(i=>x.m[i]>lim)?' — الأشهر المظلّلة تجاوزت الحد.':''}</p>`:''}</div>
         <div class="rch"><h3>٢) تواريخ الاستئذانات</h3>${rs.length?`<ol class="dl">${rs.map((r,i)=>`<li><b>${i+1}</b><span>${dayName(r.d)} ${hj(r.d,'dmy')} <b>(${r.d.split('-').reverse().join('/')}م)</b></span><span class="ty t${tyI(r.ty)+1}">${r.ty}</span></li>`).join('')}</ol>`:'<p class="note">لا توجد تواريخ مسجّلة.</p>'}${x.t[2]?`<p class="note">إضافةً إلى ${x.t[2]} استئذانًا من أرصدة الملف السابق مسجّلة عددًا شهريًا دون تواريخ، وهي محتسبة في التوزيع الشهري أعلاه.</p>`:''}</div>
+        ${RK?(()=>{const kx=KK.filter(k=>k.n===x.d),ka=kx.filter(k=>k.k==='a').sort((a,b)=>a.d.localeCompare(b.d)),am=Array(12).fill(0),hm=Array(12).fill(0);kx.forEach(k=>{const i=+k.d.slice(5,7)-1;k.k==='a'?am[i]++:hm[i]+=k.v});const th=hm.reduce((s,v)=>s+v,0);
+          return`<div class="rch"><h3>٣) الحسم المنفذ</h3>${kx.length?`<div class="tw"><table class="rtb"><thead><tr><th></th>${ms.map(i=>`<th>${MON[i]}</th>`).join('')}${ms.length>1?'<th>المجموع</th>':''}</tr></thead><tbody><tr><td class="l">أيام الغياب</td>${ms.map(i=>`<td class="ka">${am[i]||'—'}</td>`).join('')}${ms.length>1?`<td class="ka"><b>${ka.length}</b></td>`:''}</tr><tr><td class="l">الساعات</td>${ms.map(i=>`<td class="kh">${hm[i]||'—'}</td>`).join('')}${ms.length>1?`<td class="kh"><b>${th}</b></td>`:''}</tr></tbody></table></div>
+          ${ka.length?`<p class="note" style="margin:6px 0 2px;font-weight:700">تواريخ الغياب المنفذ:</p><ol class="dl">${ka.map((k,i)=>`<li><b>${i+1}</b><span>${dayName(k.d)} ${hj(k.d,'dmy')} <b>(${k.d.split('-').reverse().join('/')}م)</b></span><span></span></li>`).join('')}</ol>`:''}`:'<p class="note">لا يوجد حسم منفذ في هذه الفترة.</p>'}</div>`})():''}
         ${ftS}</div>`}).join('');
     }
     return}
   const EL=ALL,used=EL.filter(x=>x.c).length;
   const ins=X.q!=null?`نسبة الإدارة من مجموع المحكمة <b>${f1(X.p)}٪</b> (الترتيب ${X.cR} من ${L.filter(x=>x.c||x.e).length})، ونسبتها لعدد الموظفين <b>${f1(X.q)}٪</b> (الترتيب ${X.qR} من ${nD}). استأذن ${used} من ${EL.length} موظفين.`:'';
-  $('rpap').innerHTML=hd(`تقرير الاستئذان — ${esc(RD)} — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[X.e||'—','عدد الموظفين'],[f1(X.p)+'٪','النسبة من مجموع المحكمة'],[X.q==null?'—':f1(X.q)+'٪','النسبة لعدد الموظفين']])+
+  $('rpap').innerHTML=hd(`تقرير الاستئذان — ${esc(RD)} — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[X.e||'—','عدد الموظفين'],[f1(X.p)+'٪','النسبة من مجموع المحكمة'],[X.q==null?'—':f1(X.q)+'٪','النسبة لعدد الموظفين'],...kKp(kS(k=>k.dep===RD))])+
   (ins?`<p class="rins">${ins}</p>`:'')+
   `<div class="rch"><h3>١) استئذانات موظفي الإدارة</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,me,x=>x.c?`${x.c}<small>${f1(x.c/N*100)}٪ من الإدارة</small>`:'0',ine,' be')}</div>
   <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>`+ft;
 }
 $('repb').addEventListener('click',openRep);$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
-$('rpm').addEventListener('change',()=>{RM=$('rpm').value;drawRep()});$('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});
+$('rpm').addEventListener('change',()=>{RM=$('rpm').value;drawRep()});$('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rpk').addEventListener('change',()=>{RK=$('rpk').checked;drawRep()});
 $('rsel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;c.checked?SEL.add(c.value):SEL.delete(c.value);drawRep()});
 $('rsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.md){RMODE=b.dataset.md;drawRep();return}const t=b.dataset.top;if(t==null)return;const names=[...$('rsel').querySelectorAll('input[type=checkbox]')].map(i=>i.value);SEL=new Set(t==='all'?names:names.slice(0,+t));drawRep()});
 $('rpy').addEventListener('change',async()=>{YEAR=$('rpy').value;await load();drawRep()});
+
+/* executed deductions */
+let KT=0,KM='',KE='',KSEL=new Set(),KHV=0,KC='',KSURE=0;
+const p2=i=>String(i).padStart(2,'0'),KDS=()=>D.ded||[];
+const hjDay=s=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric'}).format(new Date(s+'T12:00:00')).replace(/[‎‏]/g,'')}catch(e){return''}};
+const kAgg=(L,n)=>{const x=L.filter(k=>k.n===n);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
+const nW=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?`${n} ${few}`:`${n} ${many}`,dW=n=>nW(n,'يوم واحد','يومان','أيام','يومًا'),hW=n=>nW(n,'ساعة واحدة','ساعتان','ساعات','ساعة');
+const kTxt=(a,h)=>[a?dW(a):'',h?hW(h):''].filter(Boolean).join(' · ')||'—';
+function drawDed(){
+  const t=D.today,ym=t.slice(0,7),months=[];for(let i=1;i<=12;i++){const k=`${YEAR}-${p2(i)}`;if(YEAR!==t.slice(0,4)||k<=ym)months.push([k,`${MON[i-1]} ${YEAR}`])}
+  if(!months.length)months.push([`${YEAR}-01`,`${MON[0]} ${YEAR}`]);
+  if(!months.some(m=>m[0]===KM))KM=months[months.length-1][0];
+  fillSel($('km'),[...months].reverse(),null,KM);
+  document.querySelectorAll('#kty button').forEach(b=>b.classList.toggle('on',+b.dataset.k===KT));
+  const K=KDS();
+  // employee picker
+  if(KE){const e=empOf(KE),g=kAgg(K.filter(k=>k.d.slice(0,7)===KM),KE);$('kemp').innerHTML=`<div class="ksel"><b>${esc(KE)}<small class="note" style="display:block;margin:0">${esc(e?e.d:'')} · المسجّل في ${MON[+KM.slice(5)-1]}: ${kTxt(g.a,g.h)}</small></b><button class="btn gh sm" id="kex">تغيير</button></div>`}
+  else{const q=norm($('ks')?.value||''),act=document.activeElement&&document.activeElement.id==='ks';
+    const list=q?D.emps.filter(e=>e.a&&e.n.includes(q)).slice(0,40):[];
+    $('kemp').innerHTML=`<input id="ks" placeholder="اكتب اسم الموظف…" autocomplete="off" style="margin-top:8px" value="${esc(q)}"><div class="emps" style="margin-top:8px">${list.map(e=>`<button class="emp" data-ke="${esc(e.n)}"><b>${esc(e.n)}</b><small>${esc(e.d)}</small></button>`).join('')}${q&&!list.length?'<p class="note">لا يوجد موظف بهذا الاسم.</p>':''}</div>`;
+    if(act){const i=$('ks');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  // input area
+  const warn=[];let ready=false;
+  if(KT===0){
+    const y=+KM.slice(0,4),m=+KM.slice(5),nd=new Date(y,m,0).getDate(),f0=new Date(y,m-1,1).getDay();
+    const mine=new Set(K.filter(k=>k.k==='a'&&k.n===KE).map(k=>k.d)),pm=new Map(KE?D.recs.filter(r=>r.n===KE&&r.st!==NO&&!r.old).map(r=>[r.d,r.ty]):[]);
+    let h=DAYS.map(d=>`<div class="wh">${d.replace('ال','')}</div>`).join('')+'<div></div>'.repeat(f0);
+    for(let d=1;d<=nd;d++){const s=`${KM}-${p2(d)}`,wd=new Date(s+'T12:00:00').getDay(),has=mine.has(s),fut=s>t;
+      h+=`<button data-kd="${s}" class="${wd>4?'we':''}${has?' has':''}${KSEL.has(s)?' sel':''}${pm.has(s)?' pm':''}"${!KE||fut||has?' disabled':''} title="${fmtD(s)} — ${hj(s,'dmy')}${pm.has(s)?' — عليه '+pm.get(s):''}"><b>${d}</b><small>${hjDay(s)}</small></button>`}
+    $('kin').innerHTML=`<p class="note" style="margin:8px 0 0">${KE?'اضغط على أيام الغياب المنفذة (يمكن اختيار أكثر من يوم).':'اختر الموظف أولًا.'} <span style="white-space:nowrap">· ${hj(KM+'-01','dmy')} – ${hj(`${KM}-${p2(nd)}`,'dmy')}</span></p><div class="kcal">${h}</div>
+      <p class="note" style="margin-top:6px"><span class="dot" style="background:var(--t1);width:8px;height:8px"></span> يوم مسجّل للموظف فيه استئذان</p>`;
+    [...KSEL].sort().forEach(s=>{if(pm.has(s))warn.push(`يوم ${fmtD(s)} مسجّل للموظف فيه ${pm.get(s)}.`)});
+    ready=!!KE&&KSEL.size>0;
+    $('kinfo').textContent=KSEL.size?`المحدَّد: ${dW(KSEL.size)}`:'';
+  }else{
+    const cur=K.find(k=>k.k==='h'&&k.n===KE&&k.d.slice(0,7)===KM);
+    $('kin').innerHTML=`<div class="dchips" style="margin-top:10px">${[7,14,21,28,35].map(v=>`<button data-kh="${v}" class="${KHV===v?'on':''}"${KE?'':' disabled'}>${hW(v)}</button>`).join('')}<input id="khv" type="number" min="1" max="400" placeholder="عدد آخر" style="max-width:110px" value="${KHV&&![7,14,21,28,35].includes(KHV)?KHV:''}"${KE?'':' disabled'}></div>
+      <p class="note" style="margin-top:6px">${KE?(cur?`المسجّل حاليًا لهذا الشهر: <b>${hW(cur.v)}</b> — الحفظ يستبدله.`:'تُسجَّل الساعات المنفذة إجماليًا للشهر.'):'اختر الموظف أولًا.'}</p>`;
+    if(KHV&&KHV%7)warn.push('عدد الساعات ليس من مضاعفات 7.');
+    ready=!!KE&&KHV>0;$('kinfo').textContent='';
+  }
+  $('kwarn').hidden=!warn.length;$('kwarn').innerHTML=warn.map(esc).join('<br>');
+  $('ksave').disabled=!ready;if(!KSURE)$('ksave').textContent='حفظ';
+  // month list
+  const dp=$('kdep').value,deps=[...new Set([...deptsN(),...K.map(k=>k.dep)])];
+  fillSel($('kdep'),deps.map(d=>[d,d]),'كل الإدارات',dp);
+  const KMo=K.filter(k=>k.d.slice(0,7)===KM&&(!dp||k.dep===dp)),by={};
+  KMo.forEach(k=>{(by[k.n]=by[k.n]||{n:k.n,dep:k.dep,a:[],h:null});k.k==='a'?by[k.n].a.push(k):by[k.n].h=k});
+  const G=Object.values(by).sort((a,b)=>b.a.length-a.a.length||(b.h?.v||0)-(a.h?.v||0)||a.n.localeCompare(b.n,'ar'));
+  $('kmt').textContent=`المسجّل في ${MON[+KM.slice(5)-1]} ${KM.slice(0,4)}`;
+  const tA=KMo.filter(k=>k.k==='a').length,tH=KMo.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0);
+  $('klist').innerHTML=G.length?`<p class="note">المجموع: <b>${kTxt(tA,tH)}</b> · ${nW(G.length,'موظف واحد','موظفان','موظفين','موظفًا')}</p>`+G.map(g=>`<div class="it dd"><div><b><button class="lnk" data-kc="${esc(g.n)}">${esc(g.n)}</button></b><small><span class="dot" style="background:${dcol(g.dep)};width:8px;height:8px"></span> ${esc(g.dep)}</small>
+      <div style="margin-top:4px">${g.a.sort((x,y)=>x.d.localeCompare(y.d)).map(k=>`<span class="kch a" title="${hj(k.d,'dmy')}">غياب ${fmtD(k.d)}<button data-kx="${k.id}" title="حذف">✕</button></span>`).join('')}${g.h?`<span class="kch h">${hW(g.h.v)} منفذة<button data-kx="${g.h.id}" title="حذف">✕</button></span>`:''}</div></div></div>`).join('')
+    :'<p class="note">لا يوجد حسم منفذ مسجّل في هذا الشهر.</p>';
+  // year matrix
+  const KY=K.filter(k=>!dp||k.dep===dp),lastM=YEAR===t.slice(0,4)?+t.slice(5,7):12,MS=[...Array(lastM).keys()],E={};
+  KY.forEach(k=>{const x=E[k.n]=E[k.n]||{n:k.n,dep:k.dep,a:Array(12).fill(0),h:Array(12).fill(0)};const i=+k.d.slice(5,7)-1;k.k==='a'?x.a[i]++:x.h[i]+=k.v});
+  const R=Object.values(E).map(x=>Object.assign(x,{ta:x.a.reduce((s,v)=>s+v,0),th:x.h.reduce((s,v)=>s+v,0)})).sort((a,b)=>b.ta-a.ta||b.th-a.th||a.n.localeCompare(b.n,'ar'));
+  $('kyt').textContent=`ملخص السنة ${YEAR}`;
+  const cell=(a,h)=>a||h?`${a?`<small style="color:var(--ex);font-weight:700">${a} غ</small>`:''}${h?`<small style="color:var(--t2);font-weight:700">${h} س</small>`:''}`:'';
+  $('kmx').innerHTML=R.length?`<thead><tr><th>الموظف</th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th>أيام الغياب</th><th>الساعات</th></tr></thead><tbody>${R.map(x=>`<tr><td class="l"><button class="lnk" data-kc="${esc(x.n)}">${esc(x.n)}</button><small class="note" style="display:block;margin:0">${esc(x.dep)}</small></td>${MS.map(i=>`<td>${cell(x.a[i],x.h[i])}</td>`).join('')}<td class="ka">${x.ta||''}</td><td class="kh">${x.th||''}</td></tr>`).join('')}
+    <tr class="tot"><td class="l">المجموع</td>${MS.map(i=>`<td>${cell(R.reduce((s,x)=>s+x.a[i],0),R.reduce((s,x)=>s+x.h[i],0))}</td>`).join('')}<td>${R.reduce((s,x)=>s+x.ta,0)}</td><td>${R.reduce((s,x)=>s+x.th,0)}</td></tr></tbody>`
+    :'<tbody><tr><td class="note" style="padding:14px">لا يوجد حسم منفذ مسجّل في هذه السنة.</td></tr></tbody>';
+  drawKCard();
+}
+function drawKCard(){const c=$('kcard');if(!KC){c.hidden=true;return}c.hidden=false;
+  const K=KDS().filter(k=>k.n===KC),e=empOf(KC),A=K.filter(k=>k.k==='a').sort((a,b)=>a.d.localeCompare(b.d)),lastM=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12,MS=[...Array(lastM).keys()];
+  const am=Array(12).fill(0),hm=Array(12).fill(0);K.forEach(k=>{const i=+k.d.slice(5,7)-1;k.k==='a'?am[i]++:hm[i]+=k.v});
+  const ta=A.length,th=hm.reduce((s,v)=>s+v,0);
+  c.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(KC)}</h2><button class="btn gh sm" id="kcx">✕ إغلاق</button></div>
+   <p class="note">${esc(e?e.d:(K[0]?.dep||''))} · ${YEAR}</p>
+   <div class="kp"><div><b style="color:var(--ex)">${ta}</b><small>أيام غياب منفذة</small></div><div><b style="color:var(--t2)">${th}</b><small>ساعات منفذة</small></div></div>
+   <div class="tw" style="margin-top:10px"><table class="kmx"><thead><tr><th></th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>
+   <tr><td class="l">أيام الغياب</td>${MS.map(i=>`<td class="ka">${am[i]||''}</td>`).join('')}<td class="ka">${ta}</td></tr>
+   <tr><td class="l">الساعات</td>${MS.map(i=>`<td class="kh">${hm[i]||''}</td>`).join('')}<td class="kh">${th}</td></tr></tbody></table></div>
+   ${A.length?`<h3 style="margin:12px 0 4px;font-size:.95rem">تواريخ الغياب المنفذ</h3><ol class="dl">${A.map((k,i)=>`<li><b>${i+1}</b><span>${dayName(k.d)} ${hj(k.d,'dmy')} <b>(${k.d.split('-').reverse().join('/')}م)</b></span><span></span></li>`).join('')}</ol>`:''}`;
+}
+$('kty').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){KT=+b.dataset.k;KSURE=0;drawDed()}});
+$('km').addEventListener('change',()=>{KM=$('km').value;KSEL.clear();KSURE=0;drawDed()});
+$('kdep').addEventListener('change',drawDed);
+$('kemp').addEventListener('input',e=>{if(e.target.id==='ks')drawDed()});
+$('kemp').addEventListener('click',e=>{const b=e.target.closest('[data-ke]');if(b){KE=b.dataset.ke;KSEL.clear();KHV=0;KSURE=0;drawDed();return}if(e.target.id==='kex'){KE='';KSEL.clear();KHV=0;KSURE=0;drawDed();setTimeout(()=>$('ks')&&$('ks').focus(),0)}});
+$('kin').addEventListener('click',e=>{const b=e.target.closest('[data-kd],[data-kh]');if(!b||b.disabled)return;KSURE=0;
+  if(b.dataset.kd){const s=b.dataset.kd;KSEL.has(s)?KSEL.delete(s):KSEL.add(s)}else{KHV=+b.dataset.kh}drawDed()});
+$('kin').addEventListener('input',e=>{if(e.target.id==='khv'){KHV=Math.max(0,Math.round(+e.target.value||0));KSURE=0;const v=e.target.value;drawDed();const i=$('khv');if(i){i.value=v;i.focus()}}});
+$('ksave').addEventListener('click',async()=>{const b=$('ksave');if(b.disabled)return;
+  if(!$('kwarn').hidden&&!KSURE){KSURE=1;b.textContent='اضغط مرة أخرى للتأكيد';return}
+  const items=KT===0?[...KSEL].sort().map(d=>({n:KE,k:'a',d})):[{n:KE,k:'h',d:KM,v:KHV}];
+  const prev=KT===1?KDS().find(k=>k.k==='h'&&k.n===KE&&k.d.slice(0,7)===KM):null,pv=prev&&prev.v;
+  b.disabled=true;const r=await gs({a:'ad_ded_add',ak:AK,items}).catch(()=>({}));KSURE=0;
+  if(!r.ok){b.disabled=false;toast(errT(r),4000);return}
+  const added=[],dups=[];(r.res||[]).forEach((x,i)=>{if(x.ok){const j=KDS().findIndex(k=>k.id===x.rec.id);if(j>=0)D.ded[j]=x.rec;else{(D.ded=D.ded||[]).push(x.rec);added.push(x.rec.id)}}else if(x.err==='dup')dups.push(items[i].d)});
+  ls.set(CK,JSON.stringify(D));const n=KE,cnt=r.res.filter(x=>x.ok).length;
+  KSEL.clear();KHV=0;KE='';drawDed();
+  const msg=KT===0?`✓ سُجّل غياب منفذ (${dW(cnt)}) لـ ${n}`+(dups.length?` — ${dW(dups.length)} مسجّل مسبقًا`:''):`✓ سُجّلت ${hW(items[0].v)} منفذة لـ ${n} — ${MON[+KM.slice(5)-1]}`;
+  toast(msg,4000,async()=>{if(added.length){const x=await gs({a:'ad_ded_del',ak:AK,ids:added}).catch(()=>({}));if(!x.ok){toast(errT(x));return}D.ded=KDS().filter(k=>!added.includes(k.id))}
+    if(pv){const x=await gs({a:'ad_ded_add',ak:AK,items:[{n,k:'h',d:KM,v:pv}]}).catch(()=>({}));if(x.ok&&x.res[0].ok){const j=KDS().findIndex(k=>k.id===x.res[0].rec.id);if(j>=0)D.ded[j]=x.res[0].rec}}
+    ls.set(CK,JSON.stringify(D));drawDed();toast('أُلغي التسجيل')})});
+$('klist').addEventListener('click',async e=>{const c=e.target.closest('[data-kc]');if(c){KC=c.dataset.kc;drawKCard();$('kcard').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const b=e.target.closest('[data-kx]');if(!b)return;if(!b.classList.contains('sure')){document.querySelectorAll('#klist .sure').forEach(x=>{x.classList.remove('sure');x.textContent='✕'});b.classList.add('sure');b.textContent='حذف؟';setTimeout(()=>{if(b.isConnected&&b.classList.contains('sure')){b.classList.remove('sure');b.textContent='✕'}},4000);return}
+  const id=b.dataset.kx,rec=KDS().find(k=>k.id===id);b.disabled=true;const r=await gs({a:'ad_ded_del',ak:AK,ids:[id]}).catch(()=>({}));
+  if(!r.ok){b.disabled=false;toast(errT(r));return}D.ded=KDS().filter(k=>k.id!==id);ls.set(CK,JSON.stringify(D));drawDed();
+  toast('حُذف ✓',4000,async()=>{const x=await gs({a:'ad_ded_add',ak:AK,items:[{n:rec.n,dep:rec.dep,k:rec.k,d:rec.d,v:rec.v}]}).catch(()=>({}));if(x.ok&&x.res[0].ok){D.ded.push(x.res[0].rec);ls.set(CK,JSON.stringify(D));drawDed();toast('أُعيد')}else toast(errT(x))})});
+$('kmx').addEventListener('click',e=>{const c=e.target.closest('[data-kc]');if(c){KC=c.dataset.kc;drawKCard();$('kcard').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('kcard').addEventListener('click',e=>{if(e.target.id==='kcx'){KC='';drawKCard()}});
 /* settings */
 let DI=null,EI=null;
 function drawSet(){
@@ -685,13 +843,13 @@ async function exportXlsx(){
   const L=D.recs.filter(x=>x.d.slice(0,4)===Y).sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n));
   const r3s=[[{v:'التاريخ',s:H},{v:'التاريخ الهجري',s:H},{v:'اليوم',s:H},{v:'الموظف',s:H},{v:'الإدارة',s:H},{v:'النوع',s:H},{v:'الحالة',s:H},{v:'سُجّل بواسطة',s:H},{v:'وقت التسجيل',s:H},{v:'وقت القرار',s:H}],...L.map(x=>[{v:x.d,s:C},{v:hj(x.d,'num'),s:C},{v:dayName(x.d),s:C},{v:x.n,s:N},{v:x.dep,s:N},{v:x.ty||TYPES[0],s:C},{v:x.st,s:C},{v:x.by,s:N},{v:x.t,s:C},{v:x.at,s:C}])];
   const s3=sheetXml(r3s,{widths:[12,13,10,26,20,12,9,16,17,17],freeze:[0,1]});
-  const names=[`الملخص الأسبوعي ${Y}`,'حسب الشهر','السجل الكامل'],te=new TextEncoder();
-  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${names.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
-  const wr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((n,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
-  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${names.map((n,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
-  const rr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
-  const blob=await zip([['[Content_Types].xml',ct],['_rels/.rels',rr],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',wr],['xl/styles.xml',STY],['xl/worksheets/sheet1.xml',s1],['xl/worksheets/sheet2.xml',s2],['xl/worksheets/sheet3.xml',s3]].map(([name,s])=>({name,data:te.encode(s)})));
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`الاستئذان ${Y}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('نُزّل ملف Excel ✓')}
+  const KY=(D.ded||[]).filter(k=>k.d.slice(0,4)===Y).sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n,'ar')),sh=[{name:`الملخص الأسبوعي ${Y}`,xml:s1},{name:'حسب الشهر',xml:s2},{name:'السجل الكامل',xml:s3}];
+  if(KY.length){const E={};KY.forEach(k=>{const x=E[k.n]=E[k.n]||{n:k.n,dep:k.dep,a:Array(12).fill(0),h:Array(12).fill(0)};const i=+k.d.slice(5,7)-1;k.k==='a'?x.a[i]++:x.h[i]+=k.v});
+    const R=Object.values(E).sort((a,b)=>a.dep.localeCompare(b.dep,'ar')||a.n.localeCompare(b.n,'ar')),hd=[{v:'الموظف',s:H},{v:'الإدارة',s:H},{v:'',s:H},...MON.map(m=>({v:m,s:H})),{v:'المجموع',s:H}];
+    const k4=[[{v:`الحسم المنفذ — ${Y}`,s:TI}],hd];R.forEach(x=>{k4.push([{v:x.n,s:N},{v:x.dep,s:N},{v:'أيام غياب',s:C},...x.a.map(v=>({v:v||'',s:C})),{v:x.a.reduce((p,q)=>p+q,0),s:T}],[{v:'',s:N},{v:'',s:N},{v:'ساعات',s:C},...x.h.map(v=>({v:v||'',s:C})),{v:x.h.reduce((p,q)=>p+q,0),s:T}])});
+    k4.push(null,[{v:'تواريخ الغياب المنفذ',s:TI}],[{v:'التاريخ',s:H},{v:'التاريخ الهجري',s:H},{v:'اليوم',s:H},{v:'الموظف',s:H},{v:'الإدارة',s:H}],...KY.filter(k=>k.k==='a').map(k=>[{v:k.d,s:C},{v:hj(k.d,'num'),s:C},{v:dayName(k.d),s:C},{v:k.n,s:N},{v:k.dep,s:N}]));
+    sh.push({name:'الحسم المنفذ',xml:sheetXml(k4,{widths:[28,22,11,...Array(12).fill(8),10],merges:['A1:P1'],freeze:[2,3],land:true})})}
+  await mkBook(sh,`الاستئذان ${Y}.xlsx`);toast('نُزّل ملف Excel ✓')}
 async function mkBook(sheets,fname){const te=new TextEncoder();
   const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((x,i)=>`<sheet name="${xe(x.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
   const wr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((x,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
