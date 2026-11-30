@@ -275,7 +275,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <div class="card">
     <h2>تسجيل حسم منفذ</h2>
     <div class="tsel" id="kty"><button data-k="0" class="on">غياب منفذ</button><button data-k="1">ساعات منفذة</button></div>
-    <div class="row" style="margin-top:8px"><select id="km" style="max-width:200px"></select></div>
+    <div class="row" style="margin-top:8px"><select id="ky" style="width:auto"></select><select id="km" style="max-width:200px"></select></div>
     <div id="kemp"></div>
     <div id="kin"></div>
     <p class="note" id="kwarn" style="color:var(--ex);font-weight:700" hidden></p>
@@ -326,8 +326,8 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 <div id="ecard" hidden>
   <div class="rtool"><button class="btn gh sm" id="ecx">→ رجوع</button><b style="flex:1">بطاقة موظف</b><button class="btn sm" id="ecp">🖨 طباعة / PDF</button></div>
   <div class="rsel etool">
-    <label>من<select id="ef"></select></label>
-    <label>إلى<select id="et"></select></label>
+    <label>من تاريخ<input type="date" id="ef"><small class="note" id="efh" style="margin:0;font-weight:600"></small></label>
+    <label>إلى تاريخ<input type="date" id="et"><small class="note" id="eth" style="margin:0;font-weight:600"></small></label>
     <label>رقم الهوية (لا يُحفظ)<input id="eid" inputmode="numeric" autocomplete="off" placeholder="اختياري"></label>
     <label>اسم مدير الإدارة<input id="emg" autocomplete="off" placeholder="يُحفظ لهذه الإدارة على هذا الجهاز"></label>
   </div>
@@ -631,6 +631,7 @@ function drawDed(){
   const t=D.today,ym=t.slice(0,7),months=[];for(let i=1;i<=12;i++){const k=`${YEAR}-${p2(i)}`;if(YEAR!==t.slice(0,4)||k<=ym)months.push([k,`${MON[i-1]} ${YEAR}`])}
   if(!months.length)months.push([`${YEAR}-01`,`${MON[0]} ${YEAR}`]);
   if(!months.some(m=>m[0]===KM))KM=months[months.length-1][0];
+  {const ys=[];for(let y=+D.today.slice(0,4);y>=2025;y--)ys.push([String(y),String(y)]);if(!ys.some(x=>x[0]===YEAR))ys.push([YEAR,YEAR]);fillSel($('ky'),ys,null,YEAR)}
   fillSel($('km'),[...months].reverse(),null,KM);
   document.querySelectorAll('#kty button').forEach(b=>b.classList.toggle('on',+b.dataset.k===KT));
   const K=KDS();
@@ -698,6 +699,7 @@ function drawKCard(){const c=$('kcard');if(!KC){c.hidden=true;return}c.hidden=fa
 }
 $('kty').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){KT=+b.dataset.k;KSURE=0;drawDed()}});
 $('km').addEventListener('change',()=>{KM=$('km').value;KSEL.clear();KSURE=0;drawDed()});
+$('ky').addEventListener('change',async()=>{YEAR=$('ky').value;KM='';KSEL.clear();KSURE=0;await load()});
 $('kdep').addEventListener('change',drawDed);
 $('kemp').addEventListener('input',e=>{if(e.target.id==='ks')drawDed()});
 $('kemp').addEventListener('click',e=>{const b=e.target.closest('[data-ke]');if(b){KE=b.dataset.ke;KSEL.clear();KHV=0;KSURE=0;drawDed();return}if(e.target.id==='kex'){KE='';KSEL.clear();KHV=0;KSURE=0;drawDed();setTimeout(()=>$('ks')&&$('ks').focus(),0)}});
@@ -734,27 +736,32 @@ const hjMY=s=>{try{return HMY.format(new Date(s+'T12:00:00')).replace(/[\u200e\u
 const ymHj=ym=>{const a=hjMY(ym+'-01'),b=hjMY(ymEnd(ym)),sp=x=>[x.replace(/\s*\d+$/,''),(x.match(/\d+$/)||[''])[0]],[am,ay]=sp(a),[bm,by]=sp(b);return am===bm?a:ay===by?`${am} – ${bm} ${by}`:`${a} – ${b}`};
 async function dedYear(y){if(y===YEAR)return KDS();if(KYC[y])return KYC[y];try{const r=await gs({a:'ad_get',ak:AK,year:y});if(r.ok!==0&&r.ded){KYC[y]=r.ded;return r.ded}}catch(e){}return null}
 function openEC(n){const e=empOf(n),K=KDS().filter(k=>k.n===n);EC={n,dep:e?e.d:(K[0]?.dep||''),f:'',t:''};
-  const cm=D.today.slice(0,7);EC.f=YEAR===D.today.slice(0,4)?ymAdd(cm,-11):`${YEAR}-01`;if(EC.f<'2026-01')EC.f='2026-01';EC.t=ymAdd(EC.f,11);if(EC.t>cm)EC.t=cm;
+  EC.t=D.today;EC.f=ymAdd(D.today.slice(0,7),-11)+'-01';
   $('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';
   $('ecard').hidden=false;document.body.classList.add('repon');scrollTo(0,0);drawEC()}
 function closeEC(){$('ecard').hidden=true;$('eid').value='';document.body.classList.remove('repon');render()}
-async function drawEC(){if($('ecard').hidden)return;const cm=D.today.slice(0,7),opts=[];for(let m='2026-01';m<=cm;m=ymAdd(m,1))opts.push([m,`${ymLab(m)} (${ymHj(m)} هـ)`]);
-  fillSel($('ef'),[...opts].reverse(),null,EC.f);fillSel($('et'),opts.filter(o=>o[0]>=EC.f).reverse(),null,EC.t);
-  const ms=[];for(let m=EC.f;m<=EC.t&&ms.length<36;m=ymAdd(m,1))ms.push(m);
+async function drawEC(){if($('ecard').hidden)return;
+  if(EC.t<EC.f)EC.t=EC.f;$('ef').value=EC.f;$('et').value=EC.t;$('ef').max=D.today;$('et').max=D.today;$('et').min=EC.f;
+  $('efh').textContent=hj(EC.f,'dmy');$('eth').textContent=hj(EC.t,'dmy');
+  const ms=[];for(let m=EC.f.slice(0,7);m<=EC.t.slice(0,7)&&ms.length<36;m=ymAdd(m,1))ms.push(m);
   const ys=[...new Set(ms.map(m=>m.slice(0,4)))];if(ys.some(y=>y!==YEAR&&!KYC[y]))$('ecpap').innerHTML='<p class="note" style="text-align:center;padding:30px">جارٍ التحميل…</p>';
   const parts=await Promise.all(ys.map(dedYear));if(parts.some(x=>!x)){$('ecpap').innerHTML='<p class="note" style="text-align:center;padding:30px">تعذّر تحميل بيانات الفترة، تأكد من الاتصال.</p>';return}
-  const K=parts.flat().filter(k=>k.n===EC.n&&ms.includes(k.d.slice(0,7)));
-  const rows=ms.map(m=>{const a=K.filter(k=>k.k==='a'&&k.d.slice(0,7)===m).sort((x,y)=>x.d.localeCompare(y.d)),h=K.filter(k=>k.k==='h'&&k.d.slice(0,7)===m).reduce((s,k)=>s+k.v,0);return{m,a,h}});
+  const K=parts.flat().filter(k=>k.n===EC.n&&(k.k==='h'?ms.includes(k.d.slice(0,7)):(k.d>=EC.f&&k.d<=EC.t)));
+  const rows=ms.map(m=>{const a=K.filter(k=>k.k==='a'&&k.d.slice(0,7)===m).sort((x,y)=>x.d.localeCompare(y.d)),h=K.filter(k=>k.k==='h'&&k.d.slice(0,7)===m).reduce((s,k)=>s+k.v,0);
+    let lab=ymLab(m);const f=m===EC.f.slice(0,7)&&EC.f.slice(8)!=='01',t=m===EC.t.slice(0,7)&&EC.t!==ymEnd(m);
+    if(f&&t)lab+=` (${+EC.f.slice(8)}–${+EC.t.slice(8)})`;else if(f)lab+=` (من ${+EC.f.slice(8)})`;else if(t)lab+=` (إلى ${+EC.t.slice(8)})`;return{m,lab,a,h}});
   const ta=rows.reduce((s,r)=>s+r.a.length,0),th=rows.reduce((s,r)=>s+r.h,0),id=norm($('eid').value),mg=norm($('emg').value);
+  const gd=x=>x.split('-').reverse().join('/');
   $('ecpap').innerHTML=`<div class="ehd">وزارة العدل<br>المحكمة العامة بالمجمعة</div><h1 style="margin-bottom:14px">بطاقة موظف</h1>
-   <div class="einf"><div><span>الاسم:</span> <b>${esc(EC.n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(EC.dep)}</b></div></div><div class="eper"><span>الفترة:</span> من <b>${ymLab(EC.f)}م</b> (${hj(EC.f+'-01','dmy')}) إلى <b>${ymLab(EC.t)}م</b> (${hj(ymEnd(EC.t),'dmy')})</div>
+   <div class="einf"><div><span>الاسم:</span> <b>${esc(EC.n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(EC.dep)}</b></div></div><div class="eper"><span>الفترة:</span> من <b>${hj(EC.f,'dmy')}</b> (${gd(EC.f)}م) إلى <b>${hj(EC.t,'dmy')}</b> (${gd(EC.t)}م)</div>
    <table><thead><tr><th>الشهر</th><th>عدد أيام الغياب المنفذ</th><th>تواريخ الغياب</th><th>الساعات المحسومة</th></tr></thead><tbody>
-   ${rows.map(r=>`<tr><td class="l">${ymLab(r.m)}</td><td>${r.a.length||'—'}</td><td>${r.a.length?r.a.map(k=>+k.d.slice(8)).join('، '):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
+   ${rows.map(r=>`<tr><td class="l">${r.lab}</td><td>${r.a.length||'—'}</td><td>${r.a.length?r.a.map(k=>+k.d.slice(8)).join('، '):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
    <tr class="tot"><td class="l">المجموع</td><td>${ta}</td><td></td><td>${th}</td></tr></tbody></table>
+   <p style="margin:10px 0 0;font-weight:700">بلغ مجموع غياب المذكور (${ta}) ${ta>=3&&ta<=10?'أيام':'يومًا'}، ومجموع الساعات المحسومة (${th}) ${th>=3&&th<=10?'ساعات':'ساعة'} خلال الفترة المشار إليها.</p>
    <div class="esig"><b>مدير الإدارة</b><div class="sp"></div><div class="mg">${mg?esc(mg):'<span class="blank" style="min-width:220px"></span>'}</div></div>`}
 $('ecx').addEventListener('click',closeEC);$('ecp').addEventListener('click',()=>{const t=document.title;document.title=`بطاقة موظف - ${EC.n}`;const r=()=>{document.title=t;removeEventListener('afterprint',r)};addEventListener('afterprint',r);window.print();setTimeout(r,3000)});
-$('ef').addEventListener('change',()=>{EC.f=$('ef').value;let t=ymAdd(EC.f,11);const cm=D.today.slice(0,7);if(t>cm)t=cm;EC.t=t;drawEC()});
-$('et').addEventListener('change',()=>{EC.t=$('et').value;drawEC()});
+$('ef').addEventListener('change',()=>{if($('ef').value){EC.f=$('ef').value;drawEC()}});
+$('et').addEventListener('change',()=>{if($('et').value){EC.t=$('et').value;drawEC()}});
 $('eid').addEventListener('input',drawEC);
 $('emg').addEventListener('input',()=>{const v=norm($('emg').value);v?ls.set('ist-mgr-'+EC.dep,v):ls.del('ist-mgr-'+EC.dep);drawEC()});
 /* settings */
