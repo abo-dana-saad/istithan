@@ -193,14 +193,14 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .ec .edt{text-align:center;color:var(--mut);margin:4px 0 14px;font-size:.9rem}
 .ec .einf{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:.95rem}
 .ec .einf span{color:var(--mut)}.ec .blank{display:inline-block;min-width:150px;border-bottom:1px dotted #8a979b}
-.ec .eper{font-size:.88rem;margin:0 0 8px;color:var(--mut)}
+.ec .eper{font-size:.92rem;margin:0 0 10px;border:1px solid var(--bd);border-radius:8px;padding:8px 12px}.ec .eper>span{color:var(--mut)}
 .ec table{width:100%;border-collapse:collapse;font-size:.92rem}
 .ec th,.ec td{border:1px solid #9fb0b5;padding:6px 8px;text-align:center}
 .ec th{background:var(--th);color:#fff}.ec td.l{text-align:start;font-weight:700}
 .ec tr.tot td{background:#eef3f4;font-weight:800}
 .ec .ehd{display:inline-block;text-align:center;font-weight:800;color:var(--pri);line-height:1.6;margin-bottom:10px;font-size:1rem}
-.ec .esig{margin-top:26px;display:grid;justify-items:center;gap:4px;font-size:1rem;width:max-content;min-width:220px;margin-inline-start:auto}
-.ec .esig .sp{height:16px}.ec .esig .mg{font-weight:800;font-size:1.05rem}
+.ec .esig{margin-top:26px;display:grid;justify-items:center;gap:4px;font-size:1.2rem;width:max-content;min-width:220px;margin-inline-start:auto}
+.ec .esig .sp{height:16px}.ec .esig .mg{font-weight:800;font-size:1.25rem}
 @media print{.ec th{background:var(--th)!important;color:#fff!important}.ec{font-size:13px}#ecard{page:ec;padding:14mm 14mm 0!important}}
 @page ec{size:A4 portrait;margin:0}
 </style>
@@ -728,13 +728,17 @@ $('kcard').addEventListener('click',e=>{if(e.target.id==='kcx'){KC='';drawKCard(
 let EC={n:'',dep:'',f:'',t:''};const KYC={};
 const ymAdd=(ym,k)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+k,1);return`${d.getFullYear()}-${p2(d.getMonth()+1)}`};
 const ymLab=ym=>`${MON[+ym.slice(5,7)-1]} ${ym.slice(0,4)}`;
+const ymEnd=ym=>`${ym}-${p2(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate())}`;
+const HMY=(()=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric'})}catch(e){return null}})();
+const hjMY=s=>{try{return HMY.format(new Date(s+'T12:00:00')).replace(/[\u200e\u200f]/g,'').replace(/\s*هـ/,'').trim()}catch(e){return''}};
+const ymHj=ym=>{const a=hjMY(ym+'-01'),b=hjMY(ymEnd(ym)),sp=x=>[x.replace(/\s*\d+$/,''),(x.match(/\d+$/)||[''])[0]],[am,ay]=sp(a),[bm,by]=sp(b);return am===bm?a:ay===by?`${am} – ${bm} ${by}`:`${a} – ${b}`};
 async function dedYear(y){if(y===YEAR)return KDS();if(KYC[y])return KYC[y];try{const r=await gs({a:'ad_get',ak:AK,year:y});if(r.ok!==0&&r.ded){KYC[y]=r.ded;return r.ded}}catch(e){}return null}
 function openEC(n){const e=empOf(n),K=KDS().filter(k=>k.n===n);EC={n,dep:e?e.d:(K[0]?.dep||''),f:'',t:''};
   const cm=D.today.slice(0,7);EC.f=YEAR===D.today.slice(0,4)?ymAdd(cm,-11):`${YEAR}-01`;if(EC.f<'2026-01')EC.f='2026-01';EC.t=ymAdd(EC.f,11);if(EC.t>cm)EC.t=cm;
   $('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';
   $('ecard').hidden=false;document.body.classList.add('repon');scrollTo(0,0);drawEC()}
 function closeEC(){$('ecard').hidden=true;$('eid').value='';document.body.classList.remove('repon');render()}
-async function drawEC(){if($('ecard').hidden)return;const cm=D.today.slice(0,7),opts=[];for(let m='2026-01';m<=cm;m=ymAdd(m,1))opts.push([m,ymLab(m)]);
+async function drawEC(){if($('ecard').hidden)return;const cm=D.today.slice(0,7),opts=[];for(let m='2026-01';m<=cm;m=ymAdd(m,1))opts.push([m,`${ymLab(m)} (${ymHj(m)} هـ)`]);
   fillSel($('ef'),[...opts].reverse(),null,EC.f);fillSel($('et'),opts.filter(o=>o[0]>=EC.f).reverse(),null,EC.t);
   const ms=[];for(let m=EC.f;m<=EC.t&&ms.length<36;m=ymAdd(m,1))ms.push(m);
   const ys=[...new Set(ms.map(m=>m.slice(0,4)))];if(ys.some(y=>y!==YEAR&&!KYC[y]))$('ecpap').innerHTML='<p class="note" style="text-align:center;padding:30px">جارٍ التحميل…</p>';
@@ -743,7 +747,7 @@ async function drawEC(){if($('ecard').hidden)return;const cm=D.today.slice(0,7),
   const rows=ms.map(m=>{const a=K.filter(k=>k.k==='a'&&k.d.slice(0,7)===m).sort((x,y)=>x.d.localeCompare(y.d)),h=K.filter(k=>k.k==='h'&&k.d.slice(0,7)===m).reduce((s,k)=>s+k.v,0);return{m,a,h}});
   const ta=rows.reduce((s,r)=>s+r.a.length,0),th=rows.reduce((s,r)=>s+r.h,0),id=norm($('eid').value),mg=norm($('emg').value);
   $('ecpap').innerHTML=`<div class="ehd">وزارة العدل<br>المحكمة العامة بالمجمعة</div><h1 style="margin-bottom:14px">بطاقة موظف</h1>
-   <div class="einf"><div><span>الاسم:</span> <b>${esc(EC.n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(EC.dep)}</b></div><div><span>الفترة:</span> <b>من ${ymLab(EC.f)} إلى ${ymLab(EC.t)}</b></div></div>
+   <div class="einf"><div><span>الاسم:</span> <b>${esc(EC.n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(EC.dep)}</b></div></div><div class="eper"><span>الفترة:</span> من <b>${ymLab(EC.f)}م</b> (${hj(EC.f+'-01','dmy')}) إلى <b>${ymLab(EC.t)}م</b> (${hj(ymEnd(EC.t),'dmy')})</div>
    <table><thead><tr><th>الشهر</th><th>عدد أيام الغياب المنفذ</th><th>تواريخ الغياب</th><th>الساعات المحسومة</th></tr></thead><tbody>
    ${rows.map(r=>`<tr><td class="l">${ymLab(r.m)}</td><td>${r.a.length||'—'}</td><td>${r.a.length?r.a.map(k=>+k.d.slice(8)).join('، '):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
    <tr class="tot"><td class="l">المجموع</td><td>${ta}</td><td></td><td>${th}</td></tr></tbody></table>
