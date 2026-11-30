@@ -203,6 +203,16 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .ec .esig .sp{height:16px}.ec .esig>b,.ec .esig .mg{font-weight:800;font-size:1.25rem}
 @media print{.ec th{background:var(--th)!important;color:#fff!important}.ec{font-size:13px}#ecard{page:ec;padding:14mm 14mm 0!important}}
 @page ec{size:A4 portrait;margin:0}
+
+.msel{position:relative;min-width:0}
+.msel>button{width:100%;min-height:42px;border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:6px 10px 6px 28px;font:inherit;font-weight:700;text-align:start;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.msel>button::after{content:'▾';position:absolute;inset-inline-end:10px;color:var(--mut)}
+.msel>button.on{border-color:var(--pri);color:var(--pri)}
+.msel .mp{position:absolute;z-index:40;top:calc(100% + 4px);inset-inline-start:0;min-width:210px;background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px}
+.msel .mp label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;font-weight:600}
+.msel .mp label:hover{background:var(--zebra)}.msel .mp label input{width:18px;height:18px;min-height:0;margin:0}
+.msel .mp label.off{opacity:.4;cursor:not-allowed}
+.msel .mp .mc{display:block;width:100%;margin-top:4px;border:0;border-top:1px solid var(--bd);background:none;padding:8px;font:inherit;font-weight:700;color:var(--ex);cursor:pointer}
 </style>
 </head>
 <body>
@@ -265,7 +275,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   </div>
   <div class="card"><h2>حسب الإدارة والشهر</h2><div class="tw"><table id="tdm"></table></div></div>
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">الأكثر استئذانًا</h2><button class="btn gh sm" id="topx">⬇ تصدير القائمة</button></div>
-    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px"><select id="tp"></select><select id="tdp"></select><select id="tty"><option value="">كل الأنواع</option><option value="1">خروج مبكر</option><option value="0">حضور متأخر</option></select></div>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px"><div class="msel" id="tp"></div><select id="tdp"></select><select id="tty"><option value="">كل الأنواع</option><option value="1">خروج مبكر</option><option value="0">حضور متأخر</option></select></div>
     <div id="tops"></div></div>
   <div class="card"><h2>تجاوزوا الحد هذا الشهر</h2><div id="over"></div></div>
 </section>
@@ -334,7 +344,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <div class="rpap ec" id="ecpap"></div>
 </div>
 <div id="rep" hidden>
-  <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><select id="rpm"></select><select id="rpd"></select><label class="rkt"><input type="checkbox" id="rpk"> إظهار الحسم المنفذ</label><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
+  <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><div class="msel" id="rpm"></div><select id="rpd"></select><label class="rkt"><input type="checkbox" id="rpk"> إظهار الحسم المنفذ</label><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
   <div class="rsel" id="rsel" hidden></div>
   <div class="rpap" id="rpap"></div>
 </div>
@@ -506,10 +516,9 @@ function drawStat(){
 $('sy').addEventListener('change',async()=>{YEAR=$('sy').value;await load()});
 let TALL=false,TOPL=[];
 function drawTops(A,allDeps,lim){
-  const pm=$('tp').value,pd=$('tdp').value,pt=$('tty').value;
-  fillSel($('tp'),MON.map((m,i)=>[String(i+1).padStart(2,'0'),m]),'السنة كاملة',pm);
+  const pm=PMS.size===1?selM()[0]:'',pd=$('tdp').value,pt=$('tty').value;drawMP('tp');
   fillSel($('tdp'),allDeps.map(x=>[x,x]),'كل الإدارات',pd);
-  const R=A.filter(r=>(!pm||r.d.slice(5,7)===pm)&&(!pd||r.dep===pd)&&(pt===''||tyI(r.ty)===+pt)),by={};
+  const R=A.filter(r=>mOK(r.d)&&(!pd||r.dep===pd)&&(pt===''||tyI(r.ty)===+pt)),by={};
   R.forEach(r=>{const x=by[r.n]=by[r.n]||{n:r.n,d:r.dep,c:0,t:[0,0,0]};x.c++;x.t[tyI(r.ty)]++});
   const L=Object.values(by).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'ar'));let rk=0,prev=-1;L.forEach((x,i)=>{if(x.c!==prev){rk=i+1;prev=x.c}x.r=rk});
   const show=TALL?L:L.filter(x=>x.r<=10),hot=x=>pm&&lim&&x.c>lim;
@@ -518,19 +527,39 @@ function drawTops(A,allDeps,lim){
     +(L.length>show.length||TALL&&L.length>10?`<button class="btn gh sm" id="tall" style="width:100%">${TALL?'عرض أقل':'عرض الكل ('+L.length+')'}</button>`:'')
     :'<p class="note">لا توجد استئذانات معتمدة بهذه الاختيارات.</p>';
 }
-['tp','tdp','tty'].forEach(i=>$(i).addEventListener('change',()=>{TALL=false;drawStat()}));
+['tdp','tty'].forEach(i=>$(i).addEventListener('change',()=>{TALL=false;drawStat()}));
 $('tops').addEventListener('click',e=>{if(e.target.id==='tall'){TALL=!TALL;drawStat()}});
 
 
+
+/* month multi-picker (shared by stats & report) */
+const PMS=new Set();let MPO='';
+const mOK=d=>!PMS.size||PMS.has(d.slice(5,7));
+const selM=()=>[...PMS].sort();
+function perLab(){if(!PMS.size)return`عام ${YEAR}`;const m=selM().map(Number);
+  if(m.length===1)return`${MON[m[0]-1]} ${YEAR}`;
+  const cont=m.every((v,i)=>!i||v===m[i-1]+1);
+  if(cont)return`من ${MON[m[0]-1]} إلى ${MON[m[m.length-1]-1]} ${YEAR}`;
+  return m.length<=6?`${m.map(v=>MON[v-1]).join('، ')} ${YEAR}`:`${m.length} أشهر من ${YEAR}`}
+function btnLab(){if(!PMS.size)return'السنة كاملة';const m=selM().map(Number);if(m.length===1)return MON[m[0]-1];
+  const cont=m.every((v,i)=>!i||v===m[i-1]+1);return cont?`${MON[m[0]-1]} – ${MON[m[m.length-1]-1]}`:`${m.length} أشهر محددة`}
+function drawMP(id){const el=$(id);if(!el||!D)return;const lastM=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12;
+  el.innerHTML=`<button type="button" class="${PMS.size?'on':''}">${btnLab()}</button>${MPO===id?`<div class="mp">${MON.map((m,i)=>{const k=p2(i+1),off=i+1>lastM;return`<label class="${off?'off':''}"><input type="checkbox" value="${k}"${PMS.has(k)?' checked':''}${off?' disabled':''}>${m}</label>`}).join('')}<button type="button" class="mc">إلغاء التحديد</button></div>`:''}`}
+function mpRedraw(){drawMP('tp');drawMP('rpm');if(!$('rep').hidden)drawRep();else if(PAGE==='stat')drawStat()}
+['tp','rpm'].forEach(id=>{const el=$(id);
+  el.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.mc')){PMS.clear();mpRedraw();return}
+    if(e.target.closest('.msel>button')){MPO=MPO===id?'':id;drawMP(id)}});
+  el.addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;c.checked?PMS.add(c.value):PMS.delete(c.value);TALL=false;mpRedraw()})});
+document.addEventListener('click',e=>{if(MPO&&!e.target.closest('.msel')){const o=MPO;MPO='';drawMP(o)}});
 /* report */
-let RM='',RD='',SEL=new Set(),SELD='',RMODE='t',RK=false;
-function openRep(){RM=$('tp').value||'';RD=$('tdp').value||'';$('rep').hidden=false;document.body.classList.add('repon');drawRep();scrollTo(0,0)}
+let RD='',SEL=new Set(),SELD='',RMODE='t',RK=false;
+function openRep(){MPO='';RD=$('tdp').value||'';$('rep').hidden=false;document.body.classList.add('repon');drawRep();scrollTo(0,0)}
 function closeRep(){$('rep').hidden=true;document.body.classList.remove('repon');render()}
 function drawRep(){
   if($('rep').hidden||!D)return;
   const ys=[];for(let y=+curY(D.today);y>=Y0;y--)ys.push([String(y),String(y)]);if(+D.today.slice(0,4)<Y0)ys.push([D.today.slice(0,4),D.today.slice(0,4)]);fillSel($('rpy'),ys,null,YEAR);
-  fillSel($('rpm'),MON.map((m,i)=>[String(i+1).padStart(2,'0'),m]),'السنة كاملة',RM);
-  const AA=approved().filter(r=>!RM||r.d.slice(5,7)===RM),T=AA.length;
+  drawMP('rpm');
+  const AA=approved().filter(r=>mOK(r.d)),T=AA.length;
   const allD=[...new Set([...deptsN(),...AA.map(r=>r.dep)])];if(RD&&!allD.includes(RD))RD='';
   fillSel($('rpd'),allD.map(x=>[x,x]),'كل الإدارات',RD);
   const ec={};(D.emps||[]).filter(e=>e.a).forEach(e=>ec[e.d]=(ec[e.d]||0)+1);
@@ -541,9 +570,9 @@ function drawRep(){
   const SA=L.reduce((s,x)=>s+(x.a||0),0);L.forEach(x=>{x.q=x.a==null?null:(SA?x.a/SA*100:0)});
   const f1=v=>(Math.round(v*10)/10).toLocaleString('en',{minimumFractionDigits:1,maximumFractionDigits:1});
   const rank=(arr,k)=>{let rk=0,pv=null;[...arr].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k]).forEach((x,i)=>{const v=Math.round(x[k]*10);if(v!==pv){rk=i+1;pv=v}x[k+'R']=rk})};rank(L,'c');rank(L,'q');
-  const per=RM?`${MON[+RM-1]} ${YEAR}`:`عام ${YEAR}`,nD=L.filter(x=>x.q!=null).length;
+  const per=perLab(),nD=L.filter(x=>x.q!=null).length;
   const A=RD?AA.filter(r=>r.dep===RD):AA,N=A.length,HO=A.some(r=>r.old),TT=[0,1,2].map(i=>A.filter(r=>tyI(r.ty)===i).length);
-  $('rpk').checked=RK;const KK=RK?(D.ded||[]).filter(k=>!RM||k.d.slice(5,7)===RM):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
+  $('rpk').checked=RK;const KK=RK?(D.ded||[]).filter(k=>mOK(k.d)):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
   const kTh=RK?'<th class="ka">أيام غياب منفذة</th><th class="kh">ساعات منفذة</th>':'',kTd=(g,b)=>RK?`<td class="ka">${b?'<b>':''}${g.a||'—'}${b?'</b>':''}</td><td class="kh">${b?'<b>':''}${g.h||'—'}${b?'</b>':''}</td>`:'',kKp=g=>RK?[[g.a,'أيام غياب منفذة'],[g.h,'ساعات منفذة']]:[];
   const kNote=RK?' الحسم المنفذ (أيام الغياب والساعات) بند مستقل لا يدخل في أعداد الاستئذان ونسبه.':'';
   const lg=`<div class="rlg"><span><i style="background:var(--t1)"></i>حضور متأخر</span><span><i style="background:var(--t2)"></i>خروج مبكر</span>${HO?'<span><i style="background:#9aa7ab"></i>غير مصنّف (من الملف السابق)</span>':''}</div>`;
@@ -582,7 +611,7 @@ function drawRep(){
    <div class="row"><span class="note" style="margin:0">شكل التقرير:</span><div class="md"><button data-md="t" class="${RMODE==='t'?'on':''}">جدول واحد للمختارين</button><button data-md="p" class="${RMODE==='p'?'on':''}">صفحة لكل موظف</button></div></div>`;
   {const el=$('rsel').querySelector('.el');if(el)el.scrollTop=elS}
   const me=Math.max(1,...ALL.map(x=>x.c)),ine=(x,i)=>x.t[i];ine.lab=(x,i)=>x.t[i];
-  const lastM=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12,MS=RM?[]:[...Array(lastM).keys()];
+  const lastM=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12,SELM=selM().map(v=>+v-1),MS=PMS.size===1?[]:(PMS.size?SELM:[...Array(lastM).keys()]);
   const empTable=(EL,tot)=>`<div class="tw"><table class="rtb"><thead><tr><th>م</th><th>الموظف</th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>${RK?'مجموع الاستئذان':'المجموع'}</th>${kTh}</tr></thead><tbody>
   ${EL.map(x=>`<tr><td>${x.c?x.cR:'—'}</td><td class="l"><b>${esc(x.d)}</b></td>${MS.map(i=>`<td>${x.m[i]||''}</td>`).join('')}<td>${x.t[0]}</td><td>${x.t[1]}</td>${HO?`<td>${x.t[2]}</td>`:''}<td><b>${x.c}</b></td>${kTd(kS(k=>k.n===x.d))}</tr>`).join('')}
   ${tot?`<tr class="tot"><td></td><td class="l">المجموع</td>${MS.map(i=>`<td>${EL.reduce((s,x)=>s+x.m[i],0)||''}</td>`).join('')}<td>${EL.reduce((s,x)=>s+x.t[0],0)}</td><td>${EL.reduce((s,x)=>s+x.t[1],0)}</td>${HO?`<td>${EL.reduce((s,x)=>s+x.t[2],0)}</td>`:''}<td>${EL.reduce((s,x)=>s+x.c,0)}</td>${kTd(kS(k=>EL.some(x=>x.d===k.n)),1)}</tr>`:''}</tbody></table></div>`;
@@ -595,7 +624,7 @@ function drawRep(){
       <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,EL.length>1)}</div>`+ftS;
     }else{
       const lim=+D.limit||0;
-      $('rpap').innerHTML=EL.map(x=>{const rs=[...x.rs].sort((a,b)=>a.d<b.d?-1:1),ms=MS.length?MS:[+RM-1];
+      $('rpap').innerHTML=EL.map(x=>{const rs=[...x.rs].sort((a,b)=>a.d<b.d?-1:1),ms=MS.length?MS:SELM;
         return`<div class="rpage">${hd(`بيان استئذانات موظف — ${per}`)}
         <div class="pinfo"><div>الموظف: <b>${esc(x.d)}</b></div><div>الإدارة: <b>${esc(RD)}</b></div></div>
         ${kp([[x.c,'إجمالي الاستئذانات'],[x.t[0],'حضور متأخر'],[x.t[1],'خروج مبكر'],...(x.t[2]?[[x.t[2],'غير مصنّف']]:[])])}
@@ -615,7 +644,7 @@ function drawRep(){
   <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>`+ft;
 }
 $('repb').addEventListener('click',openRep);$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
-$('rpm').addEventListener('change',()=>{RM=$('rpm').value;drawRep()});$('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rpk').addEventListener('change',()=>{RK=$('rpk').checked;drawRep()});
+$('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rpk').addEventListener('change',()=>{RK=$('rpk').checked;drawRep()});
 $('rsel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;c.checked?SEL.add(c.value):SEL.delete(c.value);drawRep()});
 $('rsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.md){RMODE=b.dataset.md;drawRep();return}const t=b.dataset.top;if(t==null)return;const names=[...$('rsel').querySelectorAll('input[type=checkbox]')].map(i=>i.value);SEL=new Set(t==='all'?names:names.slice(0,+t));drawRep()});
 $('rpy').addEventListener('change',async()=>{YEAR=$('rpy').value;await load();drawRep()});
@@ -926,8 +955,8 @@ async function mkBook(sheets,fname){const te=new TextEncoder();
   const blob=await zip([['[Content_Types].xml',ct],['_rels/.rels',rr],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',wr],['xl/styles.xml',STY],...sheets.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x.xml])].map(([name,v])=>({name,data:te.encode(v)})));
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $('topx').addEventListener('click',async()=>{if(!TOPL.length){toast('لا توجد بيانات لتصديرها');return}
-  try{const H=1,C=2,N=3,T=4,TI=5,pm=$('tp').value,pd=$('tdp').value,pt=$('tty').value,lim=+D.limit||0;
-    const HO=TOPL.some(x=>x.t[2]),per=pm?`${MON[+pm-1]} ${YEAR}`:`عام ${YEAR}`,dep=pd||'كل الإدارات',typ=pt===''?'كل الأنواع':TYPES[+pt];
+  try{const H=1,C=2,N=3,T=4,TI=5,pm=PMS.size===1?selM()[0]:'',pd=$('tdp').value,pt=$('tty').value,lim=+D.limit||0;
+    const HO=TOPL.some(x=>x.t[2]),per=perLab(),dep=pd||'كل الإدارات',typ=pt===''?'كل الأنواع':TYPES[+pt];
     const rows=[[{v:'الأكثر استئذانًا',s:TI}],[{v:`الفترة: ${per}   ·   الإدارة: ${dep}   ·   النوع: ${typ}`,s:N}],[{v:'تُحتسب الاستئذانات المعتمدة فقط · تاريخ التصدير: '+D.today,s:N}],null,
       [{v:'الترتيب',s:H},{v:'اسم الموظف',s:H},{v:'الإدارة',s:H},{v:'حضور متأخر',s:H},{v:'خروج مبكر',s:H},...(HO?[{v:'من الملف السابق',s:H}]:[]),{v:'المجموع',s:H}],
       ...TOPL.map(x=>[{v:x.r,s:C},{v:x.n,s:N},{v:x.d,s:N},{v:x.t[0],s:C},{v:x.t[1],s:C},...(HO?[{v:x.t[2],s:C}]:[]),{v:x.c,s:pm&&lim&&x.c>lim?T:C}]),
