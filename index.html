@@ -212,6 +212,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .msel .mp label:hover{background:var(--zebra)}.msel .mp label input{width:18px;height:18px;min-height:0;margin:0}
 .msel .mp label.off{opacity:.4;cursor:not-allowed}
 .msel .mp .mc{display:block;width:100%;margin-top:4px;border:0;border-top:1px solid var(--bd);background:none;padding:8px;font:inherit;font-weight:700;color:var(--ex);cursor:pointer}
+.rty{display:inline-flex;gap:4px}.rty button{padding:6px 12px}.rty button.on{background:var(--pri);border-color:var(--pri);color:#fff}
 </style>
 </head>
 <body>
@@ -343,7 +344,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <div class="rpap ec" id="ecpap"></div>
 </div>
 <div id="rep" hidden>
-  <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><div class="msel" id="rpm"></div><select id="rpd"></select><label class="rkt"><input type="checkbox" id="rpk"> إظهار الحسم المنفذ</label><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
+  <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><div class="msel" id="rpm"></div><select id="rpd"></select><div class="tsel rty" id="rty"><button data-t="p">الاستئذان</button><button data-t="k">الحسم المنفذ</button><button data-t="b">الاثنان</button></div><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
   <div class="rsel" id="rsel" hidden></div>
   <div class="rpap" id="rpap"></div>
 </div>
@@ -550,8 +551,52 @@ function mpRedraw(){drawMP('tp');drawMP('rpm');if(!$('rep').hidden)drawRep();els
     if(e.target.closest('.msel>button')){MPO=MPO===id?'':id;drawMP(id)}});
   el.addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;c.checked?PMS.add(c.value):PMS.delete(c.value);TALL=false;mpRedraw()})});
 document.addEventListener('click',e=>{if(MPO&&!e.target.closest('.msel')){const o=MPO;MPO='';drawMP(o)}});
+
+function drawRepK({allD,ec,f1,per,hd,kp}){
+  const KD=(D.ded||[]).filter(k=>mOK(k.d)),TT='تقرير الحسم المنفذ',ag=a=>({a:a.filter(k=>k.k==='a').length,h:a.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)});
+  const lgK='<div class="rlg"><span><i style="background:var(--ex)"></i>أيام الغياب المنفذ</span><span><i style="background:var(--t2)"></i>الساعات المحسومة</span></div>';
+  const ftK='<div class="rft">الحسم المنفذ: أيام الغياب المنفذ والساعات المحسومة المسجّلة في التطبيق. الساعات مسجّلة إجماليًا لكل شهر. عدد الموظفين حسب قائمة الموظفين الحالية.</div>';
+  const kbar=(name,a,h,ma,mh,cls='')=>`<div class="brow${cls}"><div class="nm">${esc(name)}</div><div><div class="btr" style="height:10px;margin-bottom:2px">${a?`<span class="sg" style="background:var(--ex);width:${ma?a/ma*100:0}%"></span>`:''}</div><div class="btr" style="height:10px">${h?`<span class="sg" style="background:var(--t2);width:${mh?h/mh*100:0}%"></span>`:''}</div></div><div class="vl"><span style="color:var(--ex)">${a} يوم</span><small style="color:var(--t2);font-weight:700">${h} ساعة</small></div></div>`;
+  const lastM=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12,SELM=selM().map(v=>+v-1),MS=PMS.size===1?[]:(PMS.size?SELM:[...Array(lastM).keys()]);
+  const cell=(a,h)=>a||h?`${a?`<small style="display:block;color:var(--ex);font-weight:700">${a} غ</small>`:''}${h?`<small style="display:block;color:var(--t2);font-weight:700">${h} س</small>`:''}`:'';
+  const g=ag(KD);
+  if(!RD){$('rsel').hidden=true;
+    const R=allD.map(d=>{const x=KD.filter(k=>k.dep===d);return{d,e:ec[d]||0,n:new Set(x.map(k=>k.n)).size,...ag(x)}}).sort((a,b)=>b.a-a.a||b.h-a.h);
+    const nE=new Set(KD.map(k=>k.n)).size,E=R.reduce((s,x)=>s+x.e,0),ma=Math.max(1,...R.map(x=>x.a)),mh=Math.max(1,...R.map(x=>x.h));
+    $('rpap').innerHTML=hd(`${TT} — ${per}`)+(KD.length?kp([[g.a,'أيام غياب منفذة'],[g.h,'ساعات محسومة'],[nE,'موظفون عليهم حسم'],[E,'عدد الموظفين']])+
+    `<div class="rch"><h3>١) الحسم المنفذ حسب الإدارة</h3>${lgK}${R.map(x=>kbar(x.d,x.a,x.h,ma,mh)).join('')}</div>
+    <div class="rch"><h3>٢) جدول الإدارات</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>عليهم حسم</th><th class="ka">أيام الغياب المنفذ</th><th class="kh">الساعات المحسومة</th></tr></thead><tbody>
+    ${R.map(x=>`<tr><td class="l"><b>${esc(x.d)}</b></td><td>${x.e||'—'}</td><td>${x.n||'—'}</td><td class="ka">${x.a||'—'}</td><td class="kh">${x.h||'—'}</td></tr>`).join('')}
+    <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${nE}</td><td class="ka"><b>${g.a}</b></td><td class="kh"><b>${g.h}</b></td></tr></tbody></table></div></div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل في هذه الفترة.</p>')+ftK;return}
+  // department
+  const KR=KD.filter(k=>k.dep===RD),names=[...new Set([...(D.emps||[]).filter(e=>e.a&&e.d===RD).map(e=>e.n),...KR.map(k=>k.n)])];
+  const ALL=names.map(n=>{const x=KR.filter(k=>k.n===n),am=Array(12).fill(0),hm=Array(12).fill(0);x.forEach(k=>{const i=+k.d.slice(5,7)-1;k.k==='a'?am[i]++:hm[i]+=k.v});return{d:n,...ag(x),am,hm,ds:x.filter(k=>k.k==='a').map(k=>k.d).sort()}}).sort((a,b)=>b.a-a.a||b.h-a.h||a.d.localeCompare(b.d,'ar'));
+  if(SELD!==RD){SEL=new Set();SELD=RD}[...SEL].forEach(n=>{if(!names.includes(n))SEL.delete(n)});
+  const elS=$('rsel').querySelector('.el')?.scrollTop||0;$('rsel').hidden=false;
+  $('rsel').innerHTML=`<h4>اختيار موظفين لتقرير خاص <small class="note">(اختياري — بدون تحديد يُعرض الموظفون الذين عليهم حسم)</small></h4>
+   <div class="row"><button class="btn gh sm" data-top="5">الأعلى 5</button><button class="btn gh sm" data-top="10">الأعلى 10</button><button class="btn gh sm" data-top="all">الكل</button><button class="btn gh sm" data-top="0">إلغاء التحديد</button><span class="note" style="margin:0">المحدَّدون: <b>${SEL.size}</b></span></div>
+   <div class="el">${ALL.map(x=>`<label><input type="checkbox" value="${esc(x.d)}"${SEL.has(x.d)?' checked':''}>${esc(x.d)}<small>${x.a} ي · ${x.h} س</small></label>`).join('')}</div>
+   <div class="row"><span class="note" style="margin:0">شكل التقرير:</span><div class="md"><button data-md="t" class="${RMODE==='t'?'on':''}">جدول واحد للمختارين</button><button data-md="p" class="${RMODE==='p'?'on':''}">صفحة لكل موظف</button></div></div>`;
+  {const el=$('rsel').querySelector('.el');if(el)el.scrollTop=elS}
+  const tbl=(EL,tot)=>`<div class="tw"><table class="rtb"><thead><tr><th>م</th><th>الموظف</th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th class="ka">أيام الغياب المنفذ</th><th class="kh">الساعات المحسومة</th></tr></thead><tbody>
+   ${EL.map((x,i)=>`<tr><td>${i+1}</td><td class="l"><b>${esc(x.d)}</b></td>${MS.map(m=>`<td>${cell(x.am[m],x.hm[m])}</td>`).join('')}<td class="ka">${x.a||'—'}</td><td class="kh">${x.h||'—'}</td></tr>`).join('')}
+   ${tot?`<tr class="tot"><td></td><td class="l">المجموع</td>${MS.map(m=>`<td>${cell(EL.reduce((s,x)=>s+x.am[m],0),EL.reduce((s,x)=>s+x.hm[m],0))}</td>`).join('')}<td class="ka"><b>${EL.reduce((s,x)=>s+x.a,0)}</b></td><td class="kh"><b>${EL.reduce((s,x)=>s+x.h,0)}</b></td></tr>`:''}</tbody></table></div>${MS.length?'<p class="note">غ: أيام الغياب المنفذ · س: الساعات المحسومة</p>':''}`;
+  if(SEL.size&&RMODE==='p'){const EL=ALL.filter(x=>SEL.has(x.d)),ms=MS.length?MS:SELM;
+    $('rpap').innerHTML=EL.map(x=>`<div class="rpage">${hd(`بيان الحسم المنفذ لموظف — ${per}`)}
+      <div class="pinfo"><div>الموظف: <b>${esc(x.d)}</b></div><div>الإدارة: <b>${esc(RD)}</b></div></div>
+      ${kp([[x.a,'أيام غياب منفذة'],[x.h,'ساعات محسومة']])}
+      <div class="rch"><h3>١) التوزيع الشهري</h3><div class="tw"><table class="rtb"><thead><tr><th></th>${ms.map(i=>`<th>${MON[i]}</th>`).join('')}${ms.length>1?'<th>المجموع</th>':''}</tr></thead><tbody>
+      <tr><td class="l">أيام الغياب</td>${ms.map(i=>`<td class="ka">${x.am[i]||'—'}</td>`).join('')}${ms.length>1?`<td class="ka"><b>${x.a}</b></td>`:''}</tr>
+      <tr><td class="l">الساعات</td>${ms.map(i=>`<td class="kh">${x.hm[i]||'—'}</td>`).join('')}${ms.length>1?`<td class="kh"><b>${x.h}</b></td>`:''}</tr></tbody></table></div></div>
+      <div class="rch"><h3>٢) تواريخ الغياب المنفذ</h3>${x.ds.length?`<ol class="dl">${x.ds.map((d,i)=>`<li><b>${i+1}</b><span>${dayName(d)} ${hj(d,'dmy')} <b>(${d.split('-').reverse().join('/')}م)</b></span><span></span></li>`).join('')}</ol>`:'<p class="note">لا يوجد غياب منفذ في هذه الفترة.</p>'}</div>${ftK}</div>`).join('');return}
+  const EL=SEL.size?ALL.filter(x=>SEL.has(x.d)):ALL.filter(x=>x.a||x.h),gg={a:EL.reduce((s,x)=>s+x.a,0),h:EL.reduce((s,x)=>s+x.h,0)};
+  const ttl=SEL.size?`${TT} — موظفون مختارون — ${esc(RD)} — ${per}`:`${TT} — ${esc(RD)} — ${per}`;
+  $('rpap').innerHTML=hd(ttl)+(EL.length?kp([[gg.a,'أيام غياب منفذة'],[gg.h,'ساعات محسومة'],[EL.filter(x=>x.a||x.h).length,'موظفون عليهم حسم'],...(SEL.size?[]:[[ec[RD]||'—','عدد موظفي الإدارة']])])+
+   `<div class="rch"><h3>١) الحسم المنفذ ${SEL.size?'للموظفين المختارين':'لموظفي الإدارة'}</h3>${lgK}${EL.map(x=>kbar(x.d,x.a,x.h,Math.max(1,...EL.map(y=>y.a)),Math.max(1,...EL.map(y=>y.h)),' be')).join('')}</div>
+   <div class="rch"><h3>٢) التفاصيل${MS.length?' حسب الشهر':''}</h3>${tbl(EL,EL.length>1)}</div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل لموظفي هذه الإدارة في هذه الفترة.</p>')+ftK;
+}
 /* report */
-let RD='',SEL=new Set(),SELD='',RMODE='t',RK=false;
+let RD='',SEL=new Set(),SELD='',RMODE='t',RK=false,RTY='p';
 function openRep(){MPO='';RD=$('tdp').value||'';$('rep').hidden=false;document.body.classList.add('repon');drawRep();scrollTo(0,0)}
 function closeRep(){$('rep').hidden=true;document.body.classList.remove('repon');render()}
 function drawRep(){
@@ -571,7 +616,7 @@ function drawRep(){
   const rank=(arr,k)=>{let rk=0,pv=null;[...arr].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k]).forEach((x,i)=>{const v=Math.round(x[k]*10);if(v!==pv){rk=i+1;pv=v}x[k+'R']=rk})};rank(L,'c');rank(L,'q');
   const RT=RK?'تقرير الاستئذان والحسم المنفذ':'تقرير الاستئذان',per=perLab(),nD=L.filter(x=>x.q!=null).length;
   const A=RD?AA.filter(r=>r.dep===RD):AA,N=A.length,HO=A.some(r=>r.old),TT=[0,1,2].map(i=>A.filter(r=>tyI(r.ty)===i).length);
-  $('rpk').checked=RK;const KK=RK?(D.ded||[]).filter(k=>mOK(k.d)):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
+  document.querySelectorAll('#rty button').forEach(b=>b.classList.toggle('on',b.dataset.t===RTY));const KK=RK?(D.ded||[]).filter(k=>mOK(k.d)):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
   const kTh=RK?'<th class="ka">أيام غياب منفذة</th><th class="kh">ساعات منفذة</th>':'',kTd=(g,b)=>RK?`<td class="ka">${b?'<b>':''}${g.a||'—'}${b?'</b>':''}</td><td class="kh">${b?'<b>':''}${g.h||'—'}${b?'</b>':''}</td>`:'',kKp=g=>RK?[[g.a,'أيام غياب منفذة'],[g.h,'ساعات منفذة']]:[];
   const kNote=RK?' الحسم المنفذ (أيام الغياب والساعات) بند مستقل لا يدخل في أعداد الاستئذان ونسبه.':'';
   const lg=`<div class="rlg"><span><i style="background:var(--t1)"></i>حضور متأخر</span><span><i style="background:var(--t2)"></i>خروج مبكر</span>${HO?'<span><i style="background:#9aa7ab"></i>غير مصنّف (من الملف السابق)</span>':''}</div>`;
@@ -579,6 +624,7 @@ function drawRep(){
   const hd=t=>`<div class="rhd"><div><h1>${t}</h1><p>${esc(document.title)}</p></div><p>تاريخ الإعداد: ${hj(D.today,'dmy')} الموافق ${D.today.split('-').reverse().join('/')}م</p></div>`;
   const ft=`<div class="rft">تُحتسب الاستئذانات المعتمدة فقط.${kNote} عدد الموظفين حسب قائمة الموظفين الحالية في التطبيق. النسبة لعدد الموظفين: تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات (100٪).${HO?` يشمل ${TT[2]} استئذانًا من أرصدة الملف السابق غير مصنّفة حسب النوع.`:''}</div>`;
   const kp=(arr)=>`<div class="rkp">${arr.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+  if(RTY==='k'){drawRepK({allD,ec,f1,per,hd,kp});return}
   if(!N){$('rsel').hidden=true;$('rpap').innerHTML=hd(`${RT} — ${RD?esc(RD)+' — ':''}${per}`)+'<p class="note" style="text-align:center;padding:30px">لا توجد استئذانات معتمدة في هذه الفترة.</p>';return}
   if(!RD)$('rsel').hidden=true;
   if(!RD){
@@ -643,7 +689,7 @@ function drawRep(){
   <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>`+ft;
 }
 $('repb').addEventListener('click',openRep);$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
-$('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rpk').addEventListener('change',()=>{RK=$('rpk').checked;drawRep()});
+$('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rty').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;RTY=b.dataset.t;RK=RTY==='b';drawRep()});
 $('rsel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;c.checked?SEL.add(c.value):SEL.delete(c.value);drawRep()});
 $('rsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.md){RMODE=b.dataset.md;drawRep();return}const t=b.dataset.top;if(t==null)return;const names=[...$('rsel').querySelectorAll('input[type=checkbox]')].map(i=>i.value);SEL=new Set(t==='all'?names:names.slice(0,+t));drawRep()});
 $('rpy').addEventListener('change',async()=>{YEAR=$('rpy').value;await load();drawRep()});
