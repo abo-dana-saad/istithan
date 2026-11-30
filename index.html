@@ -144,7 +144,7 @@ body.repon{padding-bottom:0;background:#e9eef0}
 @media(max-width:600px){.rpap{padding:12px}.brow,.brow.be{grid-template-columns:90px 1fr 78px;gap:5px}.brow .nm{font-size:.72rem}}
 @media print{@page{size:A4 portrait;margin:9mm}
  body{background:#fff!important;padding:0!important}
- body>*:not(#rep){display:none!important}#rep{padding:0;max-width:none}.rtool{display:none!important}
+ body>*:not(#rep):not(#ecard){display:none!important}#rep,#ecard{padding:0;max-width:none}.rtool{display:none!important}
  .rpap{border:0;box-shadow:none;padding:0}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  html{font-size:12.5px}.rch{margin-bottom:8px}.brow{margin:2px 0;grid-template-columns:150px 1fr 100px}.brow.be{grid-template-columns:210px 1fr 100px}.btr{height:17px}.brow .vl{line-height:1.15}.tw{overflow:visible}.rkp div{padding:3px 6px}.rhd{margin-bottom:8px}.rins{margin-bottom:8px}.rtb td{padding:3px}.rk{min-width:22px;height:22px}.toast{display:none!important}}
@@ -185,6 +185,22 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .kmx td small{display:block;font-size:.7rem}
 .lnk{all:unset;cursor:pointer;color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .rkt{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:.85rem;cursor:pointer}.rkt input{width:auto;min-height:0;margin:0}
+
+#ecard{max-width:820px;margin:0 auto;padding:12px 12px 90px}
+.etool{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end}
+.etool label{display:grid;gap:3px;font-size:.8rem;font-weight:700;color:var(--mut)}
+.ec h1{text-align:center;margin:0;font-size:1.5rem;color:var(--pri)}
+.ec .edt{text-align:center;color:var(--mut);margin:4px 0 14px;font-size:.9rem}
+.ec .einf{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:.95rem}
+.ec .einf span{color:var(--mut)}.ec .blank{display:inline-block;min-width:150px;border-bottom:1px dotted #8a979b}
+.ec .eper{font-size:.88rem;margin:0 0 8px;color:var(--mut)}
+.ec table{width:100%;border-collapse:collapse;font-size:.92rem}
+.ec th,.ec td{border:1px solid #9fb0b5;padding:6px 8px;text-align:center}
+.ec th{background:var(--th);color:#fff}.ec td.l{text-align:start;font-weight:700}
+.ec tr.tot td{background:#eef3f4;font-weight:800}
+.ec .esig{margin-top:26px;display:grid;justify-items:start;gap:4px;font-size:1rem}
+.ec .esig .sp{height:62px}
+@media print{.ec th{background:var(--th)!important;color:#fff!important}.ec{font-size:13px}}
 </style>
 </head>
 <body>
@@ -305,6 +321,17 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 <!-- supervisor -->
 <section class="page" id="p-sv" hidden><div id="svb"></div></section>
 </main>
+<div id="ecard" hidden>
+  <div class="rtool"><button class="btn gh sm" id="ecx">→ رجوع</button><b style="flex:1">بطاقة موظف</b><button class="btn sm" id="ecp">🖨 طباعة / PDF</button></div>
+  <div class="rsel etool">
+    <label>من<select id="ef"></select></label>
+    <label>إلى<select id="et"></select></label>
+    <label>تاريخ البطاقة<input type="date" id="ed"></label>
+    <label>رقم الهوية (لا يُحفظ)<input id="eid" inputmode="numeric" autocomplete="off" placeholder="اختياري"></label>
+    <label>اسم مدير الإدارة<input id="emg" autocomplete="off" placeholder="يُحفظ لهذه الإدارة على هذا الجهاز"></label>
+  </div>
+  <div class="rpap ec" id="ecpap"></div>
+</div>
 <div id="rep" hidden>
   <div class="rtool"><button class="btn gh sm" id="rpx">→ رجوع</button><select id="rpy"></select><select id="rpm"></select><select id="rpd"></select><label class="rkt"><input type="checkbox" id="rpk"> إظهار الحسم المنفذ</label><span style="flex:1"></span><button class="btn sm" id="rpp">🖨 طباعة / PDF</button></div>
   <div class="rsel" id="rsel" hidden></div>
@@ -660,7 +687,7 @@ function drawKCard(){const c=$('kcard');if(!KC){c.hidden=true;return}c.hidden=fa
   const K=KDS().filter(k=>k.n===KC),e=empOf(KC),A=K.filter(k=>k.k==='a').sort((a,b)=>a.d.localeCompare(b.d)),lastM=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12,MS=[...Array(lastM).keys()];
   const am=Array(12).fill(0),hm=Array(12).fill(0);K.forEach(k=>{const i=+k.d.slice(5,7)-1;k.k==='a'?am[i]++:hm[i]+=k.v});
   const ta=A.length,th=hm.reduce((s,v)=>s+v,0);
-  c.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(KC)}</h2><button class="btn gh sm" id="kcx">✕ إغلاق</button></div>
+  c.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(KC)}</h2><div class="row"><button class="btn sm" id="kcp">🖨 بطاقة موظف</button><button class="btn gh sm" id="kcx">✕ إغلاق</button></div></div>
    <p class="note">${esc(e?e.d:(K[0]?.dep||''))} · ${YEAR}</p>
    <div class="kp"><div><b style="color:var(--ex)">${ta}</b><small>أيام غياب منفذة</small></div><div><b style="color:var(--t2)">${th}</b><small>ساعات منفذة</small></div></div>
    <div class="tw" style="margin-top:10px"><table class="kmx"><thead><tr><th></th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>
@@ -695,7 +722,36 @@ $('klist').addEventListener('click',async e=>{const c=e.target.closest('[data-kc
   if(!r.ok){b.disabled=false;toast(errT(r));return}D.ded=KDS().filter(k=>k.id!==id);ls.set(CK,JSON.stringify(D));drawDed();
   toast('حُذف ✓',4000,async()=>{const x=await gs({a:'ad_ded_add',ak:AK,items:[{n:rec.n,dep:rec.dep,k:rec.k,d:rec.d,v:rec.v}]}).catch(()=>({}));if(x.ok&&x.res[0].ok){D.ded.push(x.res[0].rec);ls.set(CK,JSON.stringify(D));drawDed();toast('أُعيد')}else toast(errT(x))})});
 $('kmx').addEventListener('click',e=>{const c=e.target.closest('[data-kc]');if(c){KC=c.dataset.kc;drawKCard();$('kcard').scrollIntoView({behavior:'smooth',block:'start'})}});
-$('kcard').addEventListener('click',e=>{if(e.target.id==='kcx'){KC='';drawKCard()}});
+$('kcard').addEventListener('click',e=>{if(e.target.id==='kcx'){KC='';drawKCard()}if(e.target.id==='kcp')openEC(KC)});
+/* employee card (printable) */
+let EC={n:'',dep:'',f:'',t:''};const KYC={};
+const ymAdd=(ym,k)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+k,1);return`${d.getFullYear()}-${p2(d.getMonth()+1)}`};
+const ymLab=ym=>`${MON[+ym.slice(5,7)-1]} ${ym.slice(0,4)}`;
+async function dedYear(y){if(y===YEAR)return KDS();if(KYC[y])return KYC[y];try{const r=await gs({a:'ad_get',ak:AK,year:y});if(r.ok!==0&&r.ded){KYC[y]=r.ded;return r.ded}}catch(e){}return null}
+function openEC(n){const e=empOf(n),K=KDS().filter(k=>k.n===n);EC={n,dep:e?e.d:(K[0]?.dep||''),f:'',t:''};
+  const cm=D.today.slice(0,7);EC.f=YEAR===D.today.slice(0,4)?ymAdd(cm,-11):`${YEAR}-01`;if(EC.f<'2026-01')EC.f='2026-01';EC.t=ymAdd(EC.f,11);if(EC.t>cm)EC.t=cm;
+  $('ed').value=D.today;$('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';
+  $('ecard').hidden=false;document.body.classList.add('repon');scrollTo(0,0);drawEC()}
+function closeEC(){$('ecard').hidden=true;$('eid').value='';document.body.classList.remove('repon');render()}
+async function drawEC(){if($('ecard').hidden)return;const cm=D.today.slice(0,7),opts=[];for(let m='2026-01';m<=cm;m=ymAdd(m,1))opts.push([m,ymLab(m)]);
+  fillSel($('ef'),[...opts].reverse(),null,EC.f);fillSel($('et'),opts.filter(o=>o[0]>=EC.f).reverse(),null,EC.t);
+  const ms=[];for(let m=EC.f;m<=EC.t&&ms.length<36;m=ymAdd(m,1))ms.push(m);
+  const ys=[...new Set(ms.map(m=>m.slice(0,4)))];if(ys.some(y=>y!==YEAR&&!KYC[y]))$('ecpap').innerHTML='<p class="note" style="text-align:center;padding:30px">جارٍ التحميل…</p>';
+  const parts=await Promise.all(ys.map(dedYear));if(parts.some(x=>!x)){$('ecpap').innerHTML='<p class="note" style="text-align:center;padding:30px">تعذّر تحميل بيانات الفترة، تأكد من الاتصال.</p>';return}
+  const K=parts.flat().filter(k=>k.n===EC.n&&ms.includes(k.d.slice(0,7)));
+  const rows=ms.map(m=>{const a=K.filter(k=>k.k==='a'&&k.d.slice(0,7)===m).sort((x,y)=>x.d.localeCompare(y.d)),h=K.filter(k=>k.k==='h'&&k.d.slice(0,7)===m).reduce((s,k)=>s+k.v,0);return{m,a,h}});
+  const ta=rows.reduce((s,r)=>s+r.a.length,0),th=rows.reduce((s,r)=>s+r.h,0),dt=$('ed').value||D.today,id=norm($('eid').value),mg=norm($('emg').value);
+  $('ecpap').innerHTML=`<h1>بطاقة موظف</h1><p class="edt">التاريخ: ${hj(dt,'dmy')} الموافق ${dt.split('-').reverse().join('/')}م</p>
+   <div class="einf"><div><span>الاسم:</span> <b>${esc(EC.n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(EC.dep)}</b></div><div><span>الفترة:</span> <b>من ${ymLab(EC.f)} إلى ${ymLab(EC.t)}</b></div></div>
+   <table><thead><tr><th>الشهر</th><th>عدد أيام الغياب المنفذ</th><th>تواريخ الغياب</th><th>الساعات المحسومة</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td class="l">${ymLab(r.m)}</td><td>${r.a.length||'—'}</td><td>${r.a.length?r.a.map(k=>+k.d.slice(8)).join('، '):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
+   <tr class="tot"><td class="l">المجموع</td><td>${ta}</td><td></td><td>${th}</td></tr></tbody></table>
+   <div class="esig"><b>مدير الإدارة</b><div class="sp"></div><div>${mg?esc(mg):'<span class="blank" style="min-width:220px"></span>'}</div></div>`}
+$('ecx').addEventListener('click',closeEC);$('ecp').addEventListener('click',()=>window.print());
+$('ef').addEventListener('change',()=>{EC.f=$('ef').value;let t=ymAdd(EC.f,11);const cm=D.today.slice(0,7);if(t>cm)t=cm;EC.t=t;drawEC()});
+$('et').addEventListener('change',()=>{EC.t=$('et').value;drawEC()});
+$('ed').addEventListener('change',drawEC);$('eid').addEventListener('input',drawEC);
+$('emg').addEventListener('input',()=>{const v=norm($('emg').value);v?ls.set('ist-mgr-'+EC.dep,v):ls.del('ist-mgr-'+EC.dep);drawEC()});
 /* settings */
 let DI=null,EI=null;
 function drawSet(){
