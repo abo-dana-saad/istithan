@@ -841,8 +841,8 @@ $('emg').addEventListener('input',()=>{const v=norm($('emg').value);v?ls.set('is
 /* settings */
 let DI=null,EI=null;
 function drawSet(){
-  $('dlist').innerHTML=D.depts.map((d,i)=>{const n=D.emps.filter(e=>e.d===d.name&&e.a).length;return`<div class="it dd" style="border-inline-start:6px solid ${dcol(d.name)};background:color-mix(in srgb,${dcol(d.name)} 6%,#fff)"><div><b style="display:flex;align-items:center;gap:6px"><span class="dot" style="background:${dcol(d.name)}"></span>${esc(d.name)}</b><small>${d.sup?'المشرف: '+esc(d.sup)+' · ':''}${n} موظف · آخر دخول: ${d.seen||'لم يفتح'}</small></div>
-    <div class="row"><button class="btn sm" data-dsh="${i}">إرسال الرابط</button><button class="btn gh sm" data-dcp="${i}" title="نسخ">⧉</button><button class="btn gh sm" data-drl="${i}" title="تغيير الرابط">↻</button><button class="btn gh sm" data-ded="${i}" title="تعديل">✎</button></div></div>`}).join('')||'<p class="note">لا توجد إدارات. أضف إدارة أو استورد الأسماء من ملف الاستئذان.</p>';
+  $('dlist').innerHTML=D.depts.map((d,i)=>{const n=D.emps.filter(e=>e.d===d.name&&e.a).length;return`<div class="it dd" style="border-inline-start:6px solid ${dcol(d.name)};background:color-mix(in srgb,${dcol(d.name)} 6%,#fff)"><div><b style="display:flex;align-items:center;gap:6px"><span class="dot" style="background:${dcol(d.name)}"></span>${esc(d.name)}</b><small>${d.sup?'المشرف: '+esc(d.sup)+' · ':''}${n} موظف · آخر دخول: ${d.seen||'لم يفتح'}</small>${d.open?`<small style="display:block;color:var(--t1);font-weight:700">🔓 الأيام السابقة مفتوحة للمشرف حتى ${esc(fmtOpen(d.open))}</small>`:''}</div>
+    <div class="row"><button class="btn sm" data-dsh="${i}">إرسال الرابط</button><button class="btn ${d.open?'':'gh'} sm" data-dul="${i}" title="${d.open?'قفل الأيام السابقة':'فتح الأيام السابقة للمشرف يومين'}">${d.open?'🔒 قفل':'🔓 فتح الأيام السابقة'}</button><button class="btn gh sm" data-dcp="${i}" title="نسخ">⧉</button><button class="btn gh sm" data-drl="${i}" title="تغيير الرابط">↻</button><button class="btn gh sm" data-ded="${i}" title="تعديل">✎</button></div></div>`}).join('')||'<p class="note">لا توجد إدارات. أضف إدارة أو استورد الأسماء من ملف الاستئذان.</p>';
   const q=norm($('eq').value);let h='';
   [...deptsN(),...new Set(D.emps.map(e=>e.d).filter(d=>!deptsN().includes(d)))].forEach(d=>{const es=D.emps.map((e,i)=>({e,i})).filter(o=>o.e.d===d&&(!q||o.e.n.includes(q)));if(!es.length)return;
     h+=`<div class="grp"><span class="dg" style="background:${dcol(d)}">${esc(d||'بدون إدارة')} <small>${es.length}</small></span></div>`+es.map(({e,i})=>`<div class="it" style="border-inline-start:5px solid ${dcol(d)};${e.a?'':'opacity:.55'}"><div><b>${esc(e.n)}</b>${e.a?'':'<small>غير نشط</small>'}</div><button class="btn gh sm" data-ee="${i}">✎</button></div>`).join('')});
@@ -852,9 +852,10 @@ function drawSet(){
 async function saveLists(extra){const body={a:'ad_lists',ak:AK,depts:D.depts.map(d=>({name:d.name,sup:d.sup,old:d.old})),emps:D.emps,limit:D.limit,...(extra||{})};
   const r=await gs(body).catch(()=>({}));if(!r.ok){toast(errT(r),4000);await load(true);return false}
   D.depts=r.depts;D.emps=r.emps;D.limit=r.limit;if(body.depts.some(d=>d.old&&d.old!==d.name)){await load(true)}ls.set(CK,JSON.stringify(D));render();return true}
-$('dlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.dsh??b.dataset.dcp??b.dataset.drl??b.dataset.ded),d=D.depts[i];if(!d)return;const url=APP+'#s-'+d.key;
+$('dlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.dsh??b.dataset.dcp??b.dataset.drl??b.dataset.ded??b.dataset.dul),d=D.depts[i];if(!d)return;const url=APP+'#s-'+d.key;
   if(b.dataset.dsh!=null)share('رصد الاستئذان',`السلام عليكم، هذا رابط تسجيل استئذانات موظفي ${d.name}. اضغط على اسم الموظف ليُسجَّل استئذانه:`,url);
   else if(b.dataset.dcp!=null){try{await navigator.clipboard.writeText(url);toast('نُسخ الرابط ✓')}catch(x){prompt('انسخ الرابط:',url)}}
+  else if(b.dataset.dul!=null){const on=!d.open;b.disabled=true;const r=await gs({a:'ad_unlock',ak:AK,dept:d.name,on}).catch(()=>({}));b.disabled=false;if(r.ok){D.depts=r.depts;ls.set(CK,JSON.stringify(D));render();toast(on?`🔓 فُتحت الأيام السابقة لمشرف ${d.name} لمدة يومين`:`🔒 قُفلت الأيام السابقة لـ ${d.name}`,4000)}else toast(errT(r))}
   else if(b.dataset.drl!=null){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='؟';toast('اضغط ↻ مرة أخرى لتغيير رابط '+d.name);return}const r=await gs({a:'ad_relink',ak:AK,dept:d.name}).catch(()=>({}));if(r.ok){D.depts=r.depts;render();toast('تغيّر الرابط ✓ أرسل الجديد إلى المشرف')}else toast(errT(r))}
   else openDept(i)});
 function openDept(i){DI=i;const d=i==null?{name:'',sup:''}:D.depts[i];$('ddt').textContent=i==null?'إضافة إدارة':'تعديل إدارة';$('dn').value=d.name;$('ds').value=d.sup;$('ddel').hidden=i==null;$('dmsg').textContent='';$('ddlg').classList.add('on')}
@@ -1015,6 +1016,7 @@ const SV={dept:'',sup:'',emps:[],recs:[],today:'',limit:0,err:'',done:'',cell:nu
 async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SV.err=ERR[r.err]||'تعذّر التحميل'}else{Object.assign(SV,r,{err:''})}}catch(e){SV.err='لا يوجد اتصال بالإنترنت، أعد المحاولة.'}renderSv();if(SV.cell)drawCell()}
 const svAny=(n,d)=>SV.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO);
 const svMonth=(n,m)=>SV.recs.filter(r=>r.n===n&&r.st!==NO&&r.d.slice(0,7)===m).length;
+const fmtOpen=v=>v?`${fmtD(v.slice(0,10))} الساعة ${v.slice(11,16)}`:'';
 const svMin=()=>SV.minDay||addD(wkStart(SV.today),-7);
 function svDays(){const out=[];for(let d=SV.today;d>=svMin();d=addD(d,-1)){const g=new Date(d+'T12:00:00').getDay();if(g<=4)out.push(d)}return out}
 function weekTable(w,title,showDone){const days=[0,1,2,3,4].map(i=>addD(w,i)),last=days[4],R=SV.recs.filter(r=>r.d>=w&&r.d<=last),m=SV.today.slice(0,7),lim=+SV.limit||0;
@@ -1031,19 +1033,21 @@ function renderSv(){$('gate').hidden=true;$('tabs').style.display='none';$('refr
   if(SV.err){b.innerHTML=`<div class="card empty"><h2 style="justify-content:center">تعذّر فتح الصفحة</h2><p class="note">${esc(SV.err)}</p><button class="btn" id="svre">إعادة المحاولة</button></div>`;return}
   if(!SV.dept){b.innerHTML='<div class="card empty"><p class="note">جارٍ التحميل…</p></div>';return}
   $('sub').textContent='استئذانات '+SV.dept+(SV.sup?' · '+SV.sup:'');
-  const days=svDays();if(!days.includes(SV.fd))SV.fd=days[0]||'';const m=SV.today.slice(0,7);
+  const days=svDays();if(SV.open){if(!SV.fd||SV.fd<svMin()||SV.fd>SV.today)SV.fd=SV.today}else if(!days.includes(SV.fd))SV.fd=days[0]||'';const m=SV.today.slice(0,7);
   const cw=wkStart(SV.today),pw=addD(cw,-7),fmtW=w=>{const a=new Date(w+'T12:00:00'),z=new Date(addD(w,4)+'T12:00:00');return`${a.getDate()} ${MON[a.getMonth()]} – ${z.getDate()} ${MON[z.getMonth()]}`};
   const pHas=SV.recs.some(r=>r.d>=pw&&r.d<=addD(pw,4)),pDone=(SV.done||'').slice(0,10)>=pw;
-  b.innerHTML=`<div class="card"><h2>تسجيل استئذان</h2>
+  const oldR=SV.open?SV.recs.filter(r=>r.d<pw&&r.st===PEND).sort((x,y)=>y.d.localeCompare(x.d)):[];
+  b.innerHTML=`${SV.open?`<div class="card" style="border:2px solid var(--t1);background:color-mix(in srgb,var(--t1) 7%,#fff)"><b>🔓 فُتح لك تسجيل الاستئذان للأيام السابقة حتى ${esc(fmtOpen(SV.open))}</b><p class="note" style="margin:4px 0 0">اختر التاريخ من خانة اليوم. بعد انتهاء المدة يعود التسجيل للأسبوع الحالي والماضي فقط.</p></div>`:''}<div class="card"><h2>تسجيل استئذان</h2>
     <p class="note">اختر الموظف ونوع الاستئذان واليوم، ثم اضغط «تم». يُحفظ التسجيل فورًا ويصل إلى الإدارة.</p>
     <div style="display:grid;gap:8px">
       <select id="sve"><option value="">اختر الموظف</option>${SV.emps.map(n=>{const c=svMonth(n,m);return`<option value="${esc(n)}"${n===SV.fe?' selected':''}>${esc(n)}${c?` (${c})`:''}</option>`}).join('')}</select>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"><select id="svt"><option value="">اختر النوع</option><option value="1"${SV.ft==='1'?' selected':''}>خروج مبكر</option><option value="0"${SV.ft==='0'?' selected':''}>حضور متأخر</option></select>
-      <select id="svdd">${days.map(d=>`<option value="${d}"${d===SV.fd?' selected':''}>${d===SV.today?'اليوم ':dayName(d)+' '}${+d.slice(8)}/${+d.slice(5,7)} — ${hj(d)}</option>`).join('')}</select></div>
+      ${SV.open?`<label style="display:grid;gap:3px"><input type="date" id="svdd" min="${svMin()}" max="${SV.today}" value="${SV.fd}"><small class="note" style="margin:0;font-weight:700">${SV.fd?dayName(SV.fd)+' — '+hj(SV.fd,'dmy'):''}</small></label>`:`<select id="svdd">${days.map(d=>`<option value="${d}"${d===SV.fd?' selected':''}>${d===SV.today?'اليوم ':dayName(d)+' '}${+d.slice(8)}/${+d.slice(5,7)} — ${hj(d)}</option>`).join('')}</select>`}</div>
       <button class="btn ok" id="svadd" style="min-height:46px;font-size:1.05rem">تم</button>
     </div></div>
     ${weekTable(cw,`الأسبوع الحالي: ${fmtW(cw)}`,true)}
-    ${pHas||!pDone?weekTable(pw,`الأسبوع الماضي: ${fmtW(pw)}`,!pDone):''}`;
+    ${pHas||!pDone?weekTable(pw,`الأسبوع الماضي: ${fmtW(pw)}`,!pDone):''}
+    ${oldR.length?`<div class="card"><h2>المسجّل لأيام سابقة (بانتظار الاعتماد)</h2>${oldR.map(r=>`<div class="it"><div><b>${esc(r.n)}</b><small>${fmtD(r.d)} — ${hj(r.d,'dmy')}</small></div><span data-r="${r.id}" style="cursor:pointer">${tyB(r)}</span></div>`).join('')}<p class="note">للإلغاء اضغط على الاستئذان.</p></div>`:''}`;
 }
 function drawCell(){const r=SV.recs.find(x=>x.id===SV.cell);if(!r){$('cdlg').classList.remove('on');SV.cell=null;return}
   $('cdt').textContent=r.n;$('cdd').textContent=`${fmtD(r.d)} (${hj(r.d)}) · ${r.ty||TYPES[0]}`;
@@ -1054,7 +1058,7 @@ $('cbt').addEventListener('click',async e=>{const b=e.target.closest('button[dat
   const id=b.dataset.id,r=await gs({a:'sv_del',k:SK,id}).catch(()=>({}));if(!r.ok){b.disabled=false;toast(ERR[r.err]||'تعذّر الإلغاء');if(r.err==='decided')loadSv();return}
   SV.recs=SV.recs.filter(z=>z.id!==id);$('cdlg').classList.remove('on');SV.cell=null;renderSv();toast('أُلغي التسجيل')});
 $('cok').addEventListener('click',()=>{$('cdlg').classList.remove('on');SV.cell=null});
-document.addEventListener('change',e=>{if(MODE!=='sv')return;if(e.target.id==='sve')SV.fe=e.target.value;if(e.target.id==='svt')SV.ft=e.target.value;if(e.target.id==='svdd')SV.fd=e.target.value});
+document.addEventListener('change',e=>{if(MODE!=='sv')return;if(e.target.id==='sve')SV.fe=e.target.value;if(e.target.id==='svt')SV.ft=e.target.value;if(e.target.id==='svdd'){SV.fd=e.target.value;if(SV.open)renderSv()}});
 document.addEventListener('click',async e=>{if(MODE!=='sv')return;if(e.target.id==='svre'){loadSv();return}
   const rr=e.target.closest('[data-r]');if(rr){SV.cell=rr.dataset.r;drawCell();return}
   if(e.target.id==='svadd'){const n=SV.fe,t=SV.ft,d=SV.fd;
