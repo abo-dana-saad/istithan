@@ -416,9 +416,10 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <div class="grid" style="grid-template-columns:1fr">
     <label class="f">الاسم<input id="on" maxlength="80" list="onl" autocomplete="off"></label>
     <label class="f">الوحدة<select id="ou"></select></label>
-    <label class="f">الوظيفة<input id="oj" maxlength="40" list="ojl" autocomplete="off" placeholder="اختياري: مراسل، سائق، مدير الإدارة…"></label>
+    <label class="f">الوظيفة<select id="ojs"></select></label>
+    <label class="f" id="ojw" hidden>اكتب الوظيفة<input id="oj" maxlength="40" autocomplete="off"></label>
   </div>
-  <datalist id="onl"></datalist><datalist id="ojl"></datalist>
+  <datalist id="onl"></datalist>
   <p class="note" style="margin:6px 0 0">وظائف القيادة (مدير، رئيس قسم، الأمين، مساعد الأمين) تظهر أعلى صندوق الوحدة، وغيرها بين قوسين بجانب الاسم.</p>
   <p class="note bad-t" id="omsg"></p>
   <div class="row"><button class="btn" id="osave">حفظ</button><button class="btn gh" id="ocan">إلغاء</button><button class="btn dn" id="odel" style="margin-inline-start:auto">حذف</button></div>
@@ -532,18 +533,22 @@ function drawOrg(){const M={},U=[];Object.keys(ORG).forEach(k=>M[k]={h:[],e:[]})
   ${U.length?`<div class="oun"><b>أسماء وحدتها غير معروفة (${U.length})</b><br>اضغط الاسم واختر وحدته.<div class="och">${U.map(x=>nm(x)).join('')}</div></div>`:''}`}
 let OI=null;
 function openOrg(i){OI=i;const r=i==null?{n:'',u:'',j:''}:ORGR()[i];$('odt').textContent=i==null?'إضافة إلى الهيكل':'تعديل في الهيكل';
-  $('on').value=r.n;$('oj').value=r.j||'';$('omsg').textContent='';$('odel').hidden=i==null;$('odel').textContent='حذف';delete $('odel').dataset.c;
+  $('on').value=r.n;$('omsg').textContent='';$('odel').hidden=i==null;$('odel').textContent='حذف';delete $('odel').dataset.c;
   $('ou').innerHTML=(ORG_K[r.u]||!r.u?'':`<option selected>${esc(r.u)}</option>`)+ORG_GRP.map(([g,ks])=>`<optgroup label="${esc(g)}">${ks.map(k=>`<option${ORG[k]===r.u?' selected':''}>${esc(ORG[k])}</option>`).join('')}</optgroup>`).join('');
   if(!r.u)$('ou').selectedIndex=-1;
   const used=new Set(ORGR().map(x=>x.n));$('onl').innerHTML=(D.emps||[]).map(e=>e.n).filter(n=>!used.has(n)).map(n=>`<option value="${esc(n)}">`).join('');
-  $('ojl').innerHTML=[...new Set([...ORG_JOBS,...ORGR().map(x=>x.j).filter(Boolean)])].map(j=>`<option value="${esc(j)}">`).join('');
+  const jl=[...new Set([...ORG_JOBS,...ORGR().map(x=>x.j).filter(Boolean)])],op=a=>a.map(j=>`<option value="${esc(j)}"${j===(r.j||'')?' selected':''}>${esc(j)}</option>`).join('');
+  $('ojs').innerHTML=`<option value=""${r.j?'':' selected'}>موظف (بدون وظيفة)</option><optgroup label="القيادة">${op(jl.filter(orgLead))}</optgroup><optgroup label="وظائف أخرى">${op(jl.filter(j=>!orgLead(j)))}</optgroup><option value="__o">أخرى… اكتبها</option>`;
+  $('oj').value='';$('ojw').hidden=true;
   $('odlg').classList.add('on');if(i==null)setTimeout(()=>$('on').focus(),50)}
 async function orgSave(rows,msg,undo){const r=await gs({a:'ad_org_set',ak:AK,rows}).catch(()=>({}));if(!r.ok){toast(errT(r));return false}
   D.org=rows;ls.set(CK,JSON.stringify(D));if(PAGE==='org')drawOrg();if(msg)toast(msg,undo?6000:3000,undo);return true}
 $('org').addEventListener('click',e=>{const b=e.target.closest('[data-oi]');if(b)openOrg(+b.dataset.oi)});
 $('orgadd').addEventListener('click',()=>openOrg(null));
+$('ojs').addEventListener('change',()=>{const o=$('ojs').value==='__o';$('ojw').hidden=!o;if(o)$('oj').focus()});
 $('ocan').addEventListener('click',()=>$('odlg').classList.remove('on'));
-$('osave').addEventListener('click',async()=>{const n=$('on').value.replace(/\s+/g,' ').trim(),u=$('ou').value,j=$('oj').value.replace(/\s+/g,' ').trim();
+$('osave').addEventListener('click',async()=>{const n=$('on').value.replace(/\s+/g,' ').trim(),u=$('ou').value,js=$('ojs').value,j=js==='__o'?$('oj').value.replace(/\s+/g,' ').trim():js;
+  if(js==='__o'&&!j){$('omsg').textContent='اكتب الوظيفة';return}
   if(!n){$('omsg').textContent='اكتب الاسم';return}if(!u){$('omsg').textContent='اختر الوحدة';return}
   const rows=ORGR().map(x=>({...x}));if(rows.some((x,k)=>k!==OI&&x.n===n)){$('omsg').textContent='هذا الاسم موجود في الهيكل';return}
   if(OI==null)rows.push({n,u,j});else rows[OI]={n,u,j};
