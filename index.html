@@ -355,6 +355,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
     <label class="f">الاسم<input id="en" maxlength="80"></label>
     <label class="f">الإدارة<select id="ed"></select></label>
     <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ea" style="width:20px;height:20px;min-height:0"> نشط (يظهر للمشرف)</label>
+    <label class="f" id="emv" hidden style="display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,var(--t1) 8%,#fff);border:1px solid color-mix(in srgb,var(--t1) 35%,transparent);border-radius:10px;padding:8px"><input type="checkbox" id="emvc" checked style="width:20px;height:20px;min-height:0;margin-top:2px"><span id="emvt"></span></label>
   </div>
   <p class="note bad-t" id="emsg"></p>
   <div class="row"><button class="btn" id="esave">حفظ</button><button class="btn gh" id="ecan">إلغاء</button><button class="btn dn" id="edel" style="margin-inline-start:auto">حذف</button></div>
@@ -868,11 +869,20 @@ $('ddel').addEventListener('click',async()=>{const b=$('ddel'),d=D.depts[DI];if(
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';D.depts.splice(DI,1);$('ddlg').classList.remove('on');if(await saveLists())toast('حُذفت الإدارة ورابطها')});
 $('eq').addEventListener('input',drawSet);
 $('elist').addEventListener('click',e=>{const b=e.target.closest('[data-ee]');if(b)openEmp(+b.dataset.ee)});
-function openEmp(i){EI=i;const e=i==null?{n:'',d:deptsN()[0]||'',a:true}:D.emps[i];$('edt').textContent=i==null?'إضافة موظف':'تعديل موظف';$('en').value=e.n;
-  $('ed').innerHTML=deptsN().map(d=>`<option${d===e.d?' selected':''}>${esc(d)}</option>`).join('');$('ea').checked=e.a;$('edel').hidden=i==null;$('emsg').textContent='';$('edlg').classList.add('on')}
+let EOLD='';
+function empMv(){const box=$('emv');if(EI==null){box.hidden=true;return}const n=D.emps[EI].n,to=$('ed').value;
+  const c=(D.recs||[]).filter(r=>r.n===n&&r.dep!==to&&r.st!==NO).length,k=(D.ded||[]).filter(r=>r.n===n&&r.dep!==to).length;
+  box.hidden=!(to!==EOLD||c+k);$('emvt').innerHTML=`نقل استئذاناته${k?' وحسمياته':''} السابقة إلى <b>${esc(to)}</b>${c+k?` <small class="note" style="display:block;margin:0">مسجّل له على إدارة أخرى في ${YEAR}: ${c?nW(c,'استئذان واحد','استئذانان','استئذانات','استئذانًا'):'لا استئذانات'}${k?` و${nW(k,'حسم واحد','حسمان','حسميات','حسمًا')}`:''}. يشمل النقل جميع السنوات.</small>`:''}`}
+function openEmp(i){EI=i;const e=i==null?{n:'',d:deptsN()[0]||'',a:true}:D.emps[i];EOLD=e.d;$('edt').textContent=i==null?'إضافة موظف':'تعديل موظف';$('en').value=e.n;
+  $('ed').innerHTML=deptsN().map(d=>`<option${d===e.d?' selected':''}>${esc(d)}</option>`).join('');$('ea').checked=e.a;$('edel').hidden=i==null;$('emsg').textContent='';$('emvc').checked=true;empMv();$('edlg').classList.add('on')}
+$('ed').addEventListener('change',empMv);
 $('eadd').addEventListener('click',()=>{if(!D.depts.length){toast('أضف إدارة أولًا');return}openEmp(null)});$('ecan').addEventListener('click',()=>$('edlg').classList.remove('on'));
 $('esave').addEventListener('click',async()=>{const n=norm($('en').value);if(n.length<3){$('emsg').textContent='اكتب الاسم';return}if(D.emps.some((x,k)=>x.n===n&&k!==EI)){$('emsg').textContent='الاسم موجود';return}
-  const rec={n,d:$('ed').value,a:$('ea').checked};if(EI==null)D.emps.push(rec);else D.emps[EI]=rec;$('edlg').classList.remove('on');if(await saveLists())toast('تم الحفظ ✓')});
+  const old=EI==null?null:D.emps[EI].n,mv=EI!=null&&!$('emv').hidden&&$('emvc').checked;
+  const rec={n,d:$('ed').value,a:$('ea').checked};if(EI==null)D.emps.push(rec);else D.emps[EI]=rec;$('edlg').classList.remove('on');if(!await saveLists())return;
+  if(!mv){toast('تم الحفظ ✓');return}
+  const r=await gs({a:'ad_move',ak:AK,names:[n]}).catch(()=>({}));if(!r.ok){toast('حُفظ الموظف، لكن تعذّر نقل استئذاناته: '+errT(r),5000);return}
+  await load(true);toast(r.n?`تم الحفظ ✓ ونُقل ${r.n} من سجلاته إلى ${rec.d}`:'تم الحفظ ✓',4000)});
 $('edel').addEventListener('click',async()=>{const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';
   D.emps.splice(EI,1);$('edlg').classList.remove('on');if(await saveLists())toast('حُذف الموظف. سجلاته السابقة تبقى في السجل')});
 $('limsave').addEventListener('click',async()=>{D.limit=Math.max(0,Math.round(+$('lim').value||0));if(await saveLists())toast(D.limit?`الحد الشهري: ${D.limit}`:'أُوقف تنبيه الحد')});
