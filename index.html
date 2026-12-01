@@ -565,10 +565,10 @@ function drawRepK({allD,ec,f1,per,hd,kp}){
     const R=allD.map(d=>{const x=KD.filter(k=>k.dep===d);return{d,e:ec[d]||0,n:new Set(x.map(k=>k.n)).size,...ag(x)}}).sort((a,b)=>b.a-a.a||b.h-a.h);
     const nE=new Set(KD.map(k=>k.n)).size,E=R.reduce((s,x)=>s+x.e,0),ma=Math.max(1,...R.map(x=>x.a)),mh=Math.max(1,...R.map(x=>x.h));
     $('rpap').innerHTML=hd(`${TT} — ${per}`)+(KD.length?kp([[g.a,'أيام غياب منفذة'],[g.h,'ساعات محسومة'],[nE,'موظفون عليهم حسم'],[E,'عدد الموظفين']])+
-    `<div class="rch"><h3>١) الحسم المنفذ حسب الإدارة</h3>${lgK}${R.map(x=>kbar(x.d,x.a,x.h,ma,mh)).join('')}</div>
-    <div class="rch"><h3>٢) جدول الإدارات</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>عليهم حسم</th><th class="ka">أيام الغياب المنفذ</th><th class="kh">الساعات المحسومة</th></tr></thead><tbody>
+    `<div class="rch"><h3>١) جدول الإدارات</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>عليهم حسم</th><th class="ka">أيام الغياب المنفذ</th><th class="kh">الساعات المحسومة</th></tr></thead><tbody>
     ${R.map(x=>`<tr><td class="l"><b>${esc(x.d)}</b></td><td>${x.e||'—'}</td><td>${x.n||'—'}</td><td class="ka">${x.a||'—'}</td><td class="kh">${x.h||'—'}</td></tr>`).join('')}
-    <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${nE}</td><td class="ka"><b>${g.a}</b></td><td class="kh"><b>${g.h}</b></td></tr></tbody></table></div></div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل في هذه الفترة.</p>')+ftK;return}
+    <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${nE}</td><td class="ka"><b>${g.a}</b></td><td class="kh"><b>${g.h}</b></td></tr></tbody></table></div></div>
+    <div class="rch"><h3>٢) الحسم المنفذ حسب الإدارة</h3>${lgK}${R.map(x=>kbar(x.d,x.a,x.h,ma,mh)).join('')}</div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل في هذه الفترة.</p>')+ftK;return}
   // department
   const KR=KD.filter(k=>k.dep===RD),names=[...new Set([...(D.emps||[]).filter(e=>e.a&&e.d===RD).map(e=>e.n),...KR.map(k=>k.n)])];
   const ALL=names.map(n=>{const x=KR.filter(k=>k.n===n),am=Array(12).fill(0),hm=Array(12).fill(0);x.forEach(k=>{const i=+k.d.slice(5,7)-1;k.k==='a'?am[i]++:hm[i]+=k.v});return{d:n,...ag(x),am,hm,ds:x.filter(k=>k.k==='a').map(k=>k.d).sort()}}).sort((a,b)=>b.a-a.a||b.h-a.h||a.d.localeCompare(b.d,'ar'));
@@ -593,8 +593,8 @@ function drawRepK({allD,ec,f1,per,hd,kp}){
   const EL=SEL.size?ALL.filter(x=>SEL.has(x.d)):ALL.filter(x=>x.a||x.h),gg={a:EL.reduce((s,x)=>s+x.a,0),h:EL.reduce((s,x)=>s+x.h,0)};
   const ttl=SEL.size?`${TT} — موظفون مختارون — ${esc(RD)} — ${per}`:`${TT} — ${esc(RD)} — ${per}`;
   $('rpap').innerHTML=hd(ttl)+(EL.length?kp([[gg.a,'أيام غياب منفذة'],[gg.h,'ساعات محسومة'],[EL.filter(x=>x.a||x.h).length,'موظفون عليهم حسم'],...(SEL.size?[]:[[ec[RD]||'—','عدد موظفي الإدارة']])])+
-   `<div class="rch"><h3>١) الحسم المنفذ ${SEL.size?'للموظفين المختارين':'لموظفي الإدارة'}</h3>${lgK}${EL.map(x=>kbar(x.d,x.a,x.h,Math.max(1,...EL.map(y=>y.a)),Math.max(1,...EL.map(y=>y.h)),' be')).join('')}</div>
-   <div class="rch"><h3>٢) التفاصيل${MS.length?' حسب الشهر':''}</h3>${tbl(EL,EL.length>1)}</div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل لموظفي هذه الإدارة في هذه الفترة.</p>')+ftK;
+   `<div class="rch"><h3>١) التفاصيل${MS.length?' حسب الشهر':''}</h3>${tbl(EL,EL.length>1)}</div>
+   <div class="rch"><h3>٢) الحسم المنفذ ${SEL.size?'للموظفين المختارين':'لموظفي الإدارة'}</h3>${lgK}${EL.map(x=>kbar(x.d,x.a,x.h,Math.max(1,...EL.map(y=>y.a)),Math.max(1,...EL.map(y=>y.h)),' be')).join('')}</div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل لموظفي هذه الإدارة في هذه الفترة.</p>')+ftK;
 }
 /* report */
 let RD='',SEL=new Set(),SELD='',RMODE='t',RK=false,RTY='p';
@@ -638,11 +638,11 @@ function drawRep(){
     const ins=top1&&top2?(top1.d===top2.d?`<b>${esc(top1.d)}</b> الأعلى في النسبة من المجموع وفي النسبة لعدد الموظفين معًا.`:`أعلى إدارة في النسبة من المجموع: <b>${esc(top1.d)}</b> (${f1(top1.p)}٪)، لكن الأعلى في النسبة لعدد الموظفين: <b>${esc(top2.d)}</b> (${f1(top2.q)}٪).`):'';
     $('rpap').innerHTML=hd(`${RT} — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[E,'عدد الموظفين'],[nD,'عدد الإدارات'],...kKp(kS(()=>1))])+
     (ins?`<p class="rins">${ins}</p>`:'')+
-    `<div class="rch"><h3>١) نسبة كل إدارة من المجموع العام</h3><p>طول العمود يمثّل عدد استئذانات الإدارة، مقسّمًا حسب النوع.</p>${lg}${bars(R1,m1,x=>`${f1(x.p)}٪<small>${x.c} استئذانًا</small>`,in1)}</div>
-    <div class="rch"><h3>٢) النسبة لعدد الموظفين</h3><p>تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات؛ لمقارنة الإدارات مقارنةً عادلة بصرف النظر عن حجمها.</p>${lg}${bars(R2,m2,x=>x.q==null?'<small>لا يوجد موظفون</small>':`${f1(x.q)}٪<small>${x.e} موظفًا</small>`,in2)}</div>
-    <div class="rch"><h3>٣) ترتيب الإدارات حسب النسبة لعدد الموظفين</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>النسبة لعدد الموظفين</th><th>الترتيب حسب النسبة لعدد الموظفين</th><th>النسبة من المجموع</th><th>الترتيب حسب المجموع</th><th>مجموع الاستئذان</th>${kTh}</tr></thead><tbody>
+    `<div class="rch"><h3>١) ترتيب الإدارات حسب النسبة لعدد الموظفين</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>حضور متأخر</th><th>خروج مبكر</th>${HO?'<th>غير مصنّف</th>':''}<th>النسبة لعدد الموظفين</th><th>الترتيب حسب النسبة لعدد الموظفين</th><th>النسبة من المجموع</th><th>الترتيب حسب المجموع</th><th>مجموع الاستئذان</th>${kTh}</tr></thead><tbody>
     ${R2.map(x=>`<tr><td class="l"><b>${esc(x.d)}</b></td><td>${x.e||'—'}</td><td>${x.t[0]}</td><td>${x.t[1]}</td>${HO?`<td>${x.t[2]}</td>`:''}<td><b>${x.q==null?'—':f1(x.q)+'٪'}</b></td><td>${x.qR?`<span class="rk" style="background:var(--pri);color:#fff;border-color:var(--pri)">${x.qR}</span>`:'—'}</td><td>${f1(x.p)}٪</td><td><span class="rk">${x.cR||'—'}</span></td><td><b>${x.c}</b></td>${kTd(kS(k=>k.dep===x.d))}</tr>`).join('')}
-    <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${TT[0]}</td><td>${TT[1]}</td>${HO?`<td>${TT[2]}</td>`:''}<td>100٪</td><td></td><td>100٪</td><td></td><td>${N}</td>${kTd(kS(()=>1),1)}</tr></tbody></table></div></div>`+ft;
+    <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${TT[0]}</td><td>${TT[1]}</td>${HO?`<td>${TT[2]}</td>`:''}<td>100٪</td><td></td><td>100٪</td><td></td><td>${N}</td>${kTd(kS(()=>1),1)}</tr></tbody></table></div></div>
+    <div class="rch"><h3>٢) نسبة كل إدارة من المجموع العام</h3><p>طول العمود يمثّل عدد استئذانات الإدارة، مقسّمًا حسب النوع.</p>${lg}${bars(R1,m1,x=>`${f1(x.p)}٪<small>${x.c} استئذانًا</small>`,in1)}</div>
+    <div class="rch"><h3>٣) النسبة لعدد الموظفين</h3><p>تُقسم استئذانات كل إدارة على عدد موظفيها، ثم تُحسب حصتها من مجموع الإدارات؛ لمقارنة الإدارات مقارنةً عادلة بصرف النظر عن حجمها.</p>${lg}${bars(R2,m2,x=>x.q==null?'<small>لا يوجد موظفون</small>':`${f1(x.q)}٪<small>${x.e} موظفًا</small>`,in2)}</div>`+ft;
     return}
   // single department
   const X=by[RD],emps=[...new Set([...(D.emps||[]).filter(e=>e.a&&e.d===RD).map(e=>e.n),...A.map(r=>r.n)])];
@@ -666,8 +666,8 @@ function drawRep(){
     const EL=ALL.filter(x=>SEL.has(x.d)),n=EL.reduce((s,x)=>s+x.c,0),tt=[0,1,2].map(i=>EL.reduce((s,x)=>s+x.t[i],0));
     if(RMODE==='t'){
       $('rpap').innerHTML=hd(`${RT} — موظفون مختارون — ${esc(RD)} — ${per}`)+kp([[EL.length,'عدد الموظفين'],[n,'إجمالي استئذاناتهم'],[tt[0],'حضور متأخر'],[tt[1],'خروج مبكر'],...(tt[2]?[[tt[2],'غير مصنّف']]:[]),...kKp(kS(k=>EL.some(x=>x.d===k.n)))])+
-      `<div class="rch"><h3>١) استئذانات الموظفين</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,Math.max(1,...EL.map(x=>x.c)),x=>`${x.c}`,ine,' be')}</div>
-      <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,EL.length>1)}</div>`+ftS;
+      `<div class="rch"><h3>١) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,EL.length>1)}</div>
+      <div class="rch"><h3>٢) استئذانات الموظفين</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,Math.max(1,...EL.map(x=>x.c)),x=>`${x.c}`,ine,' be')}</div>`+ftS;
     }else{
       const lim=+D.limit||0;
       $('rpap').innerHTML=EL.map(x=>{const rs=[...x.rs].sort((a,b)=>a.d<b.d?-1:1),ms=MS.length?MS:SELM;
@@ -686,8 +686,8 @@ function drawRep(){
   const ins=X.q!=null?`نسبة الإدارة من مجموع المحكمة <b>${f1(X.p)}٪</b> (الترتيب ${X.cR} من ${L.filter(x=>x.c||x.e).length})، ونسبتها لعدد الموظفين <b>${f1(X.q)}٪</b> (الترتيب ${X.qR} من ${nD}). استأذن ${used} من ${EL.length} موظفين.`:'';
   $('rpap').innerHTML=hd(`${RT} — ${esc(RD)} — ${per}`)+kp([[N,'إجمالي الاستئذانات'],[TT[0],'حضور متأخر'],[TT[1],'خروج مبكر'],...(HO?[[TT[2],'غير مصنّف']]:[]),[X.e||'—','عدد الموظفين'],[f1(X.p)+'٪','النسبة من مجموع المحكمة'],[X.q==null?'—':f1(X.q)+'٪','النسبة لعدد الموظفين'],...kKp(kS(k=>k.dep===RD))])+
   (ins?`<p class="rins">${ins}</p>`:'')+
-  `<div class="rch"><h3>١) استئذانات موظفي الإدارة</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,me,x=>x.c?`${x.c}<small>${f1(x.c/N*100)}٪ من الإدارة</small>`:'0',ine,' be')}</div>
-  <div class="rch"><h3>٢) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>`+ft;
+  `<div class="rch"><h3>١) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>
+  <div class="rch"><h3>٢) استئذانات موظفي الإدارة</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,me,x=>x.c?`${x.c}<small>${f1(x.c/N*100)}٪ من الإدارة</small>`:'0',ine,' be')}</div>`+ft;
 }
 $('repb').addEventListener('click',openRep);$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
 $('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rty').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;RTY=b.dataset.t;RK=RTY==='b';drawRep()});
