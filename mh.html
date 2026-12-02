@@ -85,7 +85,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
     <label class="f">العنوان<input id="etag" maxlength="60"></label>
     <label class="f">نص التوريد (قبل اسم المبنى)<input id="eph" maxlength="80"></label>
     <label class="f">المبنى<input id="eb" maxlength="80"></label>
-    <label class="f">بعد «حسب البيانات التالية:»<input id="emt" maxlength="60"></label>
+    <label class="f">بعد «حسب البيانات التالية:»<select id="emts"><option value="m"></option><option value="">بدون</option><option value="o">أخرى… اكتبها</option></select><input id="emt" maxlength="60" hidden placeholder="اكتب العبارة"></label>
     <label class="f">الاسم<input id="en" maxlength="80"></label>
   </div>
   <div class="rws" id="rws"></div>
@@ -145,7 +145,7 @@ function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — 
   document.querySelectorAll('#ety button').forEach(b=>b.classList.toggle('on',b.dataset.t===x.t));
   const cy=new Date().getFullYear(),ys=new Set([cy-1,cy,cy+1,+x.m.slice(0,4)]);$('ey').innerHTML=[...ys].sort().map(y=>`<option${+x.m.slice(0,4)===y?' selected':''}>${y}</option>`).join('');
   $('em').innerHTML=MNS.map((n,i)=>`<option value="${p2(i+1)}"${x.m.slice(5)===p2(i+1)?' selected':''}>${n}</option>`).join('');
-  $('etag').value=x.tag;$('eph').value=x.ph;$('eb').value=x.b;$('emt').value=x.mt;$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows()}
+  $('etag').value=x.tag;$('eph').value=x.ph;$('eb').value=x.b;const am=autoMT(x.m),k=x.mt===am?'m':!x.mt?'':'o';$('emts').options[0].textContent=am;$('emts').value=k;$('emt').hidden=k!=='o';$('emt').value=k==='o'?x.mt:'';$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows()}
 function capSel(c){const o=CAPS.includes(c)||!c;return`<select class="rc">${CAPS.map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}<option value="__o"${o?'':' selected'}>أخرى…</option></select><input class="rco" maxlength="20" placeholder="السعة" style="width:110px" value="${o?'':esc(c)}"${o?' hidden':''}>`}
 function drawRows(){$('rws').innerHTML=CUR.rows.map((r,i)=>`<div class="rw" data-i="${i}"><span class="dy">${dayOf(r.d)||'—'}</span><input type="date" class="rd" value="${esc(r.d)}"><span>${capSel(r.c)}</span><select class="rr"><option value="">عدد الردود</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${String(r.r)===String(n)?' selected':''}>${trips(n)}</option>`).join('')}</select><button class="x" title="حذف السطر">✕</button></div>`).join('')||'<p class="note">لا توجد سطور.</p>'}
 function touch(){DIRTY=true;$('dirty').hidden=false;if(CUR.sig){CUR.sig='';toast('تغيّر المحضر بعد التوقيع، يلزم توقيع جديد',5000)}draw()}
@@ -161,10 +161,12 @@ $('addr').addEventListener('click',()=>{const l=CUR.rows[CUR.rows.length-1];let 
 $('ety').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===CUR.t)return;CUR.t=b.dataset.t;
   const o=CUR.t==='s'?'w':'s';if(!CUR.tag||CUR.tag===TT[o]||CUR.tag===dTT(o))CUR.tag=dTT(CUR.t);if(!CUR.ph||CUR.ph===PH[o]||CUR.ph===dPH(o))CUR.ph=dPH(CUR.t);$('etag').value=CUR.tag;$('eph').value=CUR.ph;
   document.querySelectorAll('#ety button').forEach(x=>x.classList.toggle('on',x.dataset.t===CUR.t));touch()});
-function setM(){CUR.m=`${$('ey').value}-${$('em').value}`;if(!MTE){CUR.mt=`لشهر ${MNS[+$('em').value-1]} ${$('ey').value}م`;$('emt').value=CUR.mt}touch()}
+const autoMT=m=>`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`;
+function setM(){CUR.m=`${$('ey').value}-${$('em').value}`;const am=autoMT(CUR.m);$('emts').options[0].textContent=am;if($('emts').value==='m')CUR.mt=am;touch()}
+$('emts').addEventListener('change',()=>{const k=$('emts').value;$('emt').hidden=k!=='o';CUR.mt=k==='m'?autoMT(CUR.m):k==='o'?$('emt').value.trim():'';if(k==='o')$('emt').focus();touch()});
 $('ey').addEventListener('change',setM);$('em').addEventListener('change',setM);
 [['etag','tag'],['eph','ph'],['eb','b'],['en','n']].forEach(([k,f])=>$(k).addEventListener('input',()=>{CUR[f]=$(k).value;touch()}));
-$('emt').addEventListener('input',()=>{CUR.mt=$('emt').value;MTE=true;touch()});
+$('emt').addEventListener('input',()=>{CUR.mt=$('emt').value;touch()});
 
 /* ---------- the sheet (replica of form 277) ---------- */
 function draw(){if(!CUR)return;const x=CUR,rows=x.rows.filter(r=>r.d||r.c||r.r);
