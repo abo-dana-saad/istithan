@@ -82,7 +82,8 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
   <div class="row" style="margin:10px 0"><div class="seg" id="ety"><button data-t="w">مياه</button><button data-t="s">صرف صحي</button></div>
     <select id="ey"></select><select id="em"></select></div>
   <div class="grid">
-    <label class="f">العبارة بجانب العنوان<input id="etag" maxlength="40"></label>
+    <label class="f">العنوان<input id="etag" maxlength="60"></label>
+    <label class="f">نص التوريد (قبل اسم المبنى)<input id="eph" maxlength="80"></label>
     <label class="f">المبنى<input id="eb" maxlength="80"></label>
     <label class="f">بعد «حسب البيانات التالية:»<input id="emt" maxlength="60"></label>
     <label class="f">الاسم<input id="en" maxlength="80"></label>
@@ -108,7 +109,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const AK=ls.get(AKK);
 const MNS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const TN={w:'مياه',s:'صرف صحي'},CAPS=['32 طن','30 طن','25 طن','20 طن','18 طن','12 طن'];
+const TN={w:'مياه',s:'صرف صحي'},TT={w:'محضر تعبئة مياه',s:'محضر صرف صحي'},PH={w:'تم توريد مياه لمبنى',s:'تم سحب صرف صحي من مبنى'};const dPH=t=>ls.get('mh-ph-'+t)||PH[t],dTT=t=>ls.get('mh-tt-'+t)||TT[t],CAPS=['32 طن','30 طن','25 طن','20 طن','18 طن','12 طن'];
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 const dayOf=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-').map(Number);return DAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]};
@@ -121,7 +122,7 @@ const ERR={auth:'لا توجد صلاحية، افتح راصد من رابط ا
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
 let ITEMS=[],CUR=null,DIRTY=false,SIG=null,MTE=false,PENDO=null;
-const blank=()=>{const t=today(),m=t.slice(0,7);return{id:'',t:'w',m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:'',n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}]}};
+const blank=()=>{const t=today(),m=t.slice(0,7);return{id:'',t:'w',m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:dTT('w'),ph:dPH('w'),n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}]}};
 
 /* ---------- list ---------- */
 function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITEMS.map(x=>x.m.slice(0,4))]);const cy=$('fy').value;
@@ -135,13 +136,13 @@ $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!
 
 /* ---------- editor ---------- */
 function guard(){if(!DIRTY)return true;if(PENDO&&Date.now()-PENDO<4000){PENDO=null;return true}PENDO=Date.now();toast('لديك تعديلات لم تُحفظ، اضغط مرة أخرى للمتابعة دون حفظ',4000);return false}
-function openIt(x){if(!guard())return;CUR=JSON.parse(JSON.stringify(x));SIG=null;DIRTY=false;MTE=!!x.id;fillEd();$('ec').hidden=false;$('pvc').hidden=false;drawList();draw();$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
+function openIt(x){if(!guard())return;CUR=JSON.parse(JSON.stringify(x));if(!CUR.ph)CUR.ph=PH[CUR.t];if(!CUR.tag||CUR.tag==='صرف صحي')CUR.tag=TT[CUR.t];SIG=null;DIRTY=false;MTE=!!x.id;fillEd();$('ec').hidden=false;$('pvc').hidden=false;drawList();draw();$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
 $('new').addEventListener('click',()=>openIt(blank()));
 function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — ${mLab(x.m)}`:'محضر جديد';$('del').hidden=!x.id;
   document.querySelectorAll('#ety button').forEach(b=>b.classList.toggle('on',b.dataset.t===x.t));
   const cy=new Date().getFullYear(),ys=new Set([cy-1,cy,cy+1,+x.m.slice(0,4)]);$('ey').innerHTML=[...ys].sort().map(y=>`<option${+x.m.slice(0,4)===y?' selected':''}>${y}</option>`).join('');
   $('em').innerHTML=MNS.map((n,i)=>`<option value="${p2(i+1)}"${x.m.slice(5)===p2(i+1)?' selected':''}>${n}</option>`).join('');
-  $('etag').value=x.tag;$('eb').value=x.b;$('emt').value=x.mt;$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows()}
+  $('etag').value=x.tag;$('eph').value=x.ph;$('eb').value=x.b;$('emt').value=x.mt;$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows()}
 function capSel(c){const o=CAPS.includes(c)||!c;return`<select class="rc">${CAPS.map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}<option value="__o"${o?'':' selected'}>أخرى…</option></select><input class="rco" maxlength="20" placeholder="السعة" style="width:110px" value="${o?'':esc(c)}"${o?' hidden':''}>`}
 function drawRows(){$('rws').innerHTML=CUR.rows.map((r,i)=>`<div class="rw" data-i="${i}"><span class="dy">${dayOf(r.d)||'—'}</span><input type="date" class="rd" value="${esc(r.d)}"><span>${capSel(r.c)}</span><select class="rr"><option value="">عدد الردود</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${String(r.r)===String(n)?' selected':''}>${trips(n)}</option>`).join('')}</select><button class="x" title="حذف السطر">✕</button></div>`).join('')||'<p class="note">لا توجد سطور.</p>'}
 function touch(){DIRTY=true;$('dirty').hidden=false;draw()}
@@ -155,11 +156,11 @@ $('addr').addEventListener('click',()=>{const l=CUR.rows[CUR.rows.length-1];let 
   if(l&&l.d){const[y,m,dd]=l.d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,dd+7));d=t.toISOString().slice(0,10)}
   CUR.rows.push({d,c:l?l.c:'32 طن',r:l?l.r:''});drawRows();touch()});
 $('ety').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===CUR.t)return;CUR.t=b.dataset.t;
-  if(!CUR.id&&(!CUR.tag||CUR.tag==='صرف صحي'))CUR.tag=CUR.t==='s'?'صرف صحي':'';$('etag').value=CUR.tag;
+  const o=CUR.t==='s'?'w':'s';if(!CUR.tag||CUR.tag===TT[o]||CUR.tag===dTT(o))CUR.tag=dTT(CUR.t);if(!CUR.ph||CUR.ph===PH[o]||CUR.ph===dPH(o))CUR.ph=dPH(CUR.t);$('etag').value=CUR.tag;$('eph').value=CUR.ph;
   document.querySelectorAll('#ety button').forEach(x=>x.classList.toggle('on',x.dataset.t===CUR.t));touch()});
 function setM(){CUR.m=`${$('ey').value}-${$('em').value}`;if(!MTE){CUR.mt=`لشهر ${MNS[+$('em').value-1]} ${$('ey').value}م`;$('emt').value=CUR.mt}touch()}
 $('ey').addEventListener('change',setM);$('em').addEventListener('change',setM);
-[['etag','tag'],['eb','b'],['en','n']].forEach(([k,f])=>$(k).addEventListener('input',()=>{CUR[f]=$(k).value;touch()}));
+[['etag','tag'],['eph','ph'],['eb','b'],['en','n']].forEach(([k,f])=>$(k).addEventListener('input',()=>{CUR[f]=$(k).value;touch()}));
 $('emt').addEventListener('input',()=>{CUR.mt=$('emt').value;MTE=true;touch()});
 
 /* ---------- the sheet (replica of form 277) ---------- */
@@ -167,9 +168,9 @@ function draw(){if(!CUR)return;const x=CUR,rows=x.rows.filter(r=>r.d||r.c||r.r);
   $('sheet').innerHTML=`<div class="hd"><div class="hr"><div class="k1">المملكة العربية السعودية</div><div class="k2">وزارة العدل</div><div class="k3">[ ٢٧٧ ]</div></div>
   <div class="hc"><div class="bsm">بسم الله الرحمن الرحيم</div><img src="${LOGO}" alt="شعار وزارة العدل"></div>
   <div class="hl"><div>الرقم<span class="ln"></span></div><div>التاريخ<span class="ln"></span></div><div>المرفقات<span class="ln"></span></div><div>الموضوع :<span class="ln"></span></div></div></div>
-  <div class="frm"><div class="tt"><b><span>((محضر تعبئة مياه))</span></b>${x.tag?`<span class="ink">${esc(x.tag)}</span>`:''}</div>
+  <div class="frm"><div class="tt"><b><span>((${esc(x.tag)}))</span></b></div>
   <p style="justify-content:space-between"><span>الحمد لله وحده والصلاة والسلام على من لا نبي بعده</span><span>وبعد:</span></p>
-  <p><span>إشارة إلى حاجة العمل تم توريد مياه لمبنى (</span><span class="ink">${esc(x.b)}</span><span>)</span></p>
+  <p><span>إشارة إلى حاجة العمل ${esc(x.ph)} (</span><span class="ink">${esc(x.b)}</span><span>)</span></p>
   <p><span>وذلك حسب البيانات التالية:</span><span class="ink">${esc(x.mt)}</span></p>
   <table><thead><tr><th style="width:22%">اليوم</th><th style="width:30%">التاريخ</th><th style="width:24%">سعة الوايت</th><th style="width:24%">عدد الردود</th></tr></thead>
   <tbody>${(rows.length?rows:[{}]).map(r=>`<tr><td class="ink">${esc(dayOf(r.d||''))}</td><td class="ink">${esc(fmtD(r.d||''))}</td><td class="ink">${esc(r.c||'')}</td><td class="ink">${esc(trips(r.r))}</td></tr>`).join('')}</tbody></table>
@@ -182,11 +183,11 @@ addEventListener('resize',fit);
 async function saveIt(it){const r=await gs({a:'ad_mh_save',it}).catch(()=>({}));if(!r.ok)return r;it.id=r.id;it.at=r.at;
   const i=ITEMS.findIndex(x=>x.id===r.id);if(i>=0)ITEMS[i]=JSON.parse(JSON.stringify(it));else ITEMS.push(JSON.parse(JSON.stringify(it)));return r}
 $('save').addEventListener('click',async()=>{const x=CUR;x.rows=x.rows.filter(r=>r.d||r.c||r.r).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
-  if(!x.rows.length){$('emsg').textContent='أضف سطرًا واحدًا على الأقل';return}
+  if(!x.rows.length){$('emsg').textContent='أضف سطرًا واحدًا على الأقل';return}if(!x.tag.trim()){$('emsg').textContent='اكتب العنوان';return}
   if(x.rows.some(r=>r.d&&r.d.slice(0,7)!==x.m)){$('emsg').textContent=`في الجدول تاريخ خارج شهر ${mLab(x.m)}`;drawRows();return}
   const b=$('save');b.disabled=true;$('emsg').textContent='';const r=await saveIt(x);b.disabled=false;
   if(!r.ok){if(r.err==='dup'){$('emsg').innerHTML=`${ERR.dup}. <button class="btn gh" id="opd" style="min-height:30px;padding:2px 10px">فتحه</button>`;$('opd').onclick=()=>{DIRTY=false;const d=ITEMS.find(i=>i.id===r.id);if(d)openIt(d)}}else $('emsg').textContent=errT(r);return}
-  ls.set('mh-b',x.b);ls.set('mh-n',x.n);if(x.rows.length)ls.set('mh-c',x.rows[x.rows.length-1].c);
+  ls.set('mh-b',x.b);ls.set('mh-tt-'+x.t,x.tag);ls.set('mh-ph-'+x.t,x.ph);ls.set('mh-n',x.n);if(x.rows.length)ls.set('mh-c',x.rows[x.rows.length-1].c);
   DIRTY=false;MTE=true;fillEd();drawList();draw();toast('حُفظ ✓')});
 $('del').addEventListener('click',async()=>{const b=$('del');if(!b.dataset.c){b.dataset.c=1;b.textContent='تأكيد الحذف';setTimeout(()=>{delete b.dataset.c;b.textContent='🗑 حذف'},4000);return}
   delete b.dataset.c;b.textContent='🗑 حذف';const x=JSON.parse(JSON.stringify(CUR));b.disabled=true;const r=await gs({a:'ad_mh_del',id:x.id}).catch(()=>({}));b.disabled=false;
@@ -229,7 +230,7 @@ async function sheetCanvas(SC=2.5){try{await document.fonts.ready}catch(e){}
       const rt=Math.max(...rs.map(q=>q.right)),tp=Math.min(...rs.map(q=>q.top)),bt=Math.max(...rs.map(q=>q.bottom));
       c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';c.fillText(t,rt-B.left,(tp+bt)/2-B.top)}};
   walk(cl);box.remove();return cv}
-const fname=()=>`محضر ${TN[CUR.t]} - ${mLab(CUR.m)}`;
+const fname=()=>`${CUR.tag||'محضر'} - ${mLab(CUR.m)}`;
 $('png').addEventListener('click',async()=>{const b=$('png');if(b.disabled||!CUR)return;b.disabled=true;
   try{const cv=await sheetCanvas(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;const fn=fname()+'.png',f=new File([blob],fn,{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
