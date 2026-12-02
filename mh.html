@@ -97,7 +97,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 <div class="card" id="pvc" hidden><h2 id="pvh">المعاينة</h2><div class="pv" id="pv"><div class="sh" id="sheet"></div></div></div>
 </main>
 
-<div class="dlg" id="sdlg"><div class="card"><h2>التوقيع</h2><p class="note">يوقّع الموظف بنفسه بإصبعه أو بالماوس. التوقيع لا يُحفظ، ويظهر في هذا المحضر فقط حتى تغلق الصفحة.</p>
+<div class="dlg" id="sdlg"><div class="card"><h2>التوقيع</h2><p class="note">يوقّع الموظف بنفسه بإصبعه أو بالماوس. يُحفظ التوقيع مع هذا المحضر فقط، ويُزال تلقائيًا إذا عُدّل المحضر بعده.</p>
   <canvas id="sigc"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="sok">اعتماد</button><button class="btn gh" id="sclr">مسح</button><button class="btn gh" id="scan">إلغاء</button><button class="btn gh" id="srm" style="margin-inline-start:auto">إزالة التوقيع</button></div></div></div>
 <div class="dlg" id="kdlg"><div class="card"><h2>رابط التعبئة</h2>
   <p class="note">أرسل هذا الرابط لمن يعبّي المحاضر. يستطيع إضافة المحاضر وتعديلها وطباعتها فقط، ولا يرى راصد ولا يحذف شيئًا. إذا أوقفت الرابط أو أنشأت رابطًا جديدًا يتوقف الرابط القديم.</p>
@@ -124,8 +124,8 @@ async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.a
 const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',dup:'يوجد محضر من هذا النوع لنفس الشهر',bad:'بيانات غير صحيحة'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
-let ITEMS=[],CUR=null,DIRTY=false,SIG=null,MTE=false,PENDO=null;
-const blank=()=>{const t=today(),m=t.slice(0,7);return{id:'',t:'w',m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:dTT('w'),ph:dPH('w'),n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}]}};
+let ITEMS=[],CUR=null,DIRTY=false,MTE=false,PENDO=null;
+const blank=()=>{const t=today(),m=t.slice(0,7);return{id:'',t:'w',m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:dTT('w'),ph:dPH('w'),n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}],sig:''}};
 
 /* ---------- list ---------- */
 function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITEMS.map(x=>x.m.slice(0,4))]);const cy=$('fy').value;
@@ -133,13 +133,13 @@ function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITE
   if(!$('fm').options.length)$('fm').innerHTML='<option value="">كل الأشهر</option>'+MNS.map((n,i)=>`<option value="${p2(i+1)}">${n}</option>`).join('')}
 function drawList(){fillFilters();const y=$('fy').value,m=$('fm').value,t=$('ft').value;
   const L=ITEMS.filter(x=>x.m.slice(0,4)===y&&(!m||x.m.slice(5)===m)&&(!t||x.t===t)).sort((a,b)=>b.m.localeCompare(a.m)||a.t.localeCompare(b.t));
-  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span><span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>${x.by==='الرابط'?'عبر الرابط · ':''}آخر تعديل ${esc(x.at)}</small></button>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>'}
+  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span>${x.sig?'<span title="موقّع">✍️</span>':''}<span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>${x.by==='الرابط'?'عبر الرابط · ':''}آخر تعديل ${esc(x.at)}</small></button>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>'}
 $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=ITEMS.find(i=>i.id===b.dataset.id);if(x)openIt(x)});
 ['fy','fm','ft'].forEach(k=>$(k).addEventListener('change',drawList));
 
 /* ---------- editor ---------- */
 function guard(){if(!DIRTY)return true;if(PENDO&&Date.now()-PENDO<4000){PENDO=null;return true}PENDO=Date.now();toast('لديك تعديلات لم تُحفظ، اضغط مرة أخرى للمتابعة دون حفظ',4000);return false}
-function openIt(x){if(!guard())return;CUR=JSON.parse(JSON.stringify(x));if(!CUR.ph)CUR.ph=PH[CUR.t];if(!CUR.tag||CUR.tag==='صرف صحي')CUR.tag=TT[CUR.t];SIG=null;DIRTY=false;MTE=!!x.id;fillEd();$('ec').hidden=false;$('pvc').hidden=false;drawList();draw();$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
+function openIt(x){if(!guard())return;CUR=JSON.parse(JSON.stringify(x));if(!CUR.sig)CUR.sig='';if(!CUR.ph)CUR.ph=PH[CUR.t];if(!CUR.tag||CUR.tag==='صرف صحي')CUR.tag=TT[CUR.t];DIRTY=false;MTE=!!x.id;fillEd();$('ec').hidden=false;$('pvc').hidden=false;drawList();draw();$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
 $('new').addEventListener('click',()=>openIt(blank()));
 function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — ${mLab(x.m)}`:'محضر جديد';$('del').hidden=!x.id||!!LK;
   document.querySelectorAll('#ety button').forEach(b=>b.classList.toggle('on',b.dataset.t===x.t));
@@ -148,7 +148,7 @@ function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — 
   $('etag').value=x.tag;$('eph').value=x.ph;$('eb').value=x.b;$('emt').value=x.mt;$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows()}
 function capSel(c){const o=CAPS.includes(c)||!c;return`<select class="rc">${CAPS.map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}<option value="__o"${o?'':' selected'}>أخرى…</option></select><input class="rco" maxlength="20" placeholder="السعة" style="width:110px" value="${o?'':esc(c)}"${o?' hidden':''}>`}
 function drawRows(){$('rws').innerHTML=CUR.rows.map((r,i)=>`<div class="rw" data-i="${i}"><span class="dy">${dayOf(r.d)||'—'}</span><input type="date" class="rd" value="${esc(r.d)}"><span>${capSel(r.c)}</span><select class="rr"><option value="">عدد الردود</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${String(r.r)===String(n)?' selected':''}>${trips(n)}</option>`).join('')}</select><button class="x" title="حذف السطر">✕</button></div>`).join('')||'<p class="note">لا توجد سطور.</p>'}
-function touch(){DIRTY=true;$('dirty').hidden=false;draw()}
+function touch(){DIRTY=true;$('dirty').hidden=false;if(CUR.sig){CUR.sig='';toast('تغيّر المحضر بعد التوقيع، يلزم توقيع جديد',5000)}draw()}
 $('rws').addEventListener('input',e=>{const w=e.target.closest('.rw');if(!w)return;const r=CUR.rows[+w.dataset.i];
   if(e.target.classList.contains('rd')){r.d=e.target.value;w.querySelector('.dy').textContent=dayOf(r.d)||'—'}
   else if(e.target.classList.contains('rc')){const o=e.target.value==='__o',ci=w.querySelector('.rco');ci.hidden=!o;r.c=o?ci.value.trim():e.target.value;if(o)ci.focus()}
@@ -177,7 +177,7 @@ function draw(){if(!CUR)return;const x=CUR,rows=x.rows.filter(r=>r.d||r.c||r.r);
   <p><span>وذلك حسب البيانات التالية:</span><span class="ink">${esc(x.mt)}</span></p>
   <table><thead><tr><th style="width:22%">اليوم</th><th style="width:30%">التاريخ</th><th style="width:24%">سعة الوايت</th><th style="width:24%">عدد الردود</th></tr></thead>
   <tbody>${(rows.length?rows:[{}]).map(r=>`<tr><td class="ink">${esc(dayOf(r.d||''))}</td><td class="ink">${esc(fmtD(r.d||''))}</td><td class="ink">${esc(r.c||'')}</td><td class="ink">${esc(trips(r.r))}</td></tr>`).join('')}</tbody></table>
-  <div class="emp"><div class="et">الموظف المختص بالجهة</div><p><span>الاسم:</span><span class="ink">${esc(x.n)}</span></p><p><span>التوقيع:</span>${SIG?`<img src="${SIG}" alt="التوقيع">`:''}</p></div></div>
+  <div class="emp"><div class="et">الموظف المختص بالجهة</div><p><span>الاسم:</span><span class="ink">${esc(x.n)}</span></p><p><span>التوقيع:</span>${x.sig?`<img src="${x.sig}" alt="التوقيع">`:''}</p></div></div>
   <div class="ft"><span>طبع في ١٤٣٨هـ</span><span>نموذج ٠٠٣ - ٠٧ - ١</span></div>`;fit()}
 function fit(){const w=$('pv').clientWidth;$('sheet').style.zoom=w&&w<794?(w/794).toFixed(4):''}
 addEventListener('resize',fit);
@@ -204,14 +204,15 @@ const pt=e=>{const r=sc.getBoundingClientRect();return[e.clientX-r.left,e.client
 sc.addEventListener('pointerdown',e=>{drawing=true;sc.setPointerCapture(e.pointerId);const[x,y]=pt(e);sx.beginPath();sx.moveTo(x,y)});
 sc.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);sx.lineTo(x,y);sx.stroke();inked=true});
 ['pointerup','pointercancel'].forEach(k=>sc.addEventListener(k,()=>drawing=false));
-$('sig').addEventListener('click',()=>{$('sdlg').classList.add('on');$('srm').hidden=!SIG;requestAnimationFrame(sigReset)});
+$('sig').addEventListener('click',()=>{$('sdlg').classList.add('on');$('srm').hidden=!CUR.sig;requestAnimationFrame(sigReset)});
 $('sclr').addEventListener('click',sigReset);$('scan').addEventListener('click',()=>$('sdlg').classList.remove('on'));
-$('srm').addEventListener('click',()=>{SIG=null;$('sdlg').classList.remove('on');draw()});
+$('srm').addEventListener('click',()=>{CUR.sig='';$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('أُزيل التوقيع، احفظ المحضر')});
 $('sok').addEventListener('click',()=>{if(!inked){toast('لم يُرسم توقيع');return}
   const d=sx.getImageData(0,0,sc.width,sc.height).data;let x0=sc.width,y0=sc.height,x1=0,y1=0;
   for(let y=0;y<sc.height;y++)for(let x=0;x<sc.width;x++)if(d[(y*sc.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  const c=document.createElement('canvas'),p=6;c.width=x1-x0+p*2;c.height=y1-y0+p*2;c.getContext('2d').drawImage(sc,x0-p,y0-p,c.width,c.height,0,0,c.width,c.height);
-  SIG=c.toDataURL('image/png');$('sdlg').classList.remove('on');draw()});
+  const p=6,w=x1-x0+p*2,h=y1-y0+p*2,k=Math.min(1,360/w,140/h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(sc,x0-p,y0-p,w,h,0,0,c.width,c.height);
+  const u=c.toDataURL('image/png');if(u.length>=45000){toast('التوقيع كبير جدًا، امسحه ووقّع بشكل أبسط');return}
+  CUR.sig=u;$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)});
 
 /* ---------- export: paint the sheet onto a canvas ---------- */
 async function sheetCanvas(SC=2.5){try{await document.fonts.ready}catch(e){}
