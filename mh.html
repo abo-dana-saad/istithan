@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f5f6;--card:#fff;--tx:#14232a;--mut:#5a6b70;--bd:#dbe5e8;--pri:#0f4c5c;--pri2:#1f7a8c;--acc:#d4a017;--th:#0a3440;--ex:#b2352e;--exb:#fbe8e6;--ok:#1b7a4c;--sh:0 1px 2px rgba(16,30,60,.06),0 6px 20px rgba(16,30,60,.06)}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
 button,input,select{font:inherit}
 .hero{background:linear-gradient(135deg,var(--th),var(--pri) 55%,var(--pri2));color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 50px}
@@ -79,6 +79,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 
 <div class="card" id="ec" hidden>
   <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="eh">محضر جديد</h2><span class="dirty" id="dirty" hidden>● غير محفوظ</span></div>
+  <div class="row" id="lkb" hidden style="margin-top:10px;background:#eef6f7;border-radius:10px;padding:8px 12px;justify-content:space-between"><span style="font-weight:700;color:var(--pri)">🔒 محضر محفوظ — للعرض والطباعة فقط</span><button class="btn gh" id="unl">🔓 فتح للتعديل</button></div>
   <div class="row" style="margin:10px 0"><div class="seg" id="ety"><button data-t="w">مياه</button><button data-t="s">صرف صحي</button></div>
     <select id="ey"></select><select id="em"></select></div>
   <div class="grid">
@@ -120,10 +121,10 @@ const trips=r=>{const n=+r;if(!n)return'';return n===1?'رد واحد':n===2?'ر
 const mLab=m=>{const[y,mm]=m.split('-');return `${MNS[+mm-1]} ${y}`};
 let toastT;function toast(t,ms=3000,undo){$('tmsg').textContent=t;$('tundo').hidden=!undo;$('tundo').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(LK?{...o,a:o.a.replace(/^ad_/,'mk_'),k:LK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',dup:'يوجد محضر من هذا النوع لنفس الشهر',bad:'بيانات غير صحيحة'};
+const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',dup:'يوجد محضر من هذا النوع لنفس الشهر',locked:'المحضر محفوظ ولا يُعدّل إلا من الإدارة',bad:'بيانات غير صحيحة'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
-let ITEMS=[],CUR=null,DIRTY=false,MTE=false,PENDO=null;
+let ITEMS=[],CUR=null,DIRTY=false,LOCKED=false,MTE=false,PENDO=null;
 const blank=()=>{const t=today(),m=t.slice(0,7);return{id:'',t:'w',m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:TT.w,ph:PH.w,n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}],sig:''}};
 
 /* ---------- list ---------- */
@@ -144,10 +145,12 @@ function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — 
   document.querySelectorAll('#ety button').forEach(b=>b.classList.toggle('on',b.dataset.t===x.t));
   const cy=new Date().getFullYear(),ys=new Set([cy-1,cy,cy+1,+x.m.slice(0,4)]);$('ey').innerHTML=[...ys].sort().map(y=>`<option${+x.m.slice(0,4)===y?' selected':''}>${y}</option>`).join('');
   $('em').innerHTML=MNS.map((n,i)=>`<option value="${p2(i+1)}"${x.m.slice(5)===p2(i+1)?' selected':''}>${n}</option>`).join('');
-  {const k=phK(x.ph);$('ephs').value=k;$('eph').hidden=k!=='o';$('eph').value=k==='o'?x.ph:''}$('eb').value=x.b;const am=autoMT(x.m),k=x.mt===am?'m':!x.mt?'':'o';$('emts').options[0].textContent=am;$('emts').value=k;$('emt').hidden=k!=='o';$('emt').value=k==='o'?x.mt:'';$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows()}
+  {const k=phK(x.ph);$('ephs').value=k;$('eph').hidden=k!=='o';$('eph').value=k==='o'?x.ph:''}$('eb').value=x.b;const am=autoMT(x.m),k=x.mt===am?'m':!x.mt?'':'o';$('emts').options[0].textContent=am;$('emts').value=k;$('emt').hidden=k!=='o';$('emt').value=k==='o'?x.mt:'';$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows();setLock(!!x.id)}
 function capSel(c){const o=CAPS.includes(c)||!c;return`<select class="rc">${CAPS.map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}<option value="__o"${o?'':' selected'}>أخرى…</option></select><input class="rco" maxlength="20" placeholder="السعة" style="width:110px" value="${o?'':esc(c)}"${o?' hidden':''}>`}
-function drawRows(){$('rws').innerHTML=CUR.rows.map((r,i)=>`<div class="rw" data-i="${i}"><span class="dy">${dayOf(r.d)||'—'}</span><input type="date" class="rd" value="${esc(r.d)}"><span>${capSel(r.c)}</span><select class="rr"><option value="">عدد الردود</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${String(r.r)===String(n)?' selected':''}>${trips(n)}</option>`).join('')}</select><button class="x" title="حذف السطر">✕</button></div>`).join('')||'<p class="note">لا توجد سطور.</p>'}
-function touch(){DIRTY=true;$('dirty').hidden=false;if(CUR.sig){CUR.sig='';toast('تغيّر المحضر بعد التوقيع، يلزم توقيع جديد',5000)}draw()}
+function drawRows(){$('rws').innerHTML=CUR.rows.map((r,i)=>`<div class="rw" data-i="${i}"><span class="dy">${dayOf(r.d)||'—'}</span><input type="date" class="rd" value="${esc(r.d)}"><span>${capSel(r.c)}</span><select class="rr"><option value="">عدد الردود</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${String(r.r)===String(n)?' selected':''}>${trips(n)}</option>`).join('')}</select><button class="x" title="حذف السطر">✕</button></div>`).join('')||'<p class="note">لا توجد سطور.</p>';if(LOCKED)setLock(true)}
+function setLock(v){LOCKED=v;document.querySelectorAll('#ec input,#ec select,#ety button,#addr,#rws .x,#save,#sig').forEach(e=>e.disabled=v);$('lkb').hidden=!v;$('unl').hidden=!!LK;const u=$('unl');delete u.dataset.c;u.textContent='🔓 فتح للتعديل'}
+$('unl').addEventListener('click',()=>{const u=$('unl');if(!u.dataset.c){u.dataset.c=1;u.textContent='تأكيد الفتح؟';setTimeout(()=>{if(u.dataset.c){delete u.dataset.c;u.textContent='🔓 فتح للتعديل'}},4000);return}setLock(false);toast(CUR.sig?'فُتح المحضر للتعديل، وأي تعديل سيزيل التوقيع':'فُتح المحضر للتعديل',4000)});
+function touch(){if(LOCKED)return;DIRTY=true;$('dirty').hidden=false;if(CUR.sig){CUR.sig='';toast('تغيّر المحضر بعد التوقيع، يلزم توقيع جديد',5000)}draw()}
 $('rws').addEventListener('input',e=>{const w=e.target.closest('.rw');if(!w)return;const r=CUR.rows[+w.dataset.i];
   if(e.target.classList.contains('rd')){r.d=e.target.value;w.querySelector('.dy').textContent=dayOf(r.d)||'—'}
   else if(e.target.classList.contains('rc')){const o=e.target.value==='__o',ci=w.querySelector('.rco');ci.hidden=!o;r.c=o?ci.value.trim():e.target.value;if(o)ci.focus()}
