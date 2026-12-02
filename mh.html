@@ -61,7 +61,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .sh th{background:#d9d9d9;border:1px solid #333;padding:9px 6px;font-weight:700}
 .sh td{border:1px solid #333;padding:9px 6px;text-align:center;height:44px}
 .sh .emp{padding-inline-start:90px}.sh .emp .et{font-size:19px;font-weight:700;margin-bottom:12px;padding-inline-start:30px}
-.sh .emp p{margin-bottom:14px}.sh .emp img{height:56px;width:auto;vertical-align:middle}
+.sh .emp p{margin-bottom:14px}.sh .emp img{height:56px;width:auto;vertical-align:middle}.sh .emp p.sg{align-items:center}
 .sh .ft{display:flex;justify-content:space-between;font-size:12px;margin-top:8px;padding:0 6px}
 @media print{@page{size:A4;margin:0}body{background:#fff}.hero,main>*:not(#pvc),#toast,.dlg,#pvh{display:none!important}main{margin:0;padding:0;max-width:none}#pvc{border:0;box-shadow:none;padding:0;margin:0}.pv{box-shadow:none;border-radius:0;overflow:visible}#sheet{zoom:1!important;width:210mm;height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -179,7 +179,7 @@ function draw(){if(!CUR)return;const x=CUR,rows=x.rows.filter(r=>r.d||r.c||r.r);
   <p><span>وذلك حسب البيانات التالية:</span><span class="ink">${esc(x.mt)}</span></p>
   <table><thead><tr><th style="width:22%">اليوم</th><th style="width:30%">التاريخ</th><th style="width:24%">سعة الوايت</th><th style="width:24%">عدد الردود</th></tr></thead>
   <tbody>${(rows.length?rows:[{}]).map(r=>`<tr><td class="ink">${esc(dayOf(r.d||''))}</td><td class="ink">${esc(fmtD(r.d||''))}</td><td class="ink">${esc(r.c||'')}</td><td class="ink">${esc(trips(r.r))}</td></tr>`).join('')}</tbody></table>
-  <div class="emp"><div class="et">الموظف المختص بالجهة</div><p><span>الاسم:</span><span class="ink">${esc(x.n)}</span></p><p><span>التوقيع:</span>${x.sig?`<img src="${x.sig}" alt="التوقيع">`:''}</p></div></div>
+  <div class="emp"><div class="et">الموظف المختص بالجهة</div><p><span>الاسم:</span><span class="ink">${esc(x.n)}</span></p><p class="sg"><span>التوقيع:</span>${x.sig?`<img src="${x.sig}" alt="التوقيع">`:''}</p></div></div>
   <div class="ft"><span>طبع في ١٤٣٨هـ</span><span>نموذج ٠٠٣ - ٠٧ - ١</span></div>`;fit()}
 function fit(){const w=$('pv').clientWidth;$('sheet').style.zoom=w&&w<794?(w/794).toFixed(4):''}
 addEventListener('resize',fit);
