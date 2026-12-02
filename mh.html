@@ -54,7 +54,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .sh .hl{width:230px;font-size:15px;padding-top:14px}.sh .hl div{display:flex;align-items:flex-end;gap:6px;margin-bottom:9px}.sh .hl span.ln{flex:1;border-bottom:1px solid #444;height:14px}
 .sh .frm{flex:1;margin-top:24px;border:1.5px solid #333;border-radius:22px;padding:28px 40px}
 .sh .tt{display:flex;justify-content:center;align-items:center;gap:22px;margin-bottom:34px}
-.sh .tt b{font-size:24px;font-weight:700}.sh .tt b span{background:#d9d9d9}
+.sh .tt b{font-size:24px;font-weight:700;color:#111}
 .sh p{font-size:19px;font-weight:600;margin:0 0 10px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .sh .ink{color:#1d3f99;font-weight:600;font-size:19px}
 .sh table{border-collapse:collapse;width:100%;margin:26px 0 40px;font-size:16px}
@@ -67,12 +67,12 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 </style>
 </head>
 <body>
-<div class="hero"><div class="hin"><div><h1>المحاضر</h1><p>محاضر تعبئة المياه والصرف الصحي</p></div><a class="pill" href="./">↩ راصد</a></div></div>
+<div class="hero"><div class="hin"><div><h1>المحاضر</h1><p>محاضر تعبئة المياه والصرف الصحي</p></div><a class="pill" id="back" href="./">↩ راصد</a></div></div>
 <main>
 <div class="card" id="gate" hidden><h2>لا توجد صلاحية</h2><p class="note">افتح راصد من رابط الإدارة على هذا الجهاز أولًا، ثم ارجع لهذه الصفحة.</p></div>
 
 <div class="card" id="lc" hidden>
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحاضر المحفوظة</h2><button class="btn" id="new">+ محضر جديد</button></div>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحاضر المحفوظة</h2><span class="row"><button class="btn gh" id="lnk" hidden>🔗 رابط التعبئة</button><button class="btn" id="new">+ محضر جديد</button></span></div>
   <div class="row" style="margin-top:10px"><select id="fy"></select><select id="fm"></select><select id="ft"><option value="">كل الأنواع</option><option value="w">مياه</option><option value="s">صرف صحي</option></select></div>
   <div class="lst" id="lst"></div>
 </div>
@@ -99,6 +99,9 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 
 <div class="dlg" id="sdlg"><div class="card"><h2>التوقيع</h2><p class="note">يوقّع الموظف بنفسه بإصبعه أو بالماوس. التوقيع لا يُحفظ، ويظهر في هذا المحضر فقط حتى تغلق الصفحة.</p>
   <canvas id="sigc"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="sok">اعتماد</button><button class="btn gh" id="sclr">مسح</button><button class="btn gh" id="scan">إلغاء</button><button class="btn gh" id="srm" style="margin-inline-start:auto">إزالة التوقيع</button></div></div></div>
+<div class="dlg" id="kdlg"><div class="card"><h2>رابط التعبئة</h2>
+  <p class="note">أرسل هذا الرابط لمن يعبّي المحاضر. يستطيع إضافة المحاضر وتعديلها وطباعتها فقط، ولا يرى راصد ولا يحذف شيئًا. إذا أوقفت الرابط أو أنشأت رابطًا جديدًا يتوقف الرابط القديم.</p>
+  <div id="kbox"></div><div class="row" style="margin-top:10px" id="kbtns"></div></div></div>
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo" hidden>تراجع</button></div>
 
 <script>
@@ -106,7 +109,7 @@ const GS='https://script.google.com/macros/s/AKfycbylw466wQSqacy5l8wpF-7N5HabOyy
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AK=ls.get(AKK);
+const LK=(location.hash.match(/^#k-([a-f0-9]{8,40})$/)||[])[1]||null,AK=LK?null:ls.get(AKK);let MKEY='';
 const MNS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const TN={w:'مياه',s:'صرف صحي'},TT={w:'محضر تعبئة مياه',s:'محضر صرف صحي'},PH={w:'تم توريد مياه لمبنى',s:'تم سحب صرف صحي من مبنى'};const dPH=t=>ls.get('mh-ph-'+t)||PH[t],dTT=t=>ls.get('mh-tt-'+t)||TT[t],CAPS=['32 طن','30 طن','25 طن','20 طن','18 طن','12 طن'];
@@ -117,8 +120,8 @@ const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('
 const trips=r=>{const n=+r;if(!n)return'';return n===1?'رد واحد':n===2?'ردّان':n<=10?`${n} ردود`:`${n} ردًا`};
 const mLab=m=>{const[y,mm]=m.split('-');return `${MNS[+mm-1]} ${y}`};
 let toastT;function toast(t,ms=3000,undo){$('tmsg').textContent=t;$('tundo').hidden=!undo;$('tundo').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
-async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify({...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-const ERR={auth:'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',dup:'يوجد محضر من هذا النوع لنفس الشهر',bad:'بيانات غير صحيحة'};
+async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(LK?{...o,a:o.a.replace(/^ad_/,'mk_'),k:LK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',dup:'يوجد محضر من هذا النوع لنفس الشهر',bad:'بيانات غير صحيحة'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
 let ITEMS=[],CUR=null,DIRTY=false,SIG=null,MTE=false,PENDO=null;
@@ -130,7 +133,7 @@ function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITE
   if(!$('fm').options.length)$('fm').innerHTML='<option value="">كل الأشهر</option>'+MNS.map((n,i)=>`<option value="${p2(i+1)}">${n}</option>`).join('')}
 function drawList(){fillFilters();const y=$('fy').value,m=$('fm').value,t=$('ft').value;
   const L=ITEMS.filter(x=>x.m.slice(0,4)===y&&(!m||x.m.slice(5)===m)&&(!t||x.t===t)).sort((a,b)=>b.m.localeCompare(a.m)||a.t.localeCompare(b.t));
-  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span><span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>آخر تعديل ${esc(x.at)}</small></button>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>'}
+  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span><span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>${x.by==='الرابط'?'عبر الرابط · ':''}آخر تعديل ${esc(x.at)}</small></button>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>'}
 $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=ITEMS.find(i=>i.id===b.dataset.id);if(x)openIt(x)});
 ['fy','fm','ft'].forEach(k=>$(k).addEventListener('change',drawList));
 
@@ -138,7 +141,7 @@ $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!
 function guard(){if(!DIRTY)return true;if(PENDO&&Date.now()-PENDO<4000){PENDO=null;return true}PENDO=Date.now();toast('لديك تعديلات لم تُحفظ، اضغط مرة أخرى للمتابعة دون حفظ',4000);return false}
 function openIt(x){if(!guard())return;CUR=JSON.parse(JSON.stringify(x));if(!CUR.ph)CUR.ph=PH[CUR.t];if(!CUR.tag||CUR.tag==='صرف صحي')CUR.tag=TT[CUR.t];SIG=null;DIRTY=false;MTE=!!x.id;fillEd();$('ec').hidden=false;$('pvc').hidden=false;drawList();draw();$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
 $('new').addEventListener('click',()=>openIt(blank()));
-function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — ${mLab(x.m)}`:'محضر جديد';$('del').hidden=!x.id;
+function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — ${mLab(x.m)}`:'محضر جديد';$('del').hidden=!x.id||!!LK;
   document.querySelectorAll('#ety button').forEach(b=>b.classList.toggle('on',b.dataset.t===x.t));
   const cy=new Date().getFullYear(),ys=new Set([cy-1,cy,cy+1,+x.m.slice(0,4)]);$('ey').innerHTML=[...ys].sort().map(y=>`<option${+x.m.slice(0,4)===y?' selected':''}>${y}</option>`).join('');
   $('em').innerHTML=MNS.map((n,i)=>`<option value="${p2(i+1)}"${x.m.slice(5)===p2(i+1)?' selected':''}>${n}</option>`).join('');
@@ -238,10 +241,22 @@ $('png').addEventListener('click',async()=>{const b=$('png');if(b.disabled||!CUR
   catch(e){toast('تعذّر إنشاء الصورة')}finally{b.disabled=false}});
 $('prt').addEventListener('click',()=>{if(!CUR)return;const t=document.title;document.title=fname();addEventListener('afterprint',()=>{document.title=t;fit()},{once:true});$('sheet').style.zoom='';window.print()});
 
+
+/* ---------- fill-in link (admin only) ---------- */
+const lnkURL=()=>location.href.split('#')[0].split('?')[0]+'#k-'+MKEY;
+function drawK(){$('kbox').innerHTML=MKEY?`<input id="kurl" readonly style="width:100%;direction:ltr" value="${esc(lnkURL())}">`:'<p class="note bad">لا يوجد رابط فعّال.</p>';
+  $('kbtns').innerHTML=(MKEY?'<button class="btn" id="kcp">نسخ الرابط</button><button class="btn gh" id="knew">رابط جديد</button><button class="btn dn" id="koff">إيقاف الرابط</button>':'<button class="btn" id="knew">إنشاء رابط</button>')+'<button class="btn gh" id="kcl" style="margin-inline-start:auto">إغلاق</button>'}
+$('lnk').addEventListener('click',()=>{drawK();$('kdlg').classList.add('on')});
+$('kdlg').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='kcl'){$('kdlg').classList.remove('on');return}
+  if(b.id==='kcp'){try{await navigator.clipboard.writeText(lnkURL());toast('نُسخ الرابط ✓')}catch(x){$('kurl').select();toast('انسخ الرابط من الخانة')}return}
+  if((b.id==='knew'&&MKEY)||b.id==='koff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='تأكيد؟ الرابط الحالي سيتوقف';return}}
+  b.disabled=true;const r=await gs({a:'ad_mh_key',off:b.id==='koff'?1:0}).catch(()=>({}));b.disabled=false;
+  if(!r.ok){toast(errT(r));return}MKEY=r.key||'';drawK();toast(MKEY?'الرابط جاهز ✓':'أُوقف الرابط')});
 /* ---------- start ---------- */
-(async()=>{if(!AK){$('gate').hidden=false;return}$('lc').hidden=false;$('lst').innerHTML='<p class="note">جارٍ التحميل…</p>';
+(async()=>{if(LK){$('back').hidden=true;$('gate').querySelector('p').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}$('lc').hidden=false;$('lst').innerHTML='<p class="note">جارٍ التحميل…</p>';
   const r=await gs({a:'ad_mh'}).catch(()=>({}));if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
-  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;drawList()})();
+  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;MKEY=r.key||'';if(!LK)$('lnk').hidden=false;drawList()})();
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 </script>
 </body>
