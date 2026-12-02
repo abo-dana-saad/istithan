@@ -259,7 +259,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 <body>
 <header class="hero"><div class="hin">
   <div><h1 id="apnm">رصد الاستئذان</h1><p id="sub">&nbsp;</p></div>
-  <div class="hb"><button class="pill" id="refr" hidden>↻ تحديث</button><button class="pill" id="inst" hidden>تثبيت التطبيق</button></div>
+  <div class="hb"><a class="pill" id="mhl" href="mh.html" hidden style="text-decoration:none">📋 المحاضر</a><button class="pill" id="refr" hidden>↻ تحديث</button><button class="pill" id="inst" hidden>تثبيت التطبيق</button></div>
 </div></header>
 
 <nav class="tabs" id="tabs" style="display:none">
@@ -1247,7 +1247,7 @@ $('refr').addEventListener('click',async()=>{const b=$('refr');b.disabled=true;b
 if(MODE==='sv'){try{const mf={name:'استئذان الموظفين',short_name:'الاستئذان',id:'/istithan/?sv',start_url:APP+'#s-'+SK,scope:APP,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f5f6',theme_color:'#0f4c5c',
   icons:[{src:APP+'icon-192.png',sizes:'192x192',type:'image/png'},{src:APP+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   document.querySelector('link[rel=manifest]').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}loadSv()}
-else if(MODE==='admin'){document.title='راصد';$('apnm').textContent='راصد';if(D){YEAR=nowY(D.today);QD=D.today}render();load(true);setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('.dlg.on'))load(true)},60000);
+else if(MODE==='admin'){document.title='راصد';$('mhl').hidden=false;$('apnm').textContent='راصد';if(D){YEAR=nowY(D.today);QD=D.today}render();load(true);setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('.dlg.on'))load(true)},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(true)})}
 else render();
 </script>
