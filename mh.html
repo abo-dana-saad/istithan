@@ -100,7 +100,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 </main>
 
 <div class="dlg" id="sdlg"><div class="card"><h2>التوقيع</h2><p class="note">يوقّع الموظف بنفسه بإصبعه أو بالماوس. يُحفظ التوقيع مع هذا المحضر فقط، ويُزال تلقائيًا إذا عُدّل المحضر بعده.</p>
-  <canvas id="sigc"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="sok">اعتماد</button><button class="btn gh" id="sclr">مسح</button><button class="btn gh" id="scan">إلغاء</button><button class="btn gh" id="srm" style="margin-inline-start:auto">إزالة التوقيع</button></div></div></div>
+  <canvas id="sigc"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="sok">اعتماد</button><button class="btn gh" id="sclr">مسح</button><button class="btn gh" id="scan">إلغاء</button><button class="btn gh" id="smy" hidden>استخدام توقيعي المحفوظ</button><button class="btn gh" id="srm" style="margin-inline-start:auto">إزالة التوقيع</button></div></div></div>
 <div class="dlg" id="kdlg"><div class="card"><h2>رابط التعبئة</h2>
   <p class="note">أرسل هذا الرابط لمن يعبّي المحاضر. يستطيع إضافة المحاضر وتعديلها وطباعتها فقط، ولا يرى راصد ولا يحذف شيئًا. إذا أوقفت الرابط أو أنشأت رابطًا جديدًا يتوقف الرابط القديم.</p>
   <div id="kbox"></div><div class="row" style="margin-top:10px" id="kbtns"></div></div></div>
@@ -240,16 +240,19 @@ const pt=e=>{const r=sc.getBoundingClientRect();return[e.clientX-r.left,e.client
 sc.addEventListener('pointerdown',e=>{drawing=true;sc.setPointerCapture(e.pointerId);const[x,y]=pt(e);sx.beginPath();sx.moveTo(x,y)});
 sc.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);sx.lineTo(x,y);sx.stroke();inked=true});
 ['pointerup','pointercancel'].forEach(k=>sc.addEventListener(k,()=>drawing=false));
-$('sig').addEventListener('click',()=>{$('sdlg').classList.add('on');$('srm').hidden=!CUR.sig;requestAnimationFrame(sigReset)});
+$('sig').addEventListener('click',()=>{$('sdlg').classList.add('on');$('srm').hidden=!CUR.sig;$('smy').hidden=!!LK||!ls.get('ist-mysig');requestAnimationFrame(sigReset)});
 $('sclr').addEventListener('click',sigReset);$('scan').addEventListener('click',()=>$('sdlg').classList.remove('on'));
 $('srm').addEventListener('click',()=>{CUR.sig='';$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('أُزيل التوقيع، احفظ المحضر')});
+async function applySig(u){
+  if(SGM()){$('sok').disabled=true;const r=await gs({a:'ad_mh_sign',id:CUR.id,sig:u}).catch(()=>({}));$('sok').disabled=false;if(!r.ok){toast(errT(r));return}CUR.sig=u;CUR.so=false;CUR.at=r.at;const it=ITEMS.find(i=>i.id===CUR.id);if(it){it.sig=u;it.so=false;it.at=r.at}$('sdlg').classList.remove('on');setLock(true);draw();drawList();toast('حُفظ التوقيع ✓');return}
+  CUR.sig=u;$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)}
+$('smy').addEventListener('click',()=>{const u=ls.get('ist-mysig');if(u&&u.length<45000)applySig(u);else toast('لا يوجد توقيع محفوظ على هذا الجهاز')});
 $('sok').addEventListener('click',async()=>{if(!inked){toast('لم يُرسم توقيع');return}
   const d=sx.getImageData(0,0,sc.width,sc.height).data;let x0=sc.width,y0=sc.height,x1=0,y1=0;
   for(let y=0;y<sc.height;y++)for(let x=0;x<sc.width;x++)if(d[(y*sc.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const p=6,w=x1-x0+p*2,h=y1-y0+p*2,k=Math.min(1,360/w,140/h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(sc,x0-p,y0-p,w,h,0,0,c.width,c.height);
   const u=c.toDataURL('image/png');if(u.length>=45000){toast('التوقيع كبير جدًا، امسحه ووقّع بشكل أبسط');return}
-  if(SGM()){$('sok').disabled=true;const r=await gs({a:'ad_mh_sign',id:CUR.id,sig:u}).catch(()=>({}));$('sok').disabled=false;if(!r.ok){toast(errT(r));return}CUR.sig=u;CUR.so=false;CUR.at=r.at;const it=ITEMS.find(i=>i.id===CUR.id);if(it){it.sig=u;it.so=false;it.at=r.at}$('sdlg').classList.remove('on');setLock(true);draw();drawList();toast('حُفظ التوقيع ✓');return}
-  CUR.sig=u;$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)});
+  applySig(u)});
 
 /* ---------- export: paint the sheet onto a canvas ---------- */
 async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){}
