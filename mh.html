@@ -79,7 +79,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 
 <div class="card" id="ec" hidden>
   <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="eh">محضر جديد</h2><span class="dirty" id="dirty" hidden>● غير محفوظ</span></div>
-  <div class="row" id="lkb" hidden style="margin-top:10px;background:#eef6f7;border-radius:10px;padding:8px 12px;justify-content:space-between"><span style="font-weight:700;color:var(--pri)">🔒 محضر محفوظ — للعرض والطباعة فقط</span><button class="btn gh" id="unl">🔓 فتح للتعديل</button></div>
+  <div class="row" id="lkb" hidden style="margin-top:10px;background:#eef6f7;border-radius:10px;padding:8px 12px;justify-content:space-between"><span style="font-weight:700;color:var(--pri)" id="lkt">🔒 محضر محفوظ — للعرض والطباعة فقط</span><span class="row"><button class="btn gh" id="sgo" hidden>✍️ فتح للتوقيع</button><button class="btn gh" id="unl">🔓 فتح للتعديل</button></span></div>
   <div class="row" style="margin:10px 0"><div class="seg" id="ety"><button data-t="w">مياه</button><button data-t="s">صرف صحي</button></div>
     <select id="ey"></select><select id="em"></select></div>
   <div class="grid">
@@ -117,7 +117,7 @@ const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 const dayOf=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-').map(Number);return DAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]};
 const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-');return `${+d}/${+m}/${y}م`};
-const trips=r=>{const n=+r;if(!n)return'';return n===1?'رد واحد':n===2?'ردّان':n<=10?`${n} ردود`:`${n} ردًا`};
+const trips=r=>{const v=String(r??'').trim();if(!v)return'';return /^\d+$/.test(v)?`${+v} رد`:v};
 const mLab=m=>{const[y,mm]=m.split('-');return `${MNS[+mm-1]} ${y}`};
 let toastT;function toast(t,ms=3000,undo){$('tmsg').textContent=t;$('tundo').hidden=!undo;$('tundo').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(LK?{...o,a:o.a.replace(/^ad_/,'mk_'),k:LK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
@@ -133,7 +133,7 @@ function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITE
   if(!$('fm').options.length)$('fm').innerHTML='<option value="">كل الأشهر</option>'+MNS.map((n,i)=>`<option value="${p2(i+1)}">${n}</option>`).join('')}
 function drawList(){fillFilters();const y=$('fy').value,m=$('fm').value,t=$('ft').value;
   const L=ITEMS.filter(x=>x.m.slice(0,4)===y&&(!m||x.m.slice(5)===m)&&(!t||x.t===t)).sort((a,b)=>b.m.localeCompare(a.m)||a.t.localeCompare(b.t));
-  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span>${x.sig?'<span title="موقّع">✍️</span>':''}<span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>${x.by==='الرابط'?'عبر الرابط · ':''}آخر تعديل ${esc(x.at)}</small></button>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>'}
+  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span>${x.sig?'<span title="موقّع">✍️</span>':''}${x.so?'<span class="tg ts">بانتظار التوقيع</span>':''}<span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>${x.by==='الرابط'?'عبر الرابط · ':''}آخر تعديل ${esc(x.at)}</small></button>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>'}
 $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=ITEMS.find(i=>i.id===b.dataset.id);if(x)openIt(x)});
 ['fy','fm','ft'].forEach(k=>$(k).addEventListener('change',drawList));
 
@@ -147,15 +147,19 @@ function fillEd(){const x=CUR;$('eh').textContent=x.id?`محضر ${TN[x.t]} — 
   $('em').innerHTML=MNS.map((n,i)=>`<option value="${p2(i+1)}"${x.m.slice(5)===p2(i+1)?' selected':''}>${n}</option>`).join('');
   {const k=phK(x.ph);$('ephs').value=k;$('eph').hidden=k!=='o';$('eph').value=k==='o'?x.ph:''}$('eb').value=x.b;const am=autoMT(x.m),k=x.mt===am?'m':!x.mt?'':'o';$('emts').options[0].textContent=am;$('emts').value=k;$('emt').hidden=k!=='o';$('emt').value=k==='o'?x.mt:'';$('en').value=x.n;$('emsg').textContent='';$('dirty').hidden=true;drawRows();setLock(!!x.id)}
 function capSel(c){const o=CAPS.includes(c)||!c;return`<select class="rc">${CAPS.map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}<option value="__o"${o?'':' selected'}>أخرى…</option></select><input class="rco" maxlength="20" placeholder="السعة" style="width:110px" value="${o?'':esc(c)}"${o?' hidden':''}>`}
-function drawRows(){$('rws').innerHTML=CUR.rows.map((r,i)=>`<div class="rw" data-i="${i}"><span class="dy">${dayOf(r.d)||'—'}</span><input type="date" class="rd" value="${esc(r.d)}"><span>${capSel(r.c)}</span><select class="rr"><option value="">عدد الردود</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${String(r.r)===String(n)?' selected':''}>${trips(n)}</option>`).join('')}</select><button class="x" title="حذف السطر">✕</button></div>`).join('')||'<p class="note">لا توجد سطور.</p>';if(LOCKED)setLock(true)}
-function setLock(v){LOCKED=v;document.querySelectorAll('#ec input,#ec select,#ety button,#addr,#rws .x,#save,#sig').forEach(e=>e.disabled=v);$('lkb').hidden=!v;$('unl').hidden=!!LK;const u=$('unl');delete u.dataset.c;u.textContent='🔓 فتح للتعديل'}
+function drawRows(){$('rws').innerHTML=CUR.rows.map((r,i)=>`<div class="rw" data-i="${i}"><span class="dy">${dayOf(r.d)||'—'}</span><input type="date" class="rd" value="${esc(r.d)}"><span>${capSel(r.c)}</span>${(()=>{const v=String(r.r??''),o=v!==''&&!/^[1-8]$/.test(v);return`<select class="rr"><option value="">عدد الردود</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${v===String(n)?' selected':''}>${n} رد</option>`).join('')}<option value="__o"${o?' selected':''}>أخرى…</option></select><input class="rro" maxlength="20" placeholder="الردود" style="width:100px" value="${o?esc(v):''}"${o?'':' hidden'}>`})()}<button class="x" title="حذف السطر">✕</button></div>`).join('')||'<p class="note">لا توجد سطور.</p>';if(LOCKED)setLock(true)}
+const SGM=()=>LOCKED&&!!LK&&!!(CUR&&CUR.so);
+function lkInfo(){const so=!!(CUR&&CUR.so);$('lkt').textContent=so?(LK?'✍️ هذا المحضر مفتوح لتوقيعك — اضغط «توقيع»':'🔒 محفوظ — ومفتوح للتوقيع عبر الرابط'):'🔒 محضر محفوظ — للعرض والطباعة فقط';$('sgo').hidden=!!LK||!(CUR&&CUR.id);$('sgo').textContent=so?'إلغاء فتح التوقيع':'✍️ فتح للتوقيع';if(SGM())$('sig').disabled=false}
+function setLock(v){LOCKED=v;document.querySelectorAll('#ec input,#ec select,#ety button,#addr,#rws .x,#save,#sig').forEach(e=>e.disabled=v);$('lkb').hidden=!v;$('unl').hidden=!!LK;lkInfo();const u=$('unl');delete u.dataset.c;u.textContent='🔓 فتح للتعديل'}
+$('sgo').addEventListener('click',async()=>{const b=$('sgo'),on=!CUR.so;b.disabled=true;const r=await gs({a:'ad_mh_signopen',id:CUR.id,on:on?1:0}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}CUR.so=on;const it=ITEMS.find(i=>i.id===CUR.id);if(it)it.so=on;lkInfo();drawList();toast(on?'فُتح المحضر للتوقيع عبر الرابط ✓':'أُلغي فتح التوقيع')});
 $('unl').addEventListener('click',()=>{const u=$('unl');if(!u.dataset.c){u.dataset.c=1;u.textContent='تأكيد الفتح؟';setTimeout(()=>{if(u.dataset.c){delete u.dataset.c;u.textContent='🔓 فتح للتعديل'}},4000);return}setLock(false);toast(CUR.sig?'فُتح المحضر للتعديل، وأي تعديل سيزيل التوقيع':'فُتح المحضر للتعديل',4000)});
 function touch(){if(LOCKED)return;DIRTY=true;$('dirty').hidden=false;if(CUR.sig){CUR.sig='';toast('تغيّر المحضر بعد التوقيع، يلزم توقيع جديد',5000)}draw()}
 $('rws').addEventListener('input',e=>{const w=e.target.closest('.rw');if(!w)return;const r=CUR.rows[+w.dataset.i];
   if(e.target.classList.contains('rd')){r.d=e.target.value;w.querySelector('.dy').textContent=dayOf(r.d)||'—'}
   else if(e.target.classList.contains('rc')){const o=e.target.value==='__o',ci=w.querySelector('.rco');ci.hidden=!o;r.c=o?ci.value.trim():e.target.value;if(o)ci.focus()}
   else if(e.target.classList.contains('rco'))r.c=e.target.value.trim();
-  else if(e.target.classList.contains('rr'))r.r=e.target.value;touch()});
+  else if(e.target.classList.contains('rr')){const o=e.target.value==='__o',ri=w.querySelector('.rro');ri.hidden=!o;r.r=o?ri.value.trim():e.target.value;if(o)ri.focus()}
+  else if(e.target.classList.contains('rro'))r.r=e.target.value.trim();touch()});
 $('rws').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;CUR.rows.splice(+b.closest('.rw').dataset.i,1);drawRows();touch()});
 $('addr').addEventListener('click',()=>{const l=CUR.rows[CUR.rows.length-1];let d=today();
   if(l&&l.d){const[y,m,dd]=l.d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,dd+7));d=t.toISOString().slice(0,10)}
@@ -211,11 +215,12 @@ sc.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);sx.lin
 $('sig').addEventListener('click',()=>{$('sdlg').classList.add('on');$('srm').hidden=!CUR.sig;requestAnimationFrame(sigReset)});
 $('sclr').addEventListener('click',sigReset);$('scan').addEventListener('click',()=>$('sdlg').classList.remove('on'));
 $('srm').addEventListener('click',()=>{CUR.sig='';$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('أُزيل التوقيع، احفظ المحضر')});
-$('sok').addEventListener('click',()=>{if(!inked){toast('لم يُرسم توقيع');return}
+$('sok').addEventListener('click',async()=>{if(!inked){toast('لم يُرسم توقيع');return}
   const d=sx.getImageData(0,0,sc.width,sc.height).data;let x0=sc.width,y0=sc.height,x1=0,y1=0;
   for(let y=0;y<sc.height;y++)for(let x=0;x<sc.width;x++)if(d[(y*sc.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const p=6,w=x1-x0+p*2,h=y1-y0+p*2,k=Math.min(1,360/w,140/h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(sc,x0-p,y0-p,w,h,0,0,c.width,c.height);
   const u=c.toDataURL('image/png');if(u.length>=45000){toast('التوقيع كبير جدًا، امسحه ووقّع بشكل أبسط');return}
+  if(SGM()){$('sok').disabled=true;const r=await gs({a:'ad_mh_sign',id:CUR.id,sig:u}).catch(()=>({}));$('sok').disabled=false;if(!r.ok){toast(errT(r));return}CUR.sig=u;CUR.so=false;CUR.at=r.at;const it=ITEMS.find(i=>i.id===CUR.id);if(it){it.sig=u;it.so=false;it.at=r.at}$('sdlg').classList.remove('on');setLock(true);draw();drawList();toast('حُفظ التوقيع ✓');return}
   CUR.sig=u;$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)});
 
 /* ---------- export: paint the sheet onto a canvas ---------- */
