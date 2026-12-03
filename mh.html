@@ -116,7 +116,7 @@ const TN={w:'مياه',s:'صرف صحي'},TT={w:'محضر تعبئة مياه',s
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 const dayOf=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-').map(Number);return DAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]};
-const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-');return `${+d}/${+m}/${y}م`};
+const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-');return `${y}/${+m}/${+d}م`};
 const trips=r=>{const v=String(r??'').trim();if(!v)return'';return /^\d+$/.test(v)?`${+v} رد`:v};
 const mLab=m=>{const[y,mm]=m.split('-');return `${MNS[+mm-1]} ${y}`};
 let toastT;function toast(t,ms=3000,undo){$('tmsg').textContent=t;$('tundo').hidden=!undo;$('tundo').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
