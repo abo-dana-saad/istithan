@@ -958,7 +958,7 @@ const ymHj=ym=>{const a=hjMY(ym+'-01'),b=hjMY(ymEnd(ym)),sp=x=>[x.replace(/\s*\d
 async function dedYear(y){if(y===YEAR)return KDS();if(KYC[y])return KYC[y];try{const r=await gs({a:'ad_get',ak:AK,year:y});if(r.ok!==0&&r.ded){KYC[y]=r.ded;return r.ded}}catch(e){}return null}
 function openEC(n){const e=empOf(n),K=KDS().filter(k=>k.n===n);EC={n,dep:e?e.d:(K[0]?.dep||''),f:'',t:''};
   EC.t=D.today;EC.f=ymAdd(D.today.slice(0,7),-11)+'-01';
-  $('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';$('esg').checked=false;sgUI();
+  $('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';$('esg').checked=false;sgUI();if(!ls.get('ist-mysig'))gs({a:'ad_mysig',ak:AK}).then(r=>{if(r&&r.sig){ls.set('ist-mysig',r.sig);sgUI()}}).catch(()=>{});
   $('ecard').hidden=false;document.body.classList.add('repon');scrollTo(0,0);drawEC()}
 function closeEC(){$('ecard').hidden=true;$('eid').value='';document.body.classList.remove('repon');render()}
 async function drawEC(){if($('ecard').hidden)return;
@@ -987,7 +987,7 @@ $('eid').addEventListener('input',drawEC);
 function sgUI(){const h=!!ls.get('ist-mysig');$('esg').disabled=!h;if(!h)$('esg').checked=false;$('esgu').textContent=h?'تغيير التوقيع':'رفع التوقيع';$('esgd').hidden=!h}
 $('esg').addEventListener('change',()=>drawEC());
 $('esgu').addEventListener('click',()=>$('esgf').click());
-$('esgd').addEventListener('click',()=>{const b=$('esgd');if(!b.dataset.c){b.dataset.c=1;b.textContent='تأكيد الحذف';setTimeout(()=>{delete b.dataset.c;b.textContent='حذف'},4000);return}delete b.dataset.c;b.textContent='حذف';ls.del('ist-mysig');sgUI();drawEC();toast('حُذف التوقيع من هذا الجهاز')});
+$('esgd').addEventListener('click',()=>{const b=$('esgd');if(!b.dataset.c){b.dataset.c=1;b.textContent='تأكيد الحذف';setTimeout(()=>{delete b.dataset.c;b.textContent='حذف'},4000);return}delete b.dataset.c;b.textContent='حذف';ls.del('ist-mysig');sgUI();drawEC();gs({a:'ad_mysig',ak:AK,set:''}).catch(()=>{});toast('حُذف التوقيع')});
 $('esgf').addEventListener('change',async()=>{const f=$('esgf').files[0];$('esgf').value='';if(!f)return;
   try{const im=new Image(),u=URL.createObjectURL(f);await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);
     const k=Math.min(1,1200/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
@@ -995,7 +995,7 @@ $('esgf').addEventListener('change',async()=>{const f=$('esgf').files[0];$('esgf
     for(let i=0;i<a.length;i+=4){const l=0.3*a[i]+0.59*a[i+1]+0.11*a[i+2];if(l>200){a[i+3]=0}else{const p=i/4,px=p%c.width,py=(p-px)/c.width;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
     if(x1<0){toast('لم يظهر توقيع في الصورة');return}x.putImageData(d,0,0);
     const w=x1-x0+1,h=y1-y0+1,s=Math.min(1,480/w,180/h),o=document.createElement('canvas');o.width=Math.round(w*s);o.height=Math.round(h*s);o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);
-    ls.set('ist-mysig',o.toDataURL('image/png'));sgUI();$('esg').checked=true;drawEC();toast('حُفظ توقيعك على هذا الجهاز ✓')}
+    const su=o.toDataURL('image/png');ls.set('ist-mysig',su);sgUI();$('esg').checked=true;drawEC();const rr=await gs({a:'ad_mysig',ak:AK,set:su}).catch(()=>({}));toast(rr.ok?'حُفظ توقيعك ✓ ويظهر في كل أجهزتك':'حُفظ توقيعك على هذا الجهاز فقط')}
   catch(e){toast('تعذّرت قراءة الصورة')}});
 $('emg').addEventListener('input',()=>{const v=norm($('emg').value);v?ls.set('ist-mgr-'+EC.dep,v):ls.del('ist-mgr-'+EC.dep);drawEC()});
 /* settings */
