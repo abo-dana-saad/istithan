@@ -31,6 +31,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .note{color:var(--mut);font-size:.85rem;margin:6px 0}
 .bad{color:var(--ex);font-weight:600}
 .lst{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.itw{display:flex;gap:8px;align-items:center}.itw .ck{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--pri)}
 .it{display:flex;gap:10px;align-items:center;border:1.5px solid var(--bd);border-radius:12px;padding:8px 12px;cursor:pointer;background:#fff;text-align:start;width:100%}
 .it:hover{border-color:var(--pri2)}.it.on{border-color:var(--pri);background:#eef6f7}
 .it b{min-width:88px}.it .tg{font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 10px}.tw{background:#e3ebf8;color:#3056a8}.ts{background:#fdebd9;color:#c2610c}
@@ -74,6 +75,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 <div class="card" id="lc" hidden>
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحاضر المحفوظة</h2><span class="row"><button class="btn gh" id="lnk" hidden>🔗 رابط التعبئة</button><button class="btn" id="new">+ محضر جديد</button></span></div>
   <div class="row" style="margin-top:10px"><select id="fy"></select><select id="fm"></select><select id="ft"><option value="">كل الأنواع</option><option value="w">مياه</option><option value="s">صرف صحي</option></select></div>
+  <div class="row" style="margin-top:10px;gap:10px"><label class="row" style="gap:6px;font-weight:600;color:var(--mut)"><input type="checkbox" id="sela" style="min-height:0;width:18px;height:18px"> تحديد الكل</label><button class="btn" id="pdfb" hidden>📄 PDF للمحدد</button><button class="btn gh" id="selc" hidden>إلغاء التحديد</button></div>
   <div class="lst" id="lst"></div>
 </div>
 
@@ -133,9 +135,33 @@ function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITE
   if(!$('fm').options.length)$('fm').innerHTML='<option value="">كل الأشهر</option>'+MNS.map((n,i)=>`<option value="${p2(i+1)}">${n}</option>`).join('')}
 function drawList(){fillFilters();const y=$('fy').value,m=$('fm').value,t=$('ft').value;
   const L=ITEMS.filter(x=>x.m.slice(0,4)===y&&(!m||x.m.slice(5)===m)&&(!t||x.t===t)).sort((a,b)=>b.m.localeCompare(a.m)||a.t.localeCompare(b.t));
-  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span>${x.sig?'<span title="موقّع">✍️</span>':''}${x.so?'<span class="tg ts">بانتظار التوقيع</span>':''}<span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>${x.by==='الرابط'?'عبر الرابط · ':''}آخر تعديل ${esc(x.at)}</small></button>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>'}
-$('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=ITEMS.find(i=>i.id===b.dataset.id);if(x)openIt(x)});
+  VIS=L;$('lst').innerHTML=L.length?L.map(x=>`<div class="itw"><input type="checkbox" class="ck" data-ck="${x.id}"${SELX.has(x.id)?' checked':''} aria-label="تحديد"><button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><b>${esc(mLab(x.m))}</b><span class="tg ${x.t==='s'?'ts':'tw'}">${TN[x.t]}</span>${x.sig?'<span title="موقّع">✍️</span>':''}${x.so?'<span class="tg ts">بانتظار التوقيع</span>':''}<span>${x.rows.length} ${x.rows.length===1?'سطر':x.rows.length===2?'سطران':'سطور'}</span><small>${x.by==='الرابط'?'عبر الرابط · ':''}آخر تعديل ${esc(x.at)}</small></button></div>`).join(''):'<p class="note">لا توجد محاضر محفوظة بهذا التحديد.</p>';selUI()}
+$('lst').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;c.checked?SELX.add(c.dataset.ck):SELX.delete(c.dataset.ck);selUI()});
+$('lst').addEventListener('click',e=>{if(e.target.closest('[data-ck]'))return;const b=e.target.closest('[data-id]');if(!b)return;const x=ITEMS.find(i=>i.id===b.dataset.id);if(x)openIt(x)});
 ['fy','fm','ft'].forEach(k=>$(k).addEventListener('change',drawList));
+let VIS=[];const SELX=new Set();
+function selUI(){const n=[...SELX].filter(id=>ITEMS.some(x=>x.id===id)).length;$('pdfb').hidden=!n;$('pdfb').textContent=`📄 PDF للمحدد (${n})`;$('selc').hidden=!n;
+  const all=$('sela');all.checked=VIS.length>0&&VIS.every(x=>SELX.has(x.id));all.indeterminate=!all.checked&&VIS.some(x=>SELX.has(x.id))}
+$('sela').addEventListener('change',()=>{const on=$('sela').checked;VIS.forEach(x=>on?SELX.add(x.id):SELX.delete(x.id));drawList()});
+$('selc').addEventListener('click',()=>{SELX.clear();drawList()});
+/* ---------- one PDF from the selected minutes (built in the browser, no library) ---------- */
+function makePdf(imgs){const enc=new TextEncoder(),ch=[],off=[];let n=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;ch.push(b);n+=b.length};
+  const W=595.28,H=841.89,N=imgs.length,obj=(id,f)=>{off[id]=n;put(`${id} 0 obj\n`);f();put('\nendobj\n')};put('%PDF-1.4\n');
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>put(`<< /Type /Pages /Kids [${imgs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${N} >>`));
+  imgs.forEach((im,i)=>{const p=3+i*3,cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`);put(im.data);put('\nendstream')})});
+  const x=n,T=3+N*3;let t=`xref\n0 ${T}\n0000000000 65535 f \n`;for(let i=1;i<T;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  put(t+`trailer\n<< /Size ${T} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);return new Blob(ch,{type:'application/pdf'})}
+const first=x=>(x.rows.map(r=>r.d).filter(Boolean).sort()[0]||x.m+'-01');
+$('pdfb').addEventListener('click',async()=>{const b=$('pdfb');if(b.disabled)return;const L=ITEMS.filter(x=>SELX.has(x.id)).sort((a,c)=>first(a).localeCompare(first(c)));if(!L.length)return;
+  b.disabled=true;const t0=b.textContent;
+  try{const imgs=[];for(let i=0;i<L.length;i++){b.textContent=`جارٍ التجهيز ${i+1}/${L.length}…`;const cv=await sheetCanvas(2,sheetHTML(L[i])),u=cv.toDataURL('image/jpeg',0.85),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)d[k]=bin.charCodeAt(k);imgs.push({w:cv.width,h:cv.height,data:d})}
+    const blob=makePdf(imgs),ty=new Set(L.map(x=>x.t)),fn=`محاضر ${ty.size>1?'مياه وصرف':TN[[...ty][0]]} (${L.length}).pdf`,f=new File([blob],fn,{type:'application/pdf'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('تم حفظ الملف ✓')}
+  catch(e){toast('تعذّر إنشاء الملف')}finally{b.disabled=false;b.textContent=t0;selUI()}});
 
 /* ---------- editor ---------- */
 function guard(){if(!DIRTY)return true;if(PENDO&&Date.now()-PENDO<4000){PENDO=null;return true}PENDO=Date.now();toast('لديك تعديلات لم تُحفظ، اضغط مرة أخرى للمتابعة دون حفظ',4000);return false}
@@ -176,8 +202,8 @@ $('emt').addEventListener('input',()=>{CUR.mt=$('emt').value;touch()});
 
 $('ephs').addEventListener('change',()=>{const k=$('ephs').value;$('eph').hidden=k!=='o';CUR.ph=k==='o'?$('eph').value.trim():PH[k];if(k==='o')$('eph').focus();touch()});
 /* ---------- the sheet (replica of form 277) ---------- */
-function draw(){if(!CUR)return;const x=CUR,rows=x.rows.filter(r=>r.d||r.c||r.r);
-  $('sheet').innerHTML=`<div class="hd"><div class="hr"><div class="k1">المملكة العربية السعودية</div><div class="k2">وزارة العدل</div><div class="k3">[ ٢٧٧ ]</div></div>
+function sheetHTML(x){const rows=x.rows.filter(r=>r.d||r.c||r.r);
+  return `<div class="hd"><div class="hr"><div class="k1">المملكة العربية السعودية</div><div class="k2">وزارة العدل</div><div class="k3">[ ٢٧٧ ]</div></div>
   <div class="hc"><div class="bsm">بسم الله الرحمن الرحيم</div><img src="${LOGO}" alt="شعار وزارة العدل"></div>
   <div class="hl"><div>الرقم<span class="ln"></span></div><div>التاريخ<span class="ln"></span></div><div>المرفقات<span class="ln"></span></div><div>الموضوع :<span class="ln"></span></div></div></div>
   <div class="frm"><div class="tt"><b><span>((${esc(x.tag)}))</span></b></div>
@@ -187,7 +213,8 @@ function draw(){if(!CUR)return;const x=CUR,rows=x.rows.filter(r=>r.d||r.c||r.r);
   <table><thead><tr><th style="width:22%">اليوم</th><th style="width:30%">التاريخ</th><th style="width:24%">سعة الوايت</th><th style="width:24%">عدد الردود</th></tr></thead>
   <tbody>${(rows.length?rows:[{}]).map(r=>`<tr><td class="ink">${esc(dayOf(r.d||''))}</td><td class="ink">${esc(fmtD(r.d||''))}</td><td class="ink">${esc(r.c||'')}</td><td class="ink">${esc(trips(r.r))}</td></tr>`).join('')}</tbody></table>
   <div class="emp"><div class="et">الموظف المختص بالجهة</div><p><span>الاسم:</span><span class="ink">${esc(x.n)}</span></p><p class="sg"><span>التوقيع:</span>${x.sig?`<img src="${x.sig}" alt="التوقيع">`:''}</p></div></div>
-  <div class="ft"><span>طبع في ١٤٣٨هـ</span><span>نموذج ٠٠٣ - ٠٧ - ١</span></div>`;fit()}
+  <div class="ft"><span>طبع في ١٤٣٨هـ</span><span>نموذج ٠٠٣ - ٠٧ - ١</span></div>`}
+function draw(){if(!CUR)return;$('sheet').innerHTML=sheetHTML(CUR);fit()}
 function fit(){const w=$('pv').clientWidth;$('sheet').style.zoom=w&&w<794?(w/794).toFixed(4):''}
 addEventListener('resize',fit);
 
@@ -224,9 +251,9 @@ $('sok').addEventListener('click',async()=>{if(!inked){toast('لم يُرسم ت
   CUR.sig=u;$('sdlg').classList.remove('on');DIRTY=true;$('dirty').hidden=false;draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)});
 
 /* ---------- export: paint the sheet onto a canvas ---------- */
-async function sheetCanvas(SC=2.5){try{await document.fonts.ready}catch(e){}
+async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){}
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;background:#fff';
-  const cl=$('sheet').cloneNode(true);cl.removeAttribute('id');cl.style.zoom='';box.appendChild(cl);document.body.appendChild(box);
+  let cl;if(html){cl=document.createElement('div');cl.className='sh';cl.innerHTML=html}else{cl=$('sheet').cloneNode(true);cl.removeAttribute('id');cl.style.zoom=''}box.appendChild(cl);document.body.appendChild(box);
   for(const im of cl.querySelectorAll('img')){try{if(im.decode)await im.decode()}catch(e){}}
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const B=cl.getBoundingClientRect(),cv=document.createElement('canvas');cv.width=Math.round(B.width*SC);cv.height=Math.round(B.height*SC);
