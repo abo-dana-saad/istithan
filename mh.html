@@ -298,7 +298,7 @@ $('kdlg').addEventListener('click',async e=>{const b=e.target.closest('button');
 /* ---------- start ---------- */
 (async()=>{if(LK){$('back').hidden=true;$('gate').querySelector('p').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}$('lc').hidden=false;$('lst').innerHTML='<p class="note">جارٍ التحميل…</p>';
   const r=await gs({a:'ad_mh'}).catch(()=>({}));if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
-  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;MKEY=r.key||'';if(!LK&&!ls.get('ist-mysig'))gs({a:'ad_mysig'}).then(x=>{if(x&&x.sig)ls.set('ist-mysig',x.sig)}).catch(()=>{});if(!LK)$('lnk').hidden=false;drawList()})();
+  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;MKEY=r.key||'';if(!LK&&!ls.get('ist-mysig'))gs({a:'ad_mysig'}).then(x=>{if(x&&x.sig){ls.set('ist-mysig',x.sig);ls.set('ist-mysig-sv','1')}}).catch(()=>{});else if(!LK&&!ls.get('ist-mysig-sv'))gs({a:'ad_mysig',set:ls.get('ist-mysig')}).then(x=>{if(x&&x.ok)ls.set('ist-mysig-sv','1')}).catch(()=>{});if(!LK)$('lnk').hidden=false;drawList()})();
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 </script>
 </body>
