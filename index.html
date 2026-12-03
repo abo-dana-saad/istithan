@@ -200,7 +200,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .ec tr.tot td{background:#eef3f4;font-weight:800}
 .ec .ehd{display:inline-block;text-align:center;font-weight:800;color:var(--pri);line-height:1.6;margin-bottom:10px;font-size:1rem}
 .ec .esig{margin-top:26px;display:grid;justify-items:center;gap:4px;font-size:1.2rem;width:max-content;min-width:220px;margin-inline-start:auto}
-.ec .esig .sp{height:16px}.ec .esig>b,.ec .esig .mg{font-weight:800;font-size:1.25rem}
+.ec .esig .sp{height:16px}.ec .esig .esgi{height:72px;width:auto;max-width:260px;margin:-6px 0 -10px}.ec .esig>b,.ec .esig .mg{font-weight:800;font-size:1.25rem}
 @media print{.ec th{background:var(--th)!important;color:#fff!important}.ec{font-size:13px}#ecard{padding:14mm 14mm 0!important}#rep{padding:10mm 10mm 0!important}.rpage+.rpage{padding-top:10mm!important}html,body{height:auto!important;min-height:0!important}.rpap>:last-child,.rpage>:last-child{margin-bottom:0!important}}
 
 .msel{position:relative;min-width:0}
@@ -390,6 +390,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
     <label>إلى تاريخ<input type="date" id="et"><small class="note" id="eth" style="margin:0;font-weight:600"></small></label>
     <label>رقم الهوية (لا يُحفظ)<input id="eid" inputmode="numeric" autocomplete="off" placeholder="اختياري"></label>
     <label>اسم مدير الإدارة<input id="emg" autocomplete="off" placeholder="يُحفظ لهذه الإدارة على هذا الجهاز"></label>
+    <label>توقيعي<span class="row" style="gap:6px;align-items:center"><span class="row" style="gap:4px;font-weight:600"><input type="checkbox" id="esg" style="width:18px;height:18px;min-height:0"> إضافة توقيعي</span><button class="btn gh sm" id="esgu" type="button">رفع التوقيع</button><button class="btn gh sm" id="esgd" type="button" hidden>حذف</button><input type="file" id="esgf" accept="image/*" hidden></span></label>
   </div>
   <div class="rpap ec" id="ecpap"></div>
 </div>
@@ -957,7 +958,7 @@ const ymHj=ym=>{const a=hjMY(ym+'-01'),b=hjMY(ymEnd(ym)),sp=x=>[x.replace(/\s*\d
 async function dedYear(y){if(y===YEAR)return KDS();if(KYC[y])return KYC[y];try{const r=await gs({a:'ad_get',ak:AK,year:y});if(r.ok!==0&&r.ded){KYC[y]=r.ded;return r.ded}}catch(e){}return null}
 function openEC(n){const e=empOf(n),K=KDS().filter(k=>k.n===n);EC={n,dep:e?e.d:(K[0]?.dep||''),f:'',t:''};
   EC.t=D.today;EC.f=ymAdd(D.today.slice(0,7),-11)+'-01';
-  $('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';
+  $('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';$('esg').checked=false;sgUI();
   $('ecard').hidden=false;document.body.classList.add('repon');scrollTo(0,0);drawEC()}
 function closeEC(){$('ecard').hidden=true;$('eid').value='';document.body.classList.remove('repon');render()}
 async function drawEC(){if($('ecard').hidden)return;
@@ -978,11 +979,24 @@ async function drawEC(){if($('ecard').hidden)return;
    ${rows.map(r=>`<tr><td class="l">${r.lab}</td><td>${r.a.length||'—'}</td><td>${r.a.length?r.a.map(k=>+k.d.slice(8)).join('، '):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
    <tr class="tot"><td class="l">المجموع</td><td>${ta}</td><td></td><td>${th}</td></tr></tbody></table>
    <p style="margin:10px 0 0;font-weight:700">بلغ مجموع غياب المذكور (${ta}) ${ta>=3&&ta<=10?'أيام':'يومًا'}، ومجموع الساعات المحسومة (${th}) ${th>=3&&th<=10?'ساعات':'ساعة'} خلال الفترة المشار إليها.</p>
-   <div class="esig"><b>مدير الإدارة</b><div class="sp"></div><div class="mg">${mg?esc(mg):'<span class="blank" style="min-width:220px"></span>'}</div></div>`}
+   <div class="esig"><b>مدير الإدارة</b>${$('esg').checked&&ls.get('ist-mysig')?`<img class="esgi" src="${ls.get('ist-mysig')}" alt="التوقيع">`:'<div class="sp"></div>'}<div class="mg">${mg?esc(mg):'<span class="blank" style="min-width:220px"></span>'}</div></div>`}
 $('ecx').addEventListener('click',closeEC);$('ecp').addEventListener('click',()=>{const t=document.title;document.title=`بطاقة موظف - ${EC.n}`;const r=()=>{document.title=t;removeEventListener('afterprint',r)};addEventListener('afterprint',r);window.print();setTimeout(r,3000)});
 $('ef').addEventListener('change',()=>{if($('ef').value){EC.f=$('ef').value;drawEC()}});
 $('et').addEventListener('change',()=>{if($('et').value){EC.t=$('et').value;drawEC()}});
 $('eid').addEventListener('input',drawEC);
+function sgUI(){const h=!!ls.get('ist-mysig');$('esg').disabled=!h;if(!h)$('esg').checked=false;$('esgu').textContent=h?'تغيير التوقيع':'رفع التوقيع';$('esgd').hidden=!h}
+$('esg').addEventListener('change',()=>drawEC());
+$('esgu').addEventListener('click',()=>$('esgf').click());
+$('esgd').addEventListener('click',()=>{const b=$('esgd');if(!b.dataset.c){b.dataset.c=1;b.textContent='تأكيد الحذف';setTimeout(()=>{delete b.dataset.c;b.textContent='حذف'},4000);return}delete b.dataset.c;b.textContent='حذف';ls.del('ist-mysig');sgUI();drawEC();toast('حُذف التوقيع من هذا الجهاز')});
+$('esgf').addEventListener('change',async()=>{const f=$('esgf').files[0];$('esgf').value='';if(!f)return;
+  try{const im=new Image(),u=URL.createObjectURL(f);await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);
+    const k=Math.min(1,1200/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height),a=d.data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+    for(let i=0;i<a.length;i+=4){const l=0.3*a[i]+0.59*a[i+1]+0.11*a[i+2];if(l>200){a[i+3]=0}else{const p=i/4,px=p%c.width,py=(p-px)/c.width;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
+    if(x1<0){toast('لم يظهر توقيع في الصورة');return}x.putImageData(d,0,0);
+    const w=x1-x0+1,h=y1-y0+1,s=Math.min(1,480/w,180/h),o=document.createElement('canvas');o.width=Math.round(w*s);o.height=Math.round(h*s);o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);
+    ls.set('ist-mysig',o.toDataURL('image/png'));sgUI();$('esg').checked=true;drawEC();toast('حُفظ توقيعك على هذا الجهاز ✓')}
+  catch(e){toast('تعذّرت قراءة الصورة')}});
 $('emg').addEventListener('input',()=>{const v=norm($('emg').value);v?ls.set('ist-mgr-'+EC.dep,v):ls.del('ist-mgr-'+EC.dep);drawEC()});
 /* settings */
 let DI=null,EI=null;
