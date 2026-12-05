@@ -44,6 +44,7 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .note{color:var(--mut);font-size:.85rem;margin:6px 0}
 .bad{color:var(--ex);font-weight:600}.okt{color:var(--ok);font-weight:600}
+.cars{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cars:empty{display:none}.cars button{border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;color:var(--tx);cursor:pointer;text-align:start}.cars button small{display:block;font-weight:600;color:var(--mut);font-size:.75rem}.cars button.on{border-color:var(--pri);background:#e9f2ed;color:var(--pri)}.cars button.out small{color:var(--pe)}
 .now{border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px}.now.big{border:2px solid var(--pe);padding:14px;display:flex;flex-direction:column;gap:10px;align-items:stretch;font-size:1.02rem}.now.big .btn{min-height:52px;font-size:1.1rem;background:var(--pe)}
 .it.op{border-color:var(--pe);background:var(--peb)}#newm.off{opacity:.45}.now.out{background:var(--peb);color:var(--pe)}.now.in{background:var(--okb);color:var(--ok)}
 .lst{display:flex;flex-direction:column;gap:6px;margin-top:10px}
@@ -89,7 +90,8 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
 
 <div class="card" id="lc" hidden>
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">الحركات</h2>
-    <span class="row"><button class="btn gh sm" id="cfgb" hidden>⚙ بيانات السيارة</button><button class="btn gh sm" id="lnk" hidden>🔗 رابط الموظف</button></span></div>
+    <span class="row"><button class="btn gh sm" id="cfgb" hidden>⚙ السيارات</button><button class="btn gh sm" id="lnk" hidden>🔗 رابط الموظف</button></span></div>
+  <div class="cars" id="cars"></div>
   <div id="nowb"></div>
   <div class="row" style="margin-top:10px"><button class="btn" id="newm">+ حركة جديدة</button><button class="btn gh" id="newn">+ يوم بلا حركة</button></div>
   <div class="row" style="margin-top:12px"><select id="pm" style="width:auto"></select><button class="btn" id="pdf">📄 البيان الشهري (PDF)</button><button class="btn gh" id="pvb">👁 معاينة</button></div>
@@ -141,8 +143,7 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
 
 <div class="dlg" id="sdlg"><div class="card"><h2 id="sdh">توقيع المستلم</h2><p class="note">يوقّع المستلم بنفسه بإصبعه أو بالماوس.</p>
   <canvas id="sigc"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="sok">اعتماد</button><button class="btn gh" id="sclr">مسح</button><button class="btn gh" id="scan">إلغاء</button></div></div></div>
-<div class="dlg" id="cdlg"><div class="card"><h2>بيانات السيارة</h2><p class="note">تظهر في عنوان البيان الشهري.</p>
-  <div class="grid"><label class="f">نوع السيارة<input id="cmo" maxlength="60" placeholder="مثل: فورد إكسبيديشن"></label><label class="f">الموديل<input id="cyr" maxlength="10" placeholder="مثل: 2014"></label><label class="f">رقم اللوحة<input id="cpl" maxlength="30"></label></div>
+<div class="dlg" id="cdlg"><div class="card" style="width:min(640px,100%);max-height:90vh;overflow:auto"><h2>السيارات</h2><p class="note">بيانات كل سيارة تظهر في عنوان بيانها الشهري. السيارة الموقوفة تختفي من القائمة وتبقى حركاتها محفوظة.</p><div id="clist"></div><button class="btn gh sm" id="cadd" style="margin-top:8px">+ إضافة سيارة</button>
   <div class="row" style="margin-top:12px"><button class="btn" id="csv">حفظ</button><button class="btn gh" id="ccl">إلغاء</button></div></div></div>
 <div class="dlg" id="kdlg"><div class="card"><h2>رابط الموظف المختص</h2>
   <p class="note">أرسل هذا الرابط للموظف المختص بالسيارة. يستطيع تسجيل الحركات وتوقيع المستلم وتسجيل التسليم وطباعة البيان، ولا يعدّل حركة محفوظة ولا يحذفها ولا يرى راصد. إذا أوقفت الرابط أو أنشأت رابطًا جديدًا يتوقف القديم.</p>
@@ -167,23 +168,26 @@ const mLab=m=>`${MNS[+m.slice(5)-1]} ${m.slice(0,4)}`;
 const num=v=>{const x=parseFloat(String(v||'').replace(/,/g,'.'));return isNaN(x)?null:x};
 let toastT;function toast(t,ms=3000){$('tmsg').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 async function gs(o,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(LK?{...o,a:o.a.replace(/^ad_/,'ck_'),k:LK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا من الإدارة':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',locked:'الحركة محفوظة ولا تُعدّل إلا من الإدارة',miss:'أكمل بيانات الاستلام: الجهة والمستلم والوقت والعداد',sigp:'توقيع المستلم عند الاستلام إلزامي',ret:'أكمل بيانات التسليم: الوقت والعداد وتوقيع التسليم',date:'التاريخ غير صحيح',bad:'بيانات غير صحيحة'};
+const ERR={car:'السيارة غير موجودة في القائمة',open:'هذه السيارة لم تُسلَّم بعد؛ سجّل التسليم أولًا',auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا من الإدارة':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',locked:'الحركة محفوظة ولا تُعدّل إلا من الإدارة',miss:'أكمل بيانات الاستلام: الجهة والمستلم والوقت والعداد',sigp:'توقيع المستلم عند الاستلام إلزامي',ret:'أكمل بيانات التسليم: الوقت والعداد وتوقيع التسليم',date:'التاريخ غير صحيح',bad:'بيانات غير صحيحة'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
-let ITEMS=[],CFG={},KEY='',CUR=null,ORIG=null,LOCKED=false,UNL=false,DIRTY=false;
+let ITEMS=[],CFG={},CARS=[],CAR='',KEY='',CUR=null,ORIG=null,LOCKED=false,UNL=false,DIRTY=false;
+const ACT=()=>CARS.filter(c=>!c.off),curCar=()=>CARS.find(c=>c.id===CAR)||{},cLab=c=>[c.model,c.year?'موديل '+c.year:'',c.plate?'لوحة '+c.plate:''].filter(Boolean).join(' — ')||'سيارة';
+const IT=()=>ITEMS.filter(x=>(x.c||'c1')===CAR);
+function pickCar(){const A=ACT(),sv=ls.get('car-sel');CAR=(A.find(c=>c.id===sv)||A[0]||CARS[0]||{id:'c1'}).id}
 const sortK=x=>x.d+' '+(x.t==='n'?'00:00':(x.to||'99:99'));
 const isOpen=x=>x.t==='m'&&!x.ti;
 const isBad=x=>x.t==='m'&&(!x.sp||!x.ti||!x.sr);
-const lastIn=(before)=>{const L=ITEMS.filter(x=>x.t==='m'&&x.oi&&(!CUR||x.id!==CUR.id)&&(!before||sortK(x)<=before)).sort((a,b)=>sortK(a).localeCompare(sortK(b)));return L.length?L[L.length-1].oi:''};
+const lastIn=(before)=>{const L=IT().filter(x=>x.t==='m'&&x.oi&&(!CUR||x.id!==CUR.id)&&(!before||sortK(x)<=before)).sort((a,b)=>sortK(a).localeCompare(sortK(b)));return L.length?L[L.length-1].oi:''};
 
 /* ---------- list ---------- */
-function months(){const s=new Set([today().slice(0,7),...ITEMS.map(x=>x.d.slice(0,7))]);return [...s].sort().reverse()}
+function months(){const s=new Set([today().slice(0,7),...IT().map(x=>x.d.slice(0,7))]);return [...s].sort().reverse()}
 function drawList(){
   const cur=$('pm').value||today().slice(0,7);$('pm').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${mLab(m)}</option>`).join('');
-  const m=$('pm').value,L=ITEMS.filter(x=>x.d.slice(0,7)===m).sort((a,b)=>(isOpen(b)-isOpen(a))||sortK(b).localeCompare(sortK(a)));
-  const op=ITEMS.filter(isOpen).sort((a,b)=>sortK(a).localeCompare(sortK(b)));
+  const m=$('pm').value,L=IT().filter(x=>x.d.slice(0,7)===m).sort((a,b)=>(isOpen(b)-isOpen(a))||sortK(b).localeCompare(sortK(a)));
+  drawCars();const op=IT().filter(isOpen).sort((a,b)=>sortK(a).localeCompare(sortK(b)));
   $('newm').classList.toggle('off',op.length>0);
-  $('nowb').innerHTML=op.length?op.map(x=>`<div class="now out big"><span>🚗 السيارة مع <b>${esc(x.rc)}</b> منذ ${esc(x.to)} — ${esc(x.dest)}<br><small style="font-weight:600">${dayOf(x.d)} ${fmtD(x.d)}</small></span><button class="btn" data-ret="${x.id}">تسجيل التسليم</button></div>`).join(''):(ITEMS.length?'<div class="now in">✓ السيارة موجودة — لا توجد حركة مفتوحة</div>':'');
+  $('nowb').innerHTML=op.length?op.map(x=>`<div class="now out big"><span>🚗 السيارة مع <b>${esc(x.rc)}</b> منذ ${esc(x.to)} — ${esc(x.dest)}<br><small style="font-weight:600">${dayOf(x.d)} ${fmtD(x.d)}</small></span><button class="btn" data-ret="${x.id}">تسجيل التسليم</button></div>`).join(''):(IT().length?'<div class="now in">✓ السيارة موجودة — لا توجد حركة مفتوحة</div>':'');
   const mv=L.filter(x=>x.t==='m'),bad=mv.filter(isBad);
   $('msum').innerHTML=`${mLab(m)}: <b>${mv.length}</b> حركة · ${L.length-mv.length} يوم بلا حركة`+(bad.length?` · <span class="bad">${bad.length} غير مكتملة</span>`:'');
   $('lst').innerHTML=L.length?L.map(x=>{const st=x.op?'<span class="chip c-pe">🔓 مفتوحة للتعديل</span>':x.t==='n'?'<span class="chip c-n">بلا حركة</span>':!x.ti?'<span class="chip c-pe">⏳ لم تُسلَّم</span>':(!x.sp||!x.sr)?'<span class="chip c-no">ينقصها توقيع</span>':'<span class="chip c-ok">✓ مكتملة</span>';
@@ -191,8 +195,10 @@ function drawList(){
     return`<button class="it${isOpen(x)?' op':''}" data-id="${x.id}"><span class="dt">${dayOf(x.d)}<small>${fmtD(x.d)}</small></span><span class="md">${md}</span>${st}</button>`}).join(''):'<p class="note">لا توجد حركات في هذا الشهر.</p>';
   const rc=[...new Set(ITEMS.filter(x=>x.rc).map(x=>x.rc))],ds=[...new Set(['البريد','الأرشيف',...ITEMS.filter(x=>x.dest).map(x=>x.dest)])];
   $('dl-rc').innerHTML=rc.map(v=>`<option value="${esc(v)}">`).join('');
-  const c=CFG||{};$('sub').textContent=c.model?`${c.model}${c.year?' موديل '+c.year:''}${c.plate?' — لوحة '+c.plate:''}`:(LK?'تسجيل حركة السيارة':'أضف بيانات السيارة من «⚙ بيانات السيارة»');
+  const c=curCar();$('sub').textContent=CARS.length?cLab(c):(LK?'تسجيل حركة السيارة':'أضف السيارات من «⚙ السيارات»');
 }
+function drawCars(){const A=ACT();$('cars').innerHTML=A.length>1?A.map(c=>{const o=ITEMS.some(x=>(x.c||'c1')===c.id&&isOpen(x));return`<button data-car="${c.id}" class="${c.id===CAR?'on':''}${o?' out':''}">🚗 ${esc(c.model||'سيارة')}<small>${esc(c.plate||'')}${o?' · ⏳ خارج':''}</small></button>`}).join(''):''}
+$('cars').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b||!guard())return;CAR=b.dataset.car;ls.set('car-sel',CAR);CUR=null;DIRTY=false;$('ec').hidden=true;$('pvc').hidden=true;drawList()});
 $('pm').addEventListener('change',()=>{drawList();if(!$('pvc').hidden)preview()});
 $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openIt(ITEMS.find(x=>x.id===b.dataset.id))});
 $('nowb').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(b)openIt(ITEMS.find(x=>x.id===b.dataset.ret),1)});
@@ -200,8 +206,8 @@ $('nowb').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if
 /* ---------- editor ---------- */
 function guard(){if(!DIRTY)return true;if(confirmTwice('guard'))return true;toast('لديك تعديلات غير محفوظة، اضغط مرة أخرى للتجاهل');return false}
 const CT={};function confirmTwice(k){const t=Date.now();if(CT[k]&&t-CT[k]<4000){delete CT[k];return true}CT[k]=t;return false}
-function newM(){if(!guard())return;if(ITEMS.some(isOpen)){toast('السيارة لم تُسلَّم بعد؛ سجّل التسليم أولًا',4500);return}const t=today();CUR={id:'',t:'m',d:t,dest:'',rc:'',to:nowT(),sp:'',ti:'',sr:'',oo:'',oi:''};CUR.oo=lastIn(t+' '+CUR.to);ORIG=null;show()}
-function newN(){if(!guard())return;CUR={id:'',t:'n',d:today(),n:'لا توجد حركة'};ORIG=null;show()}
+function newM(){if(!guard())return;if(IT().some(isOpen)){toast('السيارة لم تُسلَّم بعد؛ سجّل التسليم أولًا',4500);return}const t=today();CUR={id:'',c:CAR,t:'m',d:t,dest:'',rc:'',to:nowT(),sp:'',ti:'',sr:'',oo:'',oi:''};CUR.oo=lastIn(t+' '+CUR.to);ORIG=null;show()}
+function newN(){if(!guard())return;CUR={id:'',c:CAR,t:'n',d:today(),n:'لا توجد حركة'};ORIG=null;show()}
 function openIt(x,ret){if(!x||!guard())return;CUR=JSON.parse(JSON.stringify(x));ORIG=JSON.parse(JSON.stringify(x));show();if(isOpen(CUR)&&!CUR.ti&&!CUR.op){CUR.ti=nowT();$('eti').value=CUR.ti;if(ret)$('eoi').focus()}}
 function show(){const x=CUR;UNL=false;DIRTY=false;$('dirty').hidden=true;$('emsg').textContent='';$('ec').hidden=false;
   $('ebm').hidden=x.t!=='m';$('ebn').hidden=x.t!=='n';
@@ -277,7 +283,7 @@ $('sok').addEventListener('click',()=>{if(!inked){toast('لم يُرسم توق�
 
 /* ---------- monthly statement ---------- */
 const PER=14;
-function pagesHTML(m){const L=ITEMS.filter(x=>x.d.slice(0,7)===m).sort((a,b)=>sortK(a).localeCompare(sortK(b))),c=CFG||{};
+function pagesHTML(m){const L=IT().filter(x=>x.d.slice(0,7)===m).sort((a,b)=>sortK(a).localeCompare(sortK(b))),c=curCar();
   const tt=`جدول حركة السيارة${c.model?' '+esc(c.model):''}${c.year?' موديل '+esc(c.year):''}${c.plate?' لوحة رقم ( '+esc(c.plate)+' )':''}<br>لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`;
   const head=`<colgroup><col style="width:30px"><col style="width:64px"><col style="width:52px"><col style="width:92px"><col style="width:112px"><col style="width:56px"><col style="width:82px"><col style="width:56px"><col style="width:82px"><col style="width:100px"></colgroup>
 <thead><tr><th>م</th><th>اليوم</th><th>التاريخ</th><th>جهة المهمة<br>ونوعها</th><th>المستلم</th><th>وقت<br>الاستلام</th><th>التوقيع</th><th>وقت<br>التسليم</th><th>التوقيع</th><th>قراءة العداد</th></tr></thead>`;
@@ -331,15 +337,20 @@ $('pdf').addEventListener('click',async()=>{const b=$('pdf');if(b.disabled)retur
   if(bad.length&&!confirmTwice('pdf')){toast(`⚠ ${bad.length} حركة غير مكتملة (لم تُسلَّم أو ينقصها توقيع). اضغط مرة أخرى للطباعة رغم ذلك`,5000);return}
   b.disabled=true;const t0=b.textContent;
   try{const imgs=[];for(let i=0;i<pages.length;i++){b.textContent=`جارٍ التجهيز ${i+1}/${pages.length}…`;const cv=await sheetCanvas(2,pages[i]),u=cv.toDataURL('image/jpeg',0.85),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)d[k]=bin.charCodeAt(k);imgs.push({w:cv.width,h:cv.height,data:d})}
-    const blob=makePdf(imgs),fn=`بيان حركة السيارة - ${mLab(m)}.pdf`,f=new File([blob],fn,{type:'application/pdf'});
+    const blob=makePdf(imgs),fn=`بيان حركة السيارة${curCar().plate?' '+curCar().plate:''} - ${mLab(m)}.pdf`,f=new File([blob],fn,{type:'application/pdf'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('تم حفظ الملف ✓')}
   catch(e){toast('تعذّر إنشاء الملف')}finally{b.disabled=false;b.textContent=t0}});
 
 /* ---------- car info & link (admin) ---------- */
-$('cfgb').addEventListener('click',()=>{$('cmo').value=CFG.model||'';$('cyr').value=CFG.year||'';$('cpl').value=CFG.plate||'';$('cdlg').classList.add('on')});
+let CED=[];
+function drawCL(){$('clist').innerHTML=CED.map((c,i)=>`<div class="sec" data-i="${i}" style="margin-top:8px${c.off?';opacity:.6':''}"><div class="grid"><label class="f">نوع السيارة<input data-k="model" value="${esc(c.model||'')}" maxlength="60" placeholder="مثل: فورد إكسبيديشن"></label><label class="f">الموديل<input data-k="year" value="${esc(c.year||'')}" maxlength="10" placeholder="مثل: 2014"></label><label class="f">رقم اللوحة<input data-k="plate" value="${esc(c.plate||'')}" maxlength="30"></label></div><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.85rem"><input type="checkbox" data-k="off" ${c.off?'checked':''} style="width:18px;min-height:0">موقوفة (لا تظهر في القائمة)</label></div>`).join('')||'<p class="note">لا توجد سيارات بعد.</p>'}
+$('cfgb').addEventListener('click',()=>{CED=CARS.length?JSON.parse(JSON.stringify(CARS)):[{id:'c1',model:'',year:'',plate:''}];drawCL();$('cdlg').classList.add('on')});
+$('cadd').addEventListener('click',()=>{CED.push({id:'c'+Date.now().toString(36),model:'',year:'',plate:''});drawCL();const l=$('clist').lastElementChild;if(l){l.scrollIntoView({block:'nearest'});l.querySelector('input').focus()}});
+$('clist').addEventListener('input',e=>{const r=e.target.closest('[data-i]'),k=e.target.dataset.k;if(!r||!k)return;const c=CED[+r.dataset.i];if(k==='off'){c.off=e.target.checked;r.style.opacity=c.off?.6:1}else c[k]=e.target.value});
 $('ccl').addEventListener('click',()=>$('cdlg').classList.remove('on'));
-$('csv').addEventListener('click',async()=>{const b=$('csv');b.disabled=true;const r=await gs({a:'ad_car_cfg',cfg:{model:$('cmo').value,year:$('cyr').value,plate:$('cpl').value}}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}CFG=r.cfg;$('cdlg').classList.remove('on');drawList();toast('✓ حُفظت بيانات السيارة')});
+$('csv').addEventListener('click',async()=>{const L=CED.filter(c=>c.model.trim()||c.plate.trim()||c.year.trim()||ITEMS.some(x=>(x.c||'c1')===c.id));if(!L.filter(c=>!c.off).length){toast('أضف سيارة واحدة على الأقل بنوعها أو لوحتها');return}
+  const b=$('csv');b.disabled=true;const r=await gs({a:'ad_car_cfg',cars:L}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}CARS=(r.cfg&&r.cfg.cars)||[];pickCar();$('cdlg').classList.remove('on');drawList();toast('✓ حُفظت السيارات')});
 const lnkURL=()=>location.href.split('#')[0].split('?')[0]+'#c-'+KEY;
 function drawK(){$('kbox').innerHTML=KEY?`<input id="kurl" readonly style="width:100%;direction:ltr" value="${esc(lnkURL())}">`:'<p class="note bad">لا يوجد رابط فعّال.</p>';
   $('kbtns').innerHTML=(KEY?'<button class="btn" id="kcp">نسخ الرابط</button><button class="btn gh" id="knew">رابط جديد</button><button class="btn dn" id="koff">إيقاف الرابط</button>':'<button class="btn" id="knew">إنشاء رابط</button>')+'<button class="btn gh" id="kcl" style="margin-inline-start:auto">إغلاق</button>'}
@@ -356,9 +367,9 @@ document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e
 (async()=>{if(LK){$('back').hidden=true;$('gatet').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}
   $('lc').hidden=false;$('lst').innerHTML='<p class="note">جارٍ التحميل…</p>';
   const r=await gs({a:'ad_car'}).catch(()=>({}));if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
-  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;CFG=r.cfg||{};KEY=r.key||'';
+  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;CFG=r.cfg||{};CARS=CFG.cars||[];pickCar();KEY=r.key||'';
   if(!LK){$('lnk').hidden=false;$('cfgb').hidden=false}drawList();
-  if(!LK&&!Object.keys(CFG).length)setTimeout(()=>$('cfgb').click(),300)})();
+  if(!LK&&!CARS.length)setTimeout(()=>$('cfgb').click(),300)})();
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{const B=location.origin+location.pathname.replace(/[^/]*$/,''),mf={name:'حركة السيارة',short_name:'السيارة',id:location.pathname+(location.hash?'?l':''),start_url:location.href,scope:B,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f5f6',theme_color:'#145535',icons:[{src:B+'icon-car-192.png',sizes:'192x192',type:'image/png'},{src:B+'icon-car-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};$('mfl').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
