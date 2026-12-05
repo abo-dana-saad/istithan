@@ -156,7 +156,7 @@ body.repon{padding-bottom:0;background:#e9eef0}
 .tile .ti{font-size:2.1rem;line-height:1}.tile b{font-size:1.15rem;color:var(--pri)}.tile small{color:var(--mut);font-size:.82rem;line-height:1.5;min-height:2.4em}.tile small .bad-t{color:var(--ex);font-weight:700}
 .tile.soon{opacity:.55;cursor:default;border-top-color:var(--bd)}.tile.soon:hover{transform:none;box-shadow:var(--sh)}
 .hms{display:flex;gap:10px;justify-content:center;margin-top:14px}.hms .btn{flex:1;max-width:220px}
-.bkbar[hidden]{display:none!important}.bkbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 8px;box-shadow:var(--sh)}.bkbar b{color:var(--pri)}
+.bkbar[hidden]{display:none!important}@media(min-width:900px){body.tabson main{margin-top:0}}.bkbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 8px;box-shadow:var(--sh)}.bkbar b{color:var(--pri)}
 @media(min-width:900px){.hmt{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:180px}}
 .sg.s0{background:var(--t1)}.sg.s1{background:var(--t2)}.sg.s2{background:#9aa7ab}
 .brow .vl{font-size:.82rem;font-weight:700}.brow .vl small{display:block;font-weight:500;color:var(--mut);font-size:.7rem}
@@ -561,7 +561,7 @@ function render(){
   const pend=D.recs.filter(r=>r.st===PEND).length;$('pbdg').hidden=!pend;$('pbdg').textContent=pend;
   $('sub').textContent=`${D.emps.filter(e=>e.a).length} موظف · ${D.depts.length} إدارات · بانتظار الاعتماد: ${pend}`;
   document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-'+PAGE);
-  $('tabs').style.display=['req','log','stat'].includes(PAGE)?'':'none';$('bkbar').hidden=PAGE==='home';$('bkt').textContent=PTITLE[PAGE]||'';
+  {const tn=['req','log','stat'].includes(PAGE);$('tabs').style.display=tn?'':'none';document.body.classList.toggle('tabson',tn)}$('bkbar').hidden=PAGE==='home';$('bkt').textContent=PTITLE[PAGE]||'';
   ({home:drawHome,req:drawReq,log:drawLog,stat:drawStat,ded:drawDed,org:drawOrg,set:drawSet})[PAGE]();
 }
 /* ---------- org chart: own data in sheet «الهيكل», independent of other apps ---------- */
