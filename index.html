@@ -147,6 +147,8 @@ body.repon{padding-bottom:0;background:#e9eef0}
 .lgd{gap:12px;font-size:.8rem;color:var(--mut);margin-bottom:8px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
 .esum{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:var(--zebra)}.esum small{color:var(--mut)}
 .esm{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}.esm span{border:1px solid var(--bd);border-radius:8px;background:var(--card);text-align:center;padding:2px}.esm span small{display:block;font-size:.62rem}.esm span.on b{color:var(--pri)}.esm span.ov{border-color:var(--ex)}.esm span.ov b{color:var(--ex)}
+.oqb{position:sticky;top:0;z-index:30;background:#3b4a50;color:#fff;text-align:center;font-size:.85rem;padding:6px 10px;font-weight:700}.oqb.q{background:var(--pe)}
+.chip.c-q{background:var(--peb);color:var(--pe)}
 .sg.s0{background:var(--t1)}.sg.s1{background:var(--t2)}.sg.s2{background:#9aa7ab}
 .brow .vl{font-size:.82rem;font-weight:700}.brow .vl small{display:block;font-weight:500;color:var(--mut);font-size:.7rem}
 .rlg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;margin:2px 0 8px}.rlg span{display:inline-flex;gap:5px;align-items:center}.rlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
@@ -282,6 +284,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
 </nav>
 
+<div class="oqb" id="oqb" hidden></div>
 <main>
 <div id="gate" class="card empty" hidden>
   <h2 style="justify-content:center">رصد الاستئذان</h2>
@@ -502,14 +505,32 @@ let AK=ls.get(AKK),SK=null,MODE='none';
   MODE=SK?'sv':AK?'admin':'none'})();
 addEventListener('hashchange',()=>{if(/^#(admin|s)-/.test(location.hash))location.reload()});
 
+/* ===== offline queue ===== */
+const OQK='istithan-oq';let OQF=0;
+const oqGet=()=>{try{return JSON.parse(ls.get(OQK)||'[]')}catch(e){return[]}},oqSet=L=>{ls.set(OQK,JSON.stringify(L));oqUI()};
+const isNet=e=>e&&(e.name==='TypeError'||e.name==='AbortError');
+function oqUI(){const b=$('oqb');if(!b)return;const n=oqGet().filter(x=>x.m===MODE).length,off=!navigator.onLine;
+  b.hidden=!n&&!off;b.classList.toggle('q',!!n);b.textContent=n?`⏳ ${n===1?'تسجيل واحد':n===2?'تسجيلان':n+' تسجيلات'} بانتظار الإرسال — يُرسل تلقائيًا عند عودة الاتصال`:'📴 لا يوجد اتصال — تُعرض آخر بيانات محفوظة'}
+function oqAdd(x){x.qid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);x.m=MODE;const L=oqGet();L.push(x);oqSet(L);return x.qid}
+async function oqFlush(){if(OQF||!navigator.onLine)return;const L=oqGet().filter(x=>x.m===MODE);if(!L.length){oqUI();return}OQF=1;let sent=0;const bad=[];
+  try{for(const x of L){let r;try{r=await gs(x.a==='ad_add'?{a:x.a,ak:AK,n:x.n,d:x.d,ty:x.ty}:{a:x.a,k:SK,n:x.n,d:x.d,ty:x.ty})}catch(e){break}
+    if(r.ok||r.err==='dup')sent++;else bad.push(`${x.n}: ${ERR[r.err]||errT(r)}`);oqSet(oqGet().filter(z=>z.qid!==x.qid))}}finally{OQF=0}
+  if(sent||bad.length){if(MODE==='sv')await loadSv();else await load(true);
+    if(bad.length)toast(`لم يُقبل ${bad.length===1?'تسجيل':bad.length+' تسجيلات'} عند الإرسال — ${bad.join(' · ')}`,9000);else toast(`✓ أُرسل ${sent===1?'التسجيل المحفوظ':sent+' تسجيلات محفوظة'} بعد عودة الاتصال`,4000)}
+  oqUI()}
+addEventListener('online',()=>{oqUI();setTimeout(oqFlush,800)});addEventListener('offline',oqUI);
+setInterval(()=>{if(oqGet().length)oqFlush()},45000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 /* ================= ADMIN ================= */
 let D=null,PAGE='req',YEAR=null,QD=null,QT=0;
 const Y0=2027,curY=t=>String(Math.max(Y0,+String(t||ymd(new Date())).slice(0,4))),nowY=t=>String(t||ymd(new Date())).slice(0,4);
 try{D=JSON.parse(ls.get(CK)||'null')}catch(e){}
 const today=()=>D&&D.today||ymd(new Date());
 async function load(quiet){try{const r=await gs({a:'ad_get',ak:AK,year:YEAR||nowY(today())});if(r.err){toast(errT(r),5000);if(r.err==='auth')$('gate').hidden=false;return false}
-    D=r;ls.set(CK,JSON.stringify(D));if(!YEAR)YEAR=nowY(D.today);if(!QD)QD=D.today;render();return true}
-  catch(e){if(!quiet)toast('لا يوجد اتصال، تُعرض آخر بيانات محفوظة',4000);render();return false}}
+    D=r;oqMerge();ls.set(CK,JSON.stringify(D));if(!YEAR)YEAR=nowY(D.today);if(!QD)QD=D.today;render();oqUI();if(oqGet().length)setTimeout(oqFlush,300);return true}
+  catch(e){if(D){const t=ymd(new Date());if(t>D.today)D.today=t}if(!quiet)toast('لا يوجد اتصال، تُعرض آخر بيانات محفوظة',4000);render();oqUI();return false}}
+function oqMerge(){if(!D)return;oqGet().filter(x=>x.a==='ad_add').forEach(x=>{if(!D.recs.some(r=>r.id==='q_'+x.qid))D.recs.push({id:'q_'+x.qid,d:x.d,n:x.n,dep:empOf(x.n)?.d||'',st:OK,by:'الإدارة',t:'',at:'',ty:x.ty,q:1})})}
 const deptsN=()=>(D?.depts||[]).map(x=>x.name);
 const DCOL=['#0f4c5c','#6b3fa0','#c2610c','#1b7a4c','#b2352e','#2b6cb0','#8e44ad','#9a6b00','#d63384','#3d5a80','#5f7067','#6f42c1','#0d9488','#a16207','#be123c','#1e3a8a'];
 const dcol=d=>{const i=deptsN().indexOf(d);return i<0?'#8a8a9a':DCOL[i%DCOL.length]};
@@ -633,7 +654,8 @@ $('qres').addEventListener('click',async e=>{const b=e.target.closest('[data-qa]
   const ex=D.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO&&tyI(r.ty)===QT),ot=D.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO&&tyI(r.ty)!==QT);
   if(ot){toast(`${n} مسجّل له ${ot.ty||TYPES[0]} (${ot.st}) في هذا اليوم، ولا يُقبل أكثر من استئذان واحد في اليوم`,5000);b.disabled=false;return}
   if(ex){if(ex.st===PEND){await setSt([ex.id],OK);toast(`اعتُمد استئذان ${n}`)}else toast(`${n} مسجّل له ${ty} معتمد في هذا اليوم`);b.disabled=false;return}
-  const r=await gs({a:'ad_add',ak:AK,n,d,ty}).catch(()=>({}));b.disabled=false;
+  let r;try{r=await gs({a:'ad_add',ak:AK,n,d,ty})}catch(er){r=isNet(er)?{net:1}:{}}b.disabled=false;
+  if(r.net){oqAdd({a:'ad_add',n,d,ty});oqMerge();ls.set(CK,JSON.stringify(D));$('qs').value='';render();oqUI();toast(`⏳ لا يوجد اتصال: حُفظ ${ty} لـ ${n} وسيُرسل تلقائيًا عند عودة الاتصال`,4500);return}
   if(!r.ok){toast(errT(r),4000);return}D.recs.push(r.rec);ls.set(CK,JSON.stringify(D));$('qs').value='';render();
   toast(`✓ ${ty}: ${n} — ${fmtD(d)} (${hj(d)})`,3000,async()=>{const x=await gs({a:'ad_del',ak:AK,id:r.rec.id}).catch(()=>({}));if(x.ok){D.recs=D.recs.filter(z=>z.id!==r.rec.id);render();toast('أُلغي التسجيل')}})});
 async function setSt(ids,st){const r=await gs({a:'ad_status',ak:AK,ids,st}).catch(()=>({}));if(!r.ok){toast(errT(r));return false}
@@ -655,14 +677,14 @@ function drawLog(){
   const c=s=>R.filter(r=>r.st===s).length,ct=i=>R.filter(r=>tyI(r.ty)===i).length;const nm=[...new Set(R.map(r=>r.n))];let es='';if(q&&nm.length===1){const A1=R.filter(r=>r.st===OK),mm=Array(12).fill(0);A1.forEach(r=>mm[+r.d.slice(5,7)-1]++);es=`<div class="esum"><b>${esc(nm[0])}</b> <small>${esc(empOf(nm[0])?.d||R[0].dep)}</small><div class="esm">${mm.map((v,i)=>`<span class="${v?'on':''}${D.limit&&v>+D.limit?' ov':''}" title="${MON[i]}"><small>${MON[i]}</small><b>${v||'·'}</b></span>`).join('')}</div></div>`}
   $('lsum').innerHTML=(q?'<span class="chip c-n">🔎 البحث يشمل كل '+YEAR+'</span> ':'')+`العدد: <b>${R.length}</b> (حضور متأخر ${ct(0)} · خروج مبكر ${ct(1)}) · معتمد ${c(OK)} · معلق ${c(PEND)} · مرفوض ${c(NO)}`;
   let h='',last='';R.slice(0,400).forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${hj(r.d,'dmy')}</small></div>`}
-    h+=`<div class="it ${r.st===OK?'ok':r.st===PEND?'pe':'no'}"><div><b>${esc(r.n)} ${tyChip(r)}</b><small>${esc(r.dep)} · ${esc(r.by)}</small></div><div class="row"><span class="chip ${stc(r.st)}">${r.st}</span>${r.st!==OK?`<button class="btn ok sm" data-lok="${r.id}">✓</button>`:''}<button class="btn gh sm" data-ldel="${r.id}" title="حذف">🗑</button></div></div>`});
+    h+=`<div class="it ${r.st===OK?'ok':r.st===PEND?'pe':'no'}"><div><b>${esc(r.n)} ${tyChip(r)}${r.q?' <span class="chip c-q">⏳ بانتظار الإرسال</span>':''}</b><small>${esc(r.dep)} · ${esc(r.by)}</small></div><div class="row"><span class="chip ${stc(r.st)}">${r.st}</span>${r.st!==OK?`<button class="btn ok sm" data-lok="${r.id}">✓</button>`:''}<button class="btn gh sm" data-ldel="${r.id}" title="حذف">🗑</button></div></div>`});
   $('llist').innerHTML=es+(h||'<p class="note">لا توجد سجلات.</p>');
 }
 ['lm','ld','lst','lty'].forEach(i=>$(i).addEventListener('change',drawLog));$('lq').addEventListener('input',drawLog);
 $('llist').addEventListener('click',async e=>{const b=e.target.closest('[data-lok],[data-ldel]');if(!b)return;
   if(b.dataset.lok){await setSt([b.dataset.lok],OK);toast('✓ اعتُمد');return}
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='حذف؟';return}
-  const id=b.dataset.ldel,r=await gs({a:'ad_del',ak:AK,id}).catch(()=>({}));if(!r.ok){toast(errT(r));return}D.recs=D.recs.filter(x=>x.id!==id);render();toast('حُذف السجل')});
+  const id=b.dataset.ldel;if(id.startsWith('q_')){oqSet(oqGet().filter(x=>'q_'+x.qid!==id));D.recs=D.recs.filter(x=>x.id!==id);ls.set(CK,JSON.stringify(D));render();toast('أُلغي التسجيل المحفوظ');return}const r=await gs({a:'ad_del',ak:AK,id}).catch(()=>({}));if(!r.ok){toast(errT(r));return}D.recs=D.recs.filter(x=>x.id!==id);render();toast('حُذف السجل')});
 
 /* stats */
 const oldRecs=()=>{const o=[];(D.old||[]).forEach(x=>{for(let i=0;i<x.c;i++)o.push({n:x.n,dep:x.d,d:`${YEAR}-${String(x.mo).padStart(2,'0')}-01`,st:OK,ty:OLDT,old:1})});return o};
@@ -1227,7 +1249,11 @@ $('xls').addEventListener('click',()=>exportXlsx().catch(e=>{console.error(e);to
 
 /* ================= SUPERVISOR ================= */
 const SV={dept:'',sup:'',emps:[],recs:[],today:'',limit:0,err:'',done:'',cell:null,fe:'',ft:'',fd:'',wDone:null};
-async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SV.err=ERR[r.err]||'تعذّر التحميل'}else{Object.assign(SV,r,{err:''})}}catch(e){SV.err='لا يوجد اتصال بالإنترنت، أعد المحاولة.'}renderSv();if(SV.cell)drawCell()}
+const SVC='istithan-svc';
+function svMerge(){oqGet().filter(x=>x.a==='sv_add').forEach(x=>{if(!SV.recs.some(r=>r.id==='q_'+x.qid))SV.recs.push({id:'q_'+x.qid,d:x.d,n:x.n,dep:SV.dept,st:PEND,by:SV.sup,t:'',at:'',ty:x.ty,q:1})})}
+async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SV.err=ERR[r.err]||'تعذّر التحميل'}else{Object.assign(SV,r,{err:''});try{ls.set(SVC,JSON.stringify({k:SK,v:r}))}catch(e){}svMerge();if(oqGet().length)setTimeout(oqFlush,300)}}
+  catch(e){let c=null;try{c=JSON.parse(ls.get(SVC)||'null')}catch(x){}if(c&&c.k===SK){Object.assign(SV,c.v,{err:''});const t=ymd(new Date());if(t>SV.today)SV.today=t;svMerge()}else SV.err='لا يوجد اتصال بالإنترنت، أعد المحاولة.'}
+  renderSv();oqUI();if(SV.cell)drawCell()}
 const svAny=(n,d)=>SV.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO);
 const svMonth=(n,m)=>SV.recs.filter(r=>r.n===n&&r.st!==NO&&r.d.slice(0,7)===m).length;
 const fmtOpen=v=>v?`${fmtD(v.slice(0,10))} الساعة ${v.slice(11,16)}`:'';
@@ -1269,7 +1295,7 @@ function drawCell(){const r=SV.recs.find(x=>x.id===SV.cell);if(!r){$('cdlg').cla
     :`<button data-t="${tyI(r.ty)}" class="on" disabled>${r.st===OK?'معتمد من الإدارة':'رُفض من الإدارة'}<small>${r.st===OK?'لا يمكن إلغاؤه إلا من الإدارة':'يمكنك تسجيل استئذان جديد لهذا اليوم إن لزم'}</small></button>`;
   $('cdlg').classList.add('on')}
 $('cbt').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;b.disabled=true;
-  const id=b.dataset.id,r=await gs({a:'sv_del',k:SK,id}).catch(()=>({}));if(!r.ok){b.disabled=false;toast(ERR[r.err]||'تعذّر الإلغاء');if(r.err==='decided')loadSv();return}
+  const id=b.dataset.id;if(id.startsWith('q_')){oqSet(oqGet().filter(x=>'q_'+x.qid!==id));SV.recs=SV.recs.filter(z=>z.id!==id);$('cdlg').classList.remove('on');SV.cell=null;renderSv();toast('أُلغي التسجيل المحفوظ');return}const r=await gs({a:'sv_del',k:SK,id}).catch(()=>({}));if(!r.ok){b.disabled=false;toast(ERR[r.err]||'تعذّر الإلغاء');if(r.err==='decided')loadSv();return}
   SV.recs=SV.recs.filter(z=>z.id!==id);$('cdlg').classList.remove('on');SV.cell=null;renderSv();toast('أُلغي التسجيل')});
 $('cok').addEventListener('click',()=>{$('cdlg').classList.remove('on');SV.cell=null});
 document.addEventListener('change',e=>{if(MODE!=='sv')return;if(e.target.id==='sve')SV.fe=e.target.value;if(e.target.id==='svt')SV.ft=e.target.value;if(e.target.id==='svdd'){SV.fd=e.target.value;if(SV.open)renderSv()}});
@@ -1278,7 +1304,8 @@ document.addEventListener('click',async e=>{if(MODE!=='sv')return;if(e.target.id
   if(e.target.id==='svadd'){const n=SV.fe,t=SV.ft,d=SV.fd;
     if(!n){toast('اختر الموظف أولًا');return}if(t===''){toast('اختر نوع الاستئذان');return}if(!d){toast('اختر اليوم');return}
     const ex=svAny(n,d);if(ex){toast(tyI(ex.ty)===+t?ERR.dup:ERR.dup1,4500);return}
-    const b=e.target;b.disabled=true;b.textContent='جارٍ التسجيل…';const r=await gs({a:'sv_add',k:SK,n,d,ty:TYPES[+t]}).catch(()=>({}));b.disabled=false;b.textContent='تم';
+    const b=e.target;b.disabled=true;b.textContent='جارٍ التسجيل…';let r;try{r=await gs({a:'sv_add',k:SK,n,d,ty:TYPES[+t]})}catch(er){r=isNet(er)?{net:1}:{}}b.disabled=false;b.textContent='تم';
+    if(r.net){oqAdd({a:'sv_add',n,d,ty:TYPES[+t]});svMerge();SV.fe='';SV.ft='';renderSv();oqUI();toast(`⏳ لا يوجد اتصال: حُفظ ${TYPES[+t]} لـ ${n} وسيُرسل تلقائيًا عند عودة الاتصال`,4500);return}
     if(!r.ok){toast(ERR[r.err]||'لم يُسجَّل، تأكد من الاتصال',4500);return}
     SV.recs.push(r.rec);SV.fe='';SV.ft='';const c=svMonth(n,d.slice(0,7)),lim=+SV.limit||0;renderSv();
     toast(`✓ سُجّل ${TYPES[+t]} لـ ${n} — ${fmtD(d)}${lim&&c>lim?` · ⚠ تجاوز الحد الشهري (${c} من ${lim})`:''}`,4000);return}
