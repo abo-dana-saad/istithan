@@ -33,7 +33,7 @@ button,input,select{font:inherit}
 .hin{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hin h1{margin:0;font-size:1.35rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
 .hb{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
-.hin{flex-direction:column;text-align:center;gap:6px}.hin h1,.hin p{text-align:center}.htl{color:#fff;text-decoration:none;font-weight:700;font-size:1.35rem;line-height:1.3}.htl::before{content:'→ ';opacity:.75;font-weight:400}.hin .hb{margin:4px auto 0;justify-content:center}
+.hin.hc3{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}.hc3 .hb{margin:0;justify-content:flex-start}.hct{text-align:center;min-width:0;max-width:62vw}.hc3 .pill{white-space:nowrap}.hct h1,.hct p{text-align:center}@media(max-width:560px){.hc3 .pill{padding:5px 10px;font-size:.78rem}.hc3 #inst{display:none}.hct p{font-size:.78rem}}
 .pill{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;cursor:pointer}
 .pill[hidden]{display:none}
 main{max-width:1000px;margin:-38px auto 0;padding:0 12px 20px;position:relative}
@@ -283,9 +283,10 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 </style>
 </head>
 <body>
-<header class="hero"><div class="hin">
-  <div style="text-align:center"><h1 id="apnm">رصد الاستئذان</h1><p id="sub">&nbsp;</p></div>
+<header class="hero"><div class="hin hc3">
   <div class="hb"><a class="pill" id="mhl" href="mh.html" hidden style="text-decoration:none">📋 المحاضر</a><button class="pill" id="refr" hidden>↻ تحديث</button><button class="pill" id="inst" hidden>تثبيت التطبيق</button></div>
+  <div class="hct"><h1 id="apnm">رصد الاستئذان</h1><p id="sub">&nbsp;</p></div>
+  <div></div>
 </div></header>
 
 <nav class="tabs" id="tabs" style="display:none">
