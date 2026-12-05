@@ -386,6 +386,13 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
     <p class="note">يُنبَّه المشرف وتُميَّز الأرقام عند تجاوز هذا العدد في الشهر. اكتب 0 لإيقاف التنبيه.</p>
   </div>
   <div class="card">
+    <h2>النسخ الاحتياطي والملخص الأسبوعي</h2>
+    <p class="note">تُحفظ نسخة كاملة من الجدول كل سبت ليلًا في مجلد «نسخ راصد» في درايف (ويُحتفظ بآخر 12 نسخة)، ويصل ملخص الأسبوع إلى البريد المحدد كل أحد بين الساعة 2 و3 ظهرًا.</p>
+    <div class="row"><input id="amail" type="email" dir="ltr" placeholder="name@example.com" style="flex:1;min-width:200px;max-width:340px"><button class="btn sm" id="amsave">حفظ البريد</button><button class="btn gh sm" id="amtest">إرسال ملخص تجريبي الآن</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn gh sm" id="abk">نسخة احتياطية الآن</button><a id="abkl" class="btn gh sm" target="_blank" rel="noopener" hidden>📁 فتح مجلد النسخ</a></div>
+    <p class="note" id="ainfo">…</p>
+  </div>
+  <div class="card">
     <h2>رابط الإدارة</h2>
     <p class="note">افتحه في جوالك أو أي جهاز آخر لك. <b class="bad-t">لا ترسله لأحد</b>؛ لأنه يمنح جميع الصلاحيات.</p>
     <div class="row"><button class="btn gh sm" id="admsh">إرسال رابط الإدارة لنفسي</button><button class="btn dn sm" id="unlink">إيقاف الربط في هذا الجهاز</button></div>
@@ -1027,7 +1034,18 @@ $('esgf').addEventListener('change',async()=>{const f=$('esgf').files[0];$('esgf
 $('emg').addEventListener('input',()=>{const v=norm($('emg').value);v?ls.set('ist-mgr-'+EC.dep,v):ls.del('ist-mgr-'+EC.dep);drawEC()});
 /* settings */
 let DI=null,EI=null;
+let AUTOL=0;
+function autoUI(r){if(!r||!r.ok){$('ainfo').textContent=errT(r||{});return}
+  if(document.activeElement!==$('amail'))$('amail').value=r.mail||'';$('abkl').hidden=!r.bk_url;if(r.bk_url)$('abkl').href=r.bk_url;
+  const f=t=>t?fmtD(t.slice(0,10))+' '+t.slice(11):'لم تُرسل بعد';
+  $('ainfo').innerHTML=`آخر نسخة احتياطية: <b>${r.last_bk?f(r.last_bk):'لا توجد بعد'}</b> · آخر ملخص: <b>${f(r.last_mail)}</b>`+(!r.mail?'<br><span class="bad-t">لم يُحدَّد بريد؛ فلن يُرسل الملخص.</span>':'')+(!(r.auto_bk&&r.auto_mail)?'<br><span class="bad-t">⚠ التشغيل التلقائي غير مفعّل بعد.</span>':'<br><span class="ok-t">✓ التشغيل التلقائي مفعّل.</span>')}
+async function autoCall(o,b,msg){if(b){b.disabled=true}const r=await gs({a:'ad_auto',ak:AK,...o},60000).catch(()=>({}));if(b)b.disabled=false;
+  if(r.err==='mail'){toast(o.test?'احفظ بريدًا صحيحًا أولًا':'البريد غير صحيح',4000);return}if(!r.ok){toast(errT(r),5000);return}autoUI(r);if(msg)toast(msg,3500)}
+$('amsave').addEventListener('click',()=>autoCall({mail:$('amail').value.trim()},$('amsave'),$('amail').value.trim()?'✓ حُفظ البريد':'أُوقف الملخص (لا يوجد بريد)'));
+$('amtest').addEventListener('click',()=>autoCall({test:1},$('amtest'),'✓ أُرسل الملخص؛ تفقّد بريدك'));
+$('abk').addEventListener('click',()=>{$('abk').textContent='جارٍ النسخ…';autoCall({bk:1},$('abk'),'✓ حُفظت نسخة احتياطية في درايف').finally(()=>$('abk').textContent='نسخة احتياطية الآن')});
 function drawSet(){
+  if(!AUTOL){AUTOL=1;autoCall({},null)}
   $('dlist').innerHTML=D.depts.map((d,i)=>{const n=D.emps.filter(e=>e.d===d.name&&e.a).length;return`<div class="it dd" style="border-inline-start:6px solid ${dcol(d.name)};background:color-mix(in srgb,${dcol(d.name)} 6%,#fff)"><div><b style="display:flex;align-items:center;gap:6px"><span class="dot" style="background:${dcol(d.name)}"></span>${esc(d.name)}</b><small>${d.sup?'المشرف: '+esc(d.sup)+' · ':''}${n} موظف · آخر دخول: ${d.seen||'لم يفتح'}</small>${d.open?`<small style="display:block;color:var(--t1);font-weight:700">🔓 الأيام السابقة مفتوحة للمشرف حتى ${esc(fmtOpen(d.open))}</small>`:''}</div>
     <div class="row"><button class="btn sm" data-dsh="${i}">إرسال الرابط</button><button class="btn ${d.open?'':'gh'} sm" data-dul="${i}" title="${d.open?'قفل الأيام السابقة':'فتح الأيام السابقة للمشرف يومين'}">${d.open?'🔒 قفل':'🔓 فتح الأيام السابقة'}</button><button class="btn gh sm" data-dcp="${i}" title="نسخ">⧉</button><button class="btn gh sm" data-drl="${i}" title="تغيير الرابط">↻</button><button class="btn gh sm" data-ded="${i}" title="تعديل">✎</button></div></div>`}).join('')||'<p class="note">لا توجد إدارات. أضف إدارة أو استورد الأسماء من ملف الاستئذان.</p>';
   const q=norm($('eq').value);let h='';
