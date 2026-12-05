@@ -136,6 +136,17 @@ body.repon{padding-bottom:0;background:#e9eef0}
 .brow .nm{font-size:.82rem;font-weight:600;line-height:1.25}
 .btr{display:flex;height:22px;background:#f1f4f5;border-radius:4px;overflow:hidden}
 .sg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;overflow:hidden;white-space:nowrap}
+.mcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mc{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;background:var(--card);cursor:pointer}.mc.big{cursor:default}
+.mc h3{margin:0 0 6px;font-size:.92rem;display:flex;justify-content:space-between;gap:6px}.mc h3 small{color:var(--mut);font-weight:400}
+.mcb{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;height:80px;border-bottom:1px solid var(--bd);padding-top:14px}.mc.big .mcb{height:230px;gap:8px}
+.mcc{display:flex;flex-direction:column-reverse;height:100%}.mcc i{display:block;width:100%;flex:none}.mcc i:last-of-type{border-radius:3px 3px 0 0}
+.mcc b{font-size:.62rem;text-align:center;line-height:1.3;color:var(--tx)}.mc.big .mcc b{font-size:.8rem}.mcc.fut{opacity:.35}
+.mcc i.s0,.lgd i.s0{background:var(--t1)}.mcc i.s1,.lgd i.s1{background:var(--t2)}.mcc i.s2,.lgd i.s2{background:#9aa7ab}
+.mcl{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:.6rem;color:var(--mut);text-align:center;margin-top:2px}.mc.big .mcl{gap:8px;font-size:.7rem}
+.lgd{gap:12px;font-size:.8rem;color:var(--mut);margin-bottom:8px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
+.esum{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:var(--zebra)}.esum small{color:var(--mut)}
+.esm{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}.esm span{border:1px solid var(--bd);border-radius:8px;background:var(--card);text-align:center;padding:2px}.esm span small{display:block;font-size:.62rem}.esm span.on b{color:var(--pri)}.esm span.ov{border-color:var(--ex)}.esm span.ov b{color:var(--ex)}
 .sg.s0{background:var(--t1)}.sg.s1{background:var(--t2)}.sg.s2{background:#9aa7ab}
 .brow .vl{font-size:.82rem;font-weight:700}.brow .vl small{display:block;font-weight:500;color:var(--mut);font-size:.7rem}
 .rlg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;margin:2px 0 8px}.rlg span{display:inline-flex;gap:5px;align-items:center}.rlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
@@ -316,6 +327,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
     <div class="kp" id="kpis"></div>
   </div>
   <div class="card"><h2>حسب الإدارة والشهر</h2><div class="tw"><table id="tdm"></table></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">الرسم الشهري للإدارات</h2><select id="mcd" style="width:auto"></select></div><div class="row lgd"><span><i class="s0"></i>حضور متأخر</span><span><i class="s1"></i>خروج مبكر</span><span><i class="s2"></i>من الملف السابق</span></div><div id="mch"></div></div>
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">الأكثر استئذانًا</h2><button class="btn gh sm" id="topx">⬇ تصدير القائمة</button></div>
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px"><div class="msel" id="tp"></div><select id="tdp"></select><select id="tty"><option value="">كل الأنواع</option><option value="1">خروج مبكر</option><option value="0">حضور متأخر</option></select></div>
     <div id="tops"></div></div>
@@ -451,6 +463,8 @@ const GS='https://script.google.com/macros/s/AKfycbylw466wQSqacy5l8wpF-7N5HabOyy
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
+const fold=s=>norm(s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const nmHas=(n,q)=>!q||fold(n).includes(fold(q));
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const PEND='معلق',OK='معتمد',NO='مرفوض',TYPES=['حضور متأخر','خروج مبكر'],TSH=['تأخر','خروج'];
@@ -594,7 +608,7 @@ function drawReq(){
   dateChips($('qdates'),QD,d=>{QD=d;drawReq()});$('qd').value=QD;$('qdh').textContent=`${fmtD(QD)} ${QD.slice(0,4)} · ${hj(QD,'dmy')}`;
   document.querySelectorAll('#qty button').forEach(b=>b.classList.toggle('on',+b.dataset.t===QT));
   const q=norm($('qs').value),has=new Map();D.recs.filter(r=>r.d===QD&&r.st!==NO&&tyI(r.ty)===QT).forEach(r=>has.set(r.n,r));
-  const list=D.emps.filter(e=>e.a&&(!q||e.n.includes(q))).slice(0,q?40:0);
+  const list=D.emps.filter(e=>e.a&&nmHas(e.n,q)).slice(0,q?40:0);
   $('qres').innerHTML=q?(list.map(e=>{const r=has.get(e.n);return`<button class="emp${r?' has'+(r.st===PEND?' pe':''):''}" data-qa="${esc(e.n)}"><b>${esc(e.n)}</b><small>${esc(e.d)}${r?` · ${TSH[QT]}: ${r.st}`:''}</small></button>`}).join('')||'<p class="note">لا يوجد موظف بهذا الاسم.</p>'):'';
   const PA=D.recs.filter(r=>r.st===PEND),pd=$('pdep').value,pc=d=>PA.filter(r=>r.dep===d).length;
   const pdeps=[...new Set([...deptsN(),...PA.map(r=>r.dep)])];
@@ -630,11 +644,12 @@ function drawLog(){
   fillSel($('lm'),months.reverse(),'كل السنة',$('lm').value===''&&$('lm').dataset.init?'':m);$('lm').dataset.init=1;
   fillSel($('ld'),deptsN().map(x=>[x,x]),'كل الإدارات',$('ld').value);
   const fm=$('lm').value,fd=$('ld').value,fs=$('lst').value,ft=$('lty').value,q=norm($('lq').value);
-  const R=D.recs.filter(r=>r.d.slice(0,4)===YEAR&&(!fm||r.d.slice(0,7)===fm)&&(!fd||r.dep===fd)&&(!fs||r.st===fs)&&(!ft||(r.ty||TYPES[0])===ft)&&(!q||r.n.includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||a.n.localeCompare(b.n));
-  const c=s=>R.filter(r=>r.st===s).length,ct=i=>R.filter(r=>tyI(r.ty)===i).length;$('lsum').innerHTML=`العدد: <b>${R.length}</b> (حضور متأخر ${ct(0)} · خروج مبكر ${ct(1)}) · معتمد ${c(OK)} · معلق ${c(PEND)} · مرفوض ${c(NO)}`;
+  const R=D.recs.filter(r=>r.d.slice(0,4)===YEAR&&(q||!fm||r.d.slice(0,7)===fm)&&(!fd||r.dep===fd)&&(!fs||r.st===fs)&&(!ft||(r.ty||TYPES[0])===ft)&&nmHas(r.n,q)).sort((a,b)=>b.d.localeCompare(a.d)||a.n.localeCompare(b.n));
+  const c=s=>R.filter(r=>r.st===s).length,ct=i=>R.filter(r=>tyI(r.ty)===i).length;const nm=[...new Set(R.map(r=>r.n))];let es='';if(q&&nm.length===1){const A1=R.filter(r=>r.st===OK),mm=Array(12).fill(0);A1.forEach(r=>mm[+r.d.slice(5,7)-1]++);es=`<div class="esum"><b>${esc(nm[0])}</b> <small>${esc(empOf(nm[0])?.d||R[0].dep)}</small><div class="esm">${mm.map((v,i)=>`<span class="${v?'on':''}${D.limit&&v>+D.limit?' ov':''}" title="${MON[i]}"><small>${MON[i]}</small><b>${v||'·'}</b></span>`).join('')}</div></div>`}
+  $('lsum').innerHTML=(q?'<span class="chip c-n">🔎 البحث يشمل كل '+YEAR+'</span> ':'')+`العدد: <b>${R.length}</b> (حضور متأخر ${ct(0)} · خروج مبكر ${ct(1)}) · معتمد ${c(OK)} · معلق ${c(PEND)} · مرفوض ${c(NO)}`;
   let h='',last='';R.slice(0,400).forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${hj(r.d,'dmy')}</small></div>`}
     h+=`<div class="it ${r.st===OK?'ok':r.st===PEND?'pe':'no'}"><div><b>${esc(r.n)} ${tyChip(r)}</b><small>${esc(r.dep)} · ${esc(r.by)}</small></div><div class="row"><span class="chip ${stc(r.st)}">${r.st}</span>${r.st!==OK?`<button class="btn ok sm" data-lok="${r.id}">✓</button>`:''}<button class="btn gh sm" data-ldel="${r.id}" title="حذف">🗑</button></div></div>`});
-  $('llist').innerHTML=h||'<p class="note">لا توجد سجلات.</p>';
+  $('llist').innerHTML=es+(h||'<p class="note">لا توجد سجلات.</p>');
 }
 ['lm','ld','lst','lty'].forEach(i=>$(i).addEventListener('change',drawLog));$('lq').addEventListener('input',drawLog);
 $('llist').addEventListener('click',async e=>{const b=e.target.closest('[data-lok],[data-ldel]');if(!b)return;
@@ -655,12 +670,24 @@ function drawStat(){
   const thisM=A.filter(r=>r.d.slice(0,7)===mNow).length,pend=D.recs.filter(r=>r.st===PEND).length,lastM=+D.today.slice(5,7);
   $('kpis').innerHTML=`<div><b>${A.length}</b><small>معتمد في ${YEAR}</small></div><div><b>${YEAR===D.today.slice(0,4)?thisM:'—'}</b><small>هذا الشهر</small></div><div><b>${A.filter(r=>tyI(r.ty)===0).length}</b><small>حضور متأخر</small></div><div><b>${A.filter(r=>tyI(r.ty)===1).length}</b><small>خروج مبكر</small></div>${OC?`<div><b>${OC}</b><small>من الملف السابق</small></div>`:''}<div><b>${pend}</b><small>بانتظار الاعتماد</small></div><div><b>${(A.length/(YEAR===D.today.slice(0,4)?lastM:12)).toFixed(1)}</b><small>متوسط الشهر</small></div>`;
   $('tdm').innerHTML=`<thead><tr><th>الإدارة</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${allDeps.map(d=>{const a=byDM[d]||Array(12).fill(0);return`<tr><td class="l"><b>${esc(d)}</b></td>${a.map(v=>`<td>${v||''}</td>`).join('')}<td><b>${a.reduce((x,y)=>x+y,0)}</b></td></tr>`}).join('')}<tr class="tot"><td class="l">المجموع</td>${tot.map(v=>`<td>${v||''}</td>`).join('')}<td>${A.length}</td></tr></tbody>`;
-  drawTops(A,allDeps,lim);
+  drawTops(A,allDeps,lim);drawMC(A,allDeps);
   const cm={};D.recs.filter(r=>r.st===OK&&r.d.slice(0,7)===mNow).forEach(r=>{cm[r.n]=(cm[r.n]||0)+1});
   const ov=Object.entries(cm).filter(([,c])=>lim&&c>lim).sort((a,b)=>b[1]-a[1]);
   $('over').innerHTML=!lim?'<p class="note">لم يُحدَّد حد شهري. يمكنك تحديده من «الإعدادات».</p>':ov.length?ov.map(([n,c])=>`<div class="it no" style="opacity:1"><div><b>${esc(n)}</b><small>${esc(empOf(n)?.d||'')}</small></div><span class="chip c-no">${c} من ${lim}</span></div>`).join(''):`<p class="note ok-t">✓ لا أحد تجاوز الحد (${lim}) هذا الشهر.</p>`;
 }
 $('sy').addEventListener('change',async()=>{YEAR=$('sy').value;await load()});
+function drawMC(A,allDeps){
+  const sel=$('mcd'),cd=sel.value;fillSel(sel,allDeps.map(x=>[x,x]),'كل الإدارات',cd);
+  const cur=YEAR===D.today.slice(0,4)?+D.today.slice(5,7):12,M={};
+  A.forEach(r=>{const a=M[r.dep]=M[r.dep]||Array.from({length:12},()=>[0,0,0]);a[+r.d.slice(5,7)-1][r.old?2:tyI(r.ty)]++});
+  const sum=a=>a.reduce((x,y)=>x+y,0),mx=L=>Math.max(1,...L.flatMap(d=>(M[d]||[]).map(sum)));
+  const chart=(d,big,top)=>{const a=M[d]||Array.from({length:12},()=>[0,0,0]),t=a.reduce((x,y)=>x+sum(y),0);
+    return`<div class="mc${big?' big':''}" data-mcd="${esc(d)}"><h3><span>${esc(d)}</span><small>المجموع ${t}</small></h3><div class="mcb">${a.map((v,i)=>`<div class="mcc${i+1>cur?' fut':''}" title="${MON[i]}: ${sum(v)}">${v.map((c,k)=>c?`<i class="s${k}" style="height:${c/top*100}%"></i>`:'').join('')}${sum(v)?`<b>${sum(v)}</b>`:''}</div>`).join('')}</div><div class="mcl">${MON.map((m,i)=>`<span>${big?m:i+1}</span>`).join('')}</div></div>`};
+  if(cd){$('mch').innerHTML=chart(cd,1,mx([cd]))+`<p class="note">اضغط «كل الإدارات» للرجوع إلى المقارنة.</p>`;return}
+  const top=mx(allDeps);$('mch').innerHTML=`<div class="mcg">${allDeps.map(d=>chart(d,0,top)).join('')}</div><p class="note">المقياس موحّد بين الإدارات للمقارنة. اضغط على أي إدارة لتكبير رسمها.</p>`;
+}
+$('mcd').addEventListener('change',drawStat);
+$('mch').addEventListener('click',e=>{const c=e.target.closest('.mc:not(.big)');if(c){$('mcd').value=c.dataset.mcd;drawStat();$('mch').scrollIntoView({block:'nearest'})}});
 let TALL=false,TOPL=[];
 function drawTops(A,allDeps,lim){
   const pm=PMS.size===1?selM()[0]:'',pd=$('tdp').value,pt=$('tty').value;drawMP('tp');
@@ -859,7 +886,7 @@ function drawDed(){
   // employee picker
   if(KE){const e=empOf(KE),g=kAgg(K.filter(k=>k.d.slice(0,7)===KM),KE);$('kemp').innerHTML=`<div class="ksel"><b>${esc(KE)}<small class="note" style="display:block;margin:0">${esc(e?e.d:'')} · المسجّل في ${MON[+KM.slice(5)-1]}: ${kTxt(g.a,g.h)}</small></b><button class="btn gh sm" id="kex">تغيير</button></div>`}
   else{const q=norm($('ks')?.value||''),act=document.activeElement&&document.activeElement.id==='ks';
-    const list=q?D.emps.filter(e=>e.a&&e.n.includes(q)).slice(0,40):[];
+    const list=q?D.emps.filter(e=>e.a&&nmHas(e.n,q)).slice(0,40):[];
     $('kemp').innerHTML=`<input id="ks" placeholder="اكتب اسم الموظف…" autocomplete="off" style="margin-top:8px" value="${esc(q)}"><div class="emps" style="margin-top:8px">${list.map(e=>`<button class="emp" data-ke="${esc(e.n)}"><b>${esc(e.n)}</b><small>${esc(e.d)}</small></button>`).join('')}${q&&!list.length?'<p class="note">لا يوجد موظف بهذا الاسم.</p>':''}</div>`;
     if(act){const i=$('ks');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
   // input area
@@ -1004,7 +1031,7 @@ function drawSet(){
   $('dlist').innerHTML=D.depts.map((d,i)=>{const n=D.emps.filter(e=>e.d===d.name&&e.a).length;return`<div class="it dd" style="border-inline-start:6px solid ${dcol(d.name)};background:color-mix(in srgb,${dcol(d.name)} 6%,#fff)"><div><b style="display:flex;align-items:center;gap:6px"><span class="dot" style="background:${dcol(d.name)}"></span>${esc(d.name)}</b><small>${d.sup?'المشرف: '+esc(d.sup)+' · ':''}${n} موظف · آخر دخول: ${d.seen||'لم يفتح'}</small>${d.open?`<small style="display:block;color:var(--t1);font-weight:700">🔓 الأيام السابقة مفتوحة للمشرف حتى ${esc(fmtOpen(d.open))}</small>`:''}</div>
     <div class="row"><button class="btn sm" data-dsh="${i}">إرسال الرابط</button><button class="btn ${d.open?'':'gh'} sm" data-dul="${i}" title="${d.open?'قفل الأيام السابقة':'فتح الأيام السابقة للمشرف يومين'}">${d.open?'🔒 قفل':'🔓 فتح الأيام السابقة'}</button><button class="btn gh sm" data-dcp="${i}" title="نسخ">⧉</button><button class="btn gh sm" data-drl="${i}" title="تغيير الرابط">↻</button><button class="btn gh sm" data-ded="${i}" title="تعديل">✎</button></div></div>`}).join('')||'<p class="note">لا توجد إدارات. أضف إدارة أو استورد الأسماء من ملف الاستئذان.</p>';
   const q=norm($('eq').value);let h='';
-  [...deptsN(),...new Set(D.emps.map(e=>e.d).filter(d=>!deptsN().includes(d)))].forEach(d=>{const es=D.emps.map((e,i)=>({e,i})).filter(o=>o.e.d===d&&(!q||o.e.n.includes(q)));if(!es.length)return;
+  [...deptsN(),...new Set(D.emps.map(e=>e.d).filter(d=>!deptsN().includes(d)))].forEach(d=>{const es=D.emps.map((e,i)=>({e,i})).filter(o=>o.e.d===d&&nmHas(o.e.n,q));if(!es.length)return;
     h+=`<div class="grp"><span class="dg" style="background:${dcol(d)}">${esc(d||'بدون إدارة')} <small>${es.length}</small></span></div>`+es.map(({e,i})=>`<div class="it" style="border-inline-start:5px solid ${dcol(d)};${e.a?'':'opacity:.55'}"><div><b>${esc(e.n)}</b>${e.a?'':'<small>غير نشط</small>'}</div><button class="btn gh sm" data-ee="${i}">✎</button></div>`).join('')});
   $('elist').innerHTML=h||'<p class="note">لا يوجد موظفون.</p>';
   $('lim').value=D.limit||0;
