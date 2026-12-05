@@ -33,6 +33,7 @@ button,input,select{font:inherit}
 .hin{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hin h1{margin:0;font-size:1.35rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
 .hb{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.hin{flex-direction:column;text-align:center;gap:6px}.hin h1,.hin p{text-align:center}.htl{color:#fff;text-decoration:none;font-weight:700;font-size:1.35rem;line-height:1.3}.htl::before{content:'→ ';opacity:.75;font-weight:400}.hin .hb{margin:4px auto 0;justify-content:center}
 .pill{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;cursor:pointer}
 .pill[hidden]{display:none}
 main{max-width:1000px;margin:-38px auto 0;padding:0 12px 20px;position:relative}
@@ -283,7 +284,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 </head>
 <body>
 <header class="hero"><div class="hin">
-  <div><h1 id="apnm">رصد الاستئذان</h1><p id="sub">&nbsp;</p></div>
+  <div style="text-align:center"><h1 id="apnm">رصد الاستئذان</h1><p id="sub">&nbsp;</p></div>
   <div class="hb"><a class="pill" id="mhl" href="mh.html" hidden style="text-decoration:none">📋 المحاضر</a><button class="pill" id="refr" hidden>↻ تحديث</button><button class="pill" id="inst" hidden>تثبيت التطبيق</button></div>
 </div></header>
 
@@ -301,10 +302,10 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <div class="row" style="max-width:440px;margin:10px auto 0"><input id="akl" placeholder="الصق رابط الإدارة هنا" style="flex:1;min-width:0"><button class="btn" id="akgo">ربط</button></div>
 </div>
 
-<div class="bkbar" id="bkbar" hidden><button class="btn gh sm" id="bkb">→ راصد</button><b id="bkt"></b></div>
+<div class="bkbar" id="bkbar" hidden style="display:none!important"><button class="btn gh sm" id="bkb">→ راصد</button><b id="bkt"></b></div>
 <!-- admin: home -->
 <section class="page" id="p-home" hidden>
-  <div class="hmh"><img id="hlogo" alt=""><div><b>راصد</b><small>المحكمة العامة بالمجمعة</small></div></div>
+  <div class="hmh"><img id="hlogo" alt=""><div><b>وزارة العدل</b><small>المحكمة العامة بالمجمعة</small></div></div>
   <div class="hmt">
     <button class="tile" data-go="req" style="--tc:#1f7a8c"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>الاستئذان</b><small id="hi-ist"></small></button>
     <button class="tile" data-go="ded" style="--tc:#8e2f3c"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg><b>الحسم</b><small id="hi-ded"></small></button>
@@ -562,7 +563,7 @@ function render(){
   $('tabs').style.display='';$('refr').hidden=false;
   if(!D){$('sub').textContent='جارٍ التحميل…';return}
   const pend=D.recs.filter(r=>r.st===PEND).length;$('pbdg').hidden=!pend;$('pbdg').textContent=pend;
-  $('sub').textContent=`${D.emps.filter(e=>e.a).length} موظف · ${D.depts.length} إدارات · بانتظار الاعتماد: ${pend}`;
+  $('sub').textContent=PAGE!=='home'&&PTITLE[PAGE]?PTITLE[PAGE]:`${D.emps.filter(e=>e.a).length} موظف · ${D.depts.length} إدارات · بانتظار الاعتماد: ${pend}`;
   document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-'+PAGE);
   {const tn=['req','log','stat'].includes(PAGE);setSec({req:'ist',log:'ist',stat:'ist',ded:'ded',org:'adm',set:'adm'}[PAGE]||'');$('tabs').style.display=tn?'':'none';document.body.classList.toggle('tabson',tn)}$('bkbar').hidden=PAGE==='home';$('bkt').textContent=PTITLE[PAGE]||'';
   ({home:drawHome,req:drawReq,log:drawLog,stat:drawStat,ded:drawDed,org:drawOrg,set:drawSet})[PAGE]();
