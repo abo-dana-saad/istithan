@@ -28,7 +28,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55;font-variant-numeric:tabular-nums;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 button,input,select{font:inherit}
-.hero{background:linear-gradient(135deg,var(--th),var(--pri) 55%,var(--pri2));color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 54px;position:relative}
+.hero{background:var(--pri);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 54px;position:relative}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
 .hin{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hin h1{margin:0;font-size:1.35rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
@@ -160,7 +160,7 @@ body.repon{padding-bottom:0;background:#e9eef0}
 @media(min-width:900px){.hmt{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:180px}}
 body[data-sec=ist]{--th:#0d4a56;--pri:#1f7a8c;--pri2:#2a9aad}body[data-sec=ded]{--th:#5c1d27;--pri:#8e2f3c;--pri2:#a84454}body[data-sec=adm]{--th:#262f35;--pri:#3c4a52;--pri2:#56666f}
 #ecard,#rep{--th:#0a3440;--pri:#0f4c5c;--pri2:#1f7a8c}
-.tile{border-top-color:var(--tc,var(--pri))}.tile b{color:var(--tc,var(--pri))}
+.tile{border-top:5px solid var(--tc,var(--pri))}.tile b{color:var(--tc,var(--pri))}.tile svg.ti{color:var(--tc,var(--pri))}
 .sg.s0{background:var(--t1)}.sg.s1{background:var(--t2)}.sg.s2{background:#9aa7ab}
 .brow .vl{font-size:.82rem;font-weight:700}.brow .vl small{display:block;font-weight:500;color:var(--mut);font-size:.7rem}
 .rlg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;margin:2px 0 8px}.rlg span{display:inline-flex;gap:5px;align-items:center}.rlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
@@ -306,10 +306,10 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 <section class="page" id="p-home" hidden>
   <div class="hmh"><img id="hlogo" alt=""><div><b>راصد</b><small>المحكمة العامة بالمجمعة</small></div></div>
   <div class="hmt">
-    <button class="tile" data-go="req" style="--tc:#1f7a8c"><span class="ti">🕐</span><b>الاستئذان</b><small id="hi-ist"></small></button>
-    <button class="tile" data-go="ded" style="--tc:#8e2f3c"><span class="ti">⏱</span><b>الحسم</b><small id="hi-ded"></small></button>
-    <a class="tile" href="mh.html" style="--tc:#1f5fa8"><span class="ti">📋</span><b>المحاضر</b><small id="hi-mh"></small></a>
-    <a class="tile" id="tcar" href="car.html" style="--tc:#1b6b45"><span class="ti">🚗</span><b>حركة السيارة</b><small id="hi-car"></small></a>
+    <button class="tile" data-go="req" style="--tc:#1f7a8c"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>الاستئذان</b><small id="hi-ist"></small></button>
+    <button class="tile" data-go="ded" style="--tc:#8e2f3c"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg><b>الحسم</b><small id="hi-ded"></small></button>
+    <a class="tile" href="mh.html" style="--tc:#1f5fa8"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 12h6M9 16h3"/></svg><b>المحاضر</b><small id="hi-mh"></small></a>
+    <a class="tile" id="tcar" href="car.html" style="--tc:#1b6b45"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2M9 17h6M3 11h15M10 11V6"/></svg><b>حركة السيارة</b><small id="hi-car"></small></a>
   </div>
   <div class="hms"><button class="btn gh" data-go="org">🏛 الهيكل</button><button class="btn gh" data-go="set">⚙ الإعدادات</button></div>
 </section>
