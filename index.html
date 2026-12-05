@@ -33,7 +33,7 @@ button,input,select{font:inherit}
 .hin{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hin h1{margin:0;font-size:1.35rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
 .hb{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
-.hin.hc3{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}.hc3 .hb{margin:0;justify-content:flex-start}.hct{text-align:center;min-width:0;max-width:62vw}.hc3 .pill{white-space:nowrap}.hct h1,.hct p{text-align:center}@media(max-width:560px){.hc3 .pill{padding:5px 10px;font-size:.78rem}.hc3 #inst{display:none}.hct p{font-size:.78rem}}
+.hin.hcc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.hcc .hct h1,.hcc .hct p{text-align:center}.hcc .hb{margin:8px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.hcc .pill{margin:0;white-space:nowrap;text-decoration:none;padding:5px 14px;font-size:.84rem}
 .pill{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;cursor:pointer}
 .pill[hidden]{display:none}
 main{max-width:1000px;margin:-38px auto 0;padding:0 12px 20px;position:relative}
@@ -157,7 +157,7 @@ body.repon{padding-bottom:0;background:#e9eef0}
 .tile .ti{font-size:2.1rem;line-height:1}.tile b{font-size:1.15rem;color:var(--pri)}.tile small{color:var(--mut);font-size:.82rem;line-height:1.5;min-height:2.4em}.tile small .bad-t{color:var(--ex);font-weight:700}
 .tile.soon{opacity:.55;cursor:default;border-top-color:var(--bd)}.tile.soon:hover{transform:none;box-shadow:var(--sh)}
 .hms{display:flex;gap:10px;justify-content:center;margin-top:14px}.hms .btn{flex:1;max-width:220px}
-.bkbar[hidden]{display:none!important}body:not([data-sec]) #apnm{cursor:default}body[data-sec]:not(.sv) #apnm{cursor:pointer}body[data-sec]:not(.sv) #apnm::before{content:'→ ';opacity:.75;font-weight:400}@media(min-width:900px){body.tabson main{margin-top:0}}.bkbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 8px;box-shadow:var(--sh)}.bkbar b{color:var(--pri)}
+.bkbar[hidden]{display:none!important}body:not([data-sec]) #apnm{cursor:default}body[data-sec]:not(.sv) #apnm{cursor:pointer}@media(min-width:900px){body.tabson main{margin-top:0}}.bkbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 8px;box-shadow:var(--sh)}.bkbar b{color:var(--pri)}
 @media(min-width:900px){.hmt{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:180px}}
 body[data-sec=ist]{--th:#0d4a56;--pri:#1f7a8c;--pri2:#2a9aad}body[data-sec=ded]{--th:#5c1d27;--pri:#8e2f3c;--pri2:#a84454}body[data-sec=adm]{--th:#262f35;--pri:#3c4a52;--pri2:#56666f}
 #ecard,#rep{--th:#0a3440;--pri:#0f4c5c;--pri2:#1f7a8c}
@@ -283,10 +283,9 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 </style>
 </head>
 <body>
-<header class="hero"><div class="hin hc3">
-  <div class="hb"><a class="pill" id="mhl" href="mh.html" hidden style="text-decoration:none">📋 المحاضر</a><button class="pill" id="refr" hidden>↻ تحديث</button><button class="pill" id="inst" hidden>تثبيت التطبيق</button></div>
+<header class="hero"><div class="hin hcc">
   <div class="hct"><h1 id="apnm">رصد الاستئذان</h1><p id="sub">&nbsp;</p></div>
-  <div></div>
+  <div class="hb"><button class="pill" id="hhome" hidden>→ الرئيسية</button><a class="pill" id="mhl" href="mh.html" hidden>📋 المحاضر</a><button class="pill" id="refr" hidden>↻ تحديث</button><button class="pill" id="inst" hidden>تثبيت التطبيق</button></div>
 </div></header>
 
 <nav class="tabs" id="tabs" style="display:none">
@@ -566,6 +565,7 @@ function render(){
   const pend=D.recs.filter(r=>r.st===PEND).length;$('pbdg').hidden=!pend;$('pbdg').textContent=pend;
   $('sub').textContent=PAGE!=='home'&&PTITLE[PAGE]?PTITLE[PAGE]:`${D.emps.filter(e=>e.a).length} موظف · ${D.depts.length} إدارات · بانتظار الاعتماد: ${pend}`;
   document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-'+PAGE);
+  $('hhome').hidden=MODE!=='admin'||PAGE==='home';
   {const tn=['req','log','stat'].includes(PAGE);setSec({req:'ist',log:'ist',stat:'ist',ded:'ded',org:'adm',set:'adm'}[PAGE]||'');$('tabs').style.display=tn?'':'none';document.body.classList.toggle('tabson',tn)}$('bkbar').hidden=PAGE==='home';$('bkt').textContent=PTITLE[PAGE]||'';
   ({home:drawHome,req:drawReq,log:drawLog,stat:drawStat,ded:drawDed,org:drawOrg,set:drawSet})[PAGE]();
 }
@@ -653,6 +653,7 @@ $('orgpng').addEventListener('click',async()=>{const b=$('orgpng');if(b.disabled
 function go(p,nohist){if(!nohist&&p!==PAGE)history.pushState({p},'');PAGE=p;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render();scrollTo(0,0)}
 addEventListener('popstate',e=>{if(MODE==='admin')go((e.state&&e.state.p)||'home',1)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&MODE==='admin')go(b.dataset.go)});
+$('hhome').addEventListener('click',()=>go('home'));
 $('apnm').addEventListener('click',()=>{if(MODE==='admin'&&PAGE!=='home')go('home')});
 $('bkb').addEventListener('click',()=>{if(history.state&&history.state.p)history.back();else go('home',1)});
 const SECC={'':'#0f4c5c',ist:'#1f7a8c',ded:'#8e2f3c',adm:'#3c4a52'};
