@@ -91,7 +91,7 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
       <h3 style="margin-top:0">الاستلام</h3>
       <div class="grid">
         <label class="f">التاريخ<input type="date" id="ed"></label>
-        <label class="f">جهة المهمة ونوعها<input id="edest" list="dl-dest" maxlength="60" placeholder="مثل: البريد"></label>
+        <label class="f">جهة المهمة ونوعها<select id="edsel"><option value="">— اختر —</option><option>البريد</option><option>زيارة مرفق</option><option>هيئة النظر</option><option>التنفيذ القضائي</option><option value="o">أخرى… اكتبها</option></select><input id="edest" maxlength="60" placeholder="اكتب جهة المهمة" hidden></label>
         <label class="f">المستلم<input id="erc" list="dl-rc" maxlength="60"></label>
         <label class="f">وقت الاستلام<input type="time" id="eto"></label>
         <label class="f">قراءة العداد عند الخروج<input id="eoo" inputmode="decimal" maxlength="12" dir="ltr"></label>
@@ -175,7 +175,7 @@ function drawList(){
     const md=x.t==='n'?`<b>${esc(x.n)}</b>`:`<b>${esc(x.dest)}</b> — ${esc(x.rc)}<br><small>استلام ${esc(x.to)}${x.ti?' · تسليم '+esc(x.ti):''}${x.oo?'<br>العداد: خروج '+esc(x.oo)+(x.oi?' · رجوع '+esc(x.oi):''):''}</small>`;
     return`<button class="it" data-id="${x.id}"><span class="dt">${dayOf(x.d)}<small>${fmtD(x.d)}</small></span><span class="md">${md}</span>${st}</button>`}).join(''):'<p class="note">لا توجد حركات في هذا الشهر.</p>';
   const rc=[...new Set(ITEMS.filter(x=>x.rc).map(x=>x.rc))],ds=[...new Set(['البريد','الأرشيف',...ITEMS.filter(x=>x.dest).map(x=>x.dest)])];
-  $('dl-rc').innerHTML=rc.map(v=>`<option value="${esc(v)}">`).join('');$('dl-dest').innerHTML=ds.map(v=>`<option value="${esc(v)}">`).join('');
+  $('dl-rc').innerHTML=rc.map(v=>`<option value="${esc(v)}">`).join('');
   const c=CFG||{};$('sub').textContent=c.model?`${c.model}${c.year?' موديل '+c.year:''}${c.plate?' — لوحة '+c.plate:''}`:(LK?'تسجيل حركة السيارة':'أضف بيانات السيارة من «⚙ بيانات السيارة»');
 }
 $('pm').addEventListener('change',()=>{drawList();if(!$('pvc').hidden)preview()});
@@ -191,7 +191,7 @@ function openIt(x,ret){if(!x||!guard())return;CUR=JSON.parse(JSON.stringify(x));
 function show(){const x=CUR;UNL=false;DIRTY=false;$('dirty').hidden=true;$('emsg').textContent='';$('ec').hidden=false;
   $('ebm').hidden=x.t!=='m';$('ebn').hidden=x.t!=='n';
   $('eh').textContent=x.id?(x.t==='n'?'يوم بلا حركة':'حركة')+` — ${dayOf(x.d)} ${fmtD(x.d)}`:(x.t==='n'?'يوم بلا حركة':'حركة جديدة');
-  if(x.t==='m'){$('ed').value=x.d;$('edest').value=x.dest||'';$('erc').value=x.rc||'';$('eto').value=x.to||'';$('eoo').value=x.oo||'';$('eti').value=x.ti||'';$('eoi').value=x.oi||''}
+  if(x.t==='m'){$('ed').value=x.d;destSet(x.dest||'');$('erc').value=x.rc||'';$('eto').value=x.to||'';$('eoo').value=x.oo||'';$('eti').value=x.ti||'';$('eoi').value=x.oi||''}
   else{$('nd').value=x.d;$('nn').value=x.n||''}
   sigUI();odoUI();lockUI();$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
 function sigUI(){if(CUR.t!=='m')return;const pv=(id,v)=>{$(id).innerHTML=v&&v.length>5?`<img src="${v}" alt="">`:v==='1'?'✓ موقّع':'لا يوجد توقيع'};pv('spv',CUR.sp);pv('srv',CUR.sr)}
@@ -200,15 +200,18 @@ function odoUI(){if(CUR.t!=='m')return;const a=num($('eoo').value),b=num($('eoi'
 function lockUI(){const x=CUR,saved=!!x.id;let pick=true,ret=true,lk='';
   if(saved&&!UNL){if(x.t==='n'){pick=ret=false;lk='🔒 محفوظ'}else if(!x.ti){pick=false;lk='🔒 الاستلام محفوظ — سجّل التسليم عند رجوع السيارة'}else{pick=ret=false;lk='🔒 حركة مكتملة ومحفوظة — للعرض فقط'}}
   LOCKED=saved&&!UNL;$('lkb').hidden=!saved||UNL;$('lkt').textContent=lk;$('unl').hidden=!!LK||!saved||UNL;$('unl').textContent='🔓 فتح للتعديل';
-  ['ed','edest','erc','eto','eoo'].forEach(i=>$(i).disabled=!pick);$('sgp').disabled=!pick;$('sp1').classList.toggle('dis',!pick);
+  ['ed','edsel','edest','erc','eto','eoo'].forEach(i=>$(i).disabled=!pick);$('sgp').disabled=!pick;$('sp1').classList.toggle('dis',!pick);
   ['eti','eoi'].forEach(i=>$(i).disabled=!ret);$('sgr').disabled=!ret;$('sp2').classList.toggle('dis',!ret);
   ['nd','nn'].forEach(i=>$(i).disabled=saved&&!UNL);
   $('save').hidden=!(pick||ret||(x.t==='n'&&(!saved||UNL)));$('save').textContent=saved&&x.t==='m'&&!x.ti&&!UNL?'💾 حفظ التسليم':'💾 حفظ';
   $('del').hidden=!!LK||!saved}
 function setDirty(v){DIRTY=v;$('dirty').hidden=!v}
-const PF=['ed','edest','erc','eto','eoo'],RF=['eti','eoi'];
+const DESTS=['البريد','زيارة مرفق','هيئة النظر','التنفيذ القضائي'];
+const destGet=()=>$('edsel').value==='o'?$('edest').value.trim():$('edsel').value;
+function destSet(v){const k=DESTS.includes(v)?v:(v?'o':'');$('edsel').value=k;$('edest').hidden=k!=='o';$('edest').value=k==='o'?v:''}
+const PF=['ed','edsel','edest','erc','eto','eoo'],RF=['eti','eoi'];
 document.addEventListener('input',e=>{if(!CUR||!e.target.closest('#ec'))return;const id=e.target.id;setDirty(true);$('emsg').textContent='';
-  if(CUR.t==='m'){CUR.d=$('ed').value;CUR.dest=$('edest').value.trim();CUR.rc=$('erc').value.trim();CUR.to=$('eto').value;CUR.oo=$('eoo').value.trim();CUR.ti=$('eti').value;CUR.oi=$('eoi').value.trim();
+  if(CUR.t==='m'){CUR.d=$('ed').value;if(id==='edsel'){$('edest').hidden=$('edsel').value!=='o';if($('edsel').value==='o')$('edest').focus()}CUR.dest=destGet();CUR.rc=$('erc').value.trim();CUR.to=$('eto').value;CUR.oo=$('eoo').value.trim();CUR.ti=$('eti').value;CUR.oi=$('eoi').value.trim();
     if(UNL&&ORIG){if(PF.includes(id)&&CUR.sp&&CUR.sp===ORIG.sp){CUR.sp='';sigUI();toast('أُزيل توقيع الاستلام لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}
       if(RF.includes(id)&&CUR.sr&&CUR.sr===ORIG.sr){CUR.sr='';sigUI();toast('أُزيل توقيع التسليم لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}}
     odoUI()}else{CUR.d=$('nd').value;CUR.n=$('nn').value.trim()}});
