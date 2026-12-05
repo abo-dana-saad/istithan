@@ -297,9 +297,8 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <div class="card">
     <h2>تسجيل مباشر من الإدارة</h2>
     <div class="tsel" id="qty"><button data-t="0" class="on">حضور متأخر</button><button data-t="1">خروج مبكر</button></div>
-    <div class="dchips" id="qdates" style="margin-top:8px"></div>
-    <p class="note" id="qdh" style="margin:8px 0 0;font-weight:700;color:var(--pri)"></p>
-    <div class="row" style="margin-top:8px"><input id="qd" type="date" style="max-width:180px"><input id="qs" placeholder="اكتب اسم الموظف…" autocomplete="off" style="flex:1;min-width:160px"></div>
+    <div class="row" style="margin-top:8px"><input id="qd" type="date" style="max-width:180px" title="تاريخ الاستئذان"><input id="qs" placeholder="اكتب اسم الموظف…" autocomplete="off" style="flex:1;min-width:160px"></div>
+    <p class="note" id="qdh" style="margin:6px 0 0;font-weight:700;color:var(--pri)"></p>
     <div id="qres" class="emps" style="margin-top:8px"></div>
     <p class="note">اختر النوع والتاريخ، ثم اضغط على اسم الموظف ليُسجَّل استئذانه معتمدًا.</p>
   </div>
@@ -633,7 +632,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)g
 function dateChips(box,cur,on){const t=today(),opts=[[t,'اليوم'],[addD(t,-1),'أمس']];
   box.innerHTML=opts.map(([d,l])=>`<button data-d="${d}" class="${d===cur?'on':''}">${l}</button>`).join('');box.onclick=e=>{const b=e.target.closest('[data-d]');if(b)on(b.dataset.d)}}
 function drawReq(){
-  dateChips($('qdates'),QD,d=>{QD=d;drawReq()});$('qd').value=QD;$('qdh').textContent=`${fmtD(QD)} ${QD.slice(0,4)} · ${hj(QD,'dmy')}`;
+  $('qd').value=QD;$('qdh').textContent=`${fmtD(QD)} ${QD.slice(0,4)} · ${hj(QD,'dmy')}`;
   document.querySelectorAll('#qty button').forEach(b=>b.classList.toggle('on',+b.dataset.t===QT));
   const q=norm($('qs').value),has=new Map();D.recs.filter(r=>r.d===QD&&r.st!==NO&&tyI(r.ty)===QT).forEach(r=>has.set(r.n,r));
   const list=D.emps.filter(e=>e.a&&nmHas(e.n,q)).slice(0,q?40:0);
