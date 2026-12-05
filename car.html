@@ -56,14 +56,15 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
 .pvw{display:flex;flex-direction:column;gap:12px;align-items:center}
 .pvw .pg{box-shadow:var(--sh);background:#fff;overflow:hidden}
 /* ---- monthly statement sheet (A4) ---- */
-.cs{width:794px;height:1123px;background:#fff;color:#111;font-family:"Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif;padding:52px 34px 30px;direction:rtl;display:flex;flex-direction:column}
+.cs{width:794px;height:1123px;background:#fff;color:#111;font-family:"Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif;padding:36px 34px 26px;direction:rtl;display:flex;flex-direction:column}
+.cs .ehd{align-self:flex-start;text-align:center;font-weight:800;color:#0f4c5c;line-height:1.6;font-size:16px;margin-bottom:6px}
 .cs .tt{text-align:center;font-weight:700;font-size:20px;line-height:1.5;margin-bottom:10px}
 .cs table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px}
 .cs th{border:1.5px solid #222;padding:4px 3px;font-weight:700;height:62px;line-height:1.3;font-size:14px}
-.cs td{border:1.5px solid #222;padding:0 3px;text-align:center;height:58px;color:#1d3f99;font-weight:600;line-height:1.25;overflow:hidden}
+.cs td{border:1.5px solid #222;padding:0 3px;text-align:center;height:56px;color:#1d3f99;font-weight:600;line-height:1.25;overflow:hidden}
 .cs td.k{color:#111;font-weight:700}
 .cs td img{max-height:46px;max-width:74px;display:block;margin:0 auto}
-.cs td.od{padding:0}.cs td.od div{height:29px;line-height:29px;font-size:13px}.cs td.od div+div{border-top:1px solid #222}
+.cs td.od{padding:0}.cs td.od div{height:28px;line-height:28px;font-size:13px}.cs td.od div+div{border-top:1px solid #222}
 .cs td.nm{font-size:17px}.cs td.sm{font-size:11.5px}
 .cs .pgn{margin-top:auto;text-align:center;font-size:12px;color:#444}
 </style>
@@ -272,7 +273,7 @@ function pagesHTML(m){const L=ITEMS.filter(x=>x.d.slice(0,7)===m).sort((a,b)=>so
     :`<tr><td class="k">${i}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="od"><div></div><div></div></td></tr>`;
   const np=Math.max(1,Math.ceil(L.length/PER)),out=[];
   for(let p=0;p<np;p++){let rows='';for(let k=0;k<PER;k++){const i=p*PER+k;rows+=rowH(L[i],i+1)}
-    out.push(`<div class="tt">${tt}</div><table>${head}<tbody>${rows}</tbody></table>${np>1?`<div class="pgn">صفحة ${p+1} من ${np}</div>`:''}`)}
+    out.push(`<div class="ehd">وزارة العدل<br>المحكمة العامة بالمجمعة</div><div class="tt">${tt}</div><table>${head}<tbody>${rows}</tbody></table>${np>1?`<div class="pgn">صفحة ${p+1} من ${np}</div>`:''}`)}
   return{pages:out,L}}
 async function fullSigs(m){if(LK&&ITEMS.some(x=>x.d.slice(0,7)===m&&x.t==='m'&&(x.sp==='1'||x.sr==='1'))){const r=await gs({a:'ad_car_full',m}).catch(()=>({}));if(r.items)r.items.forEach(it=>{const i=ITEMS.findIndex(z=>z.id===it.id);if(i>=0)ITEMS[i]=it})}}
 async function preview(){const m=$('pm').value;await fullSigs(m);const {pages}=pagesHTML(m),W=Math.min(794,$('pvc').clientWidth-30||794),z=(W/794).toFixed(4);
