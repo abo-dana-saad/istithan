@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b6b45">
+<meta name="theme-color" content="#145535">
 <meta name="robots" content="noindex">
 <title>حركة السيارة</title>
 <meta property="og:type" content="website">
@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f5f6;--card:#fff;--tx:#14232a;--mut:#5a6b70;--bd:#dbe5e8;--pri:#1b6b45;--pri2:#2d8a5c;--acc:#d4a017;--th:#0f4a2f;--ex:#b2352e;--exb:#fbe8e6;--ok:#1b7a4c;--okb:#e3f3e9;--pe:#9a6b00;--peb:#fff4d6;--sh:0 1px 2px rgba(16,30,60,.06),0 6px 20px rgba(16,30,60,.06)}
+:root{--bg:#f1f5f6;--card:#fff;--tx:#14232a;--mut:#5a6b70;--bd:#dbe5e8;--pri:#145535;--pri2:#227048;--acc:#d4a017;--th:#0b3b25;--ex:#b2352e;--exb:#fbe8e6;--ok:#1b7a4c;--okb:#e3f3e9;--pe:#9a6b00;--peb:#fff4d6;--sh:0 1px 2px rgba(16,30,60,.06),0 6px 20px rgba(16,30,60,.06)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
 button,input,select{font:inherit}
@@ -361,7 +361,7 @@ document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e
   if(!LK&&!CFG.model)setTimeout(()=>$('cfgb').click(),300)})();
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-try{const B=location.origin+location.pathname.replace(/[^/]*$/,''),mf={name:'حركة السيارة',short_name:'السيارة',id:location.pathname+(location.hash?'?l':''),start_url:location.href,scope:B,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f5f6',theme_color:'#1b6b45',icons:[{src:B+'icon-car-192.png',sizes:'192x192',type:'image/png'},{src:B+'icon-car-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};$('mfl').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
+try{const B=location.origin+location.pathname.replace(/[^/]*$/,''),mf={name:'حركة السيارة',short_name:'السيارة',id:location.pathname+(location.hash?'?l':''),start_url:location.href,scope:B,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f5f6',theme_color:'#145535',icons:[{src:B+'icon-car-192.png',sizes:'192x192',type:'image/png'},{src:B+'icon-car-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};$('mfl').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
 </script>
 </body>
 </html>
