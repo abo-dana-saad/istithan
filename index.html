@@ -306,7 +306,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
     <button class="tile" data-go="req"><span class="ti">🕐</span><b>الاستئذان</b><small id="hi-ist"></small></button>
     <button class="tile" data-go="ded"><span class="ti">⏱</span><b>الحسم</b><small id="hi-ded"></small></button>
     <a class="tile" href="mh.html"><span class="ti">📋</span><b>المحاضر</b><small id="hi-mh"></small></a>
-    <a class="tile soon" id="tcar" aria-disabled="true"><span class="ti">🚗</span><b>حركة السيارة</b><small id="hi-car">قريبًا</small></a>
+    <a class="tile" id="tcar" href="car.html"><span class="ti">🚗</span><b>حركة السيارة</b><small id="hi-car"></small></a>
   </div>
   <div class="hms"><button class="btn gh" data-go="org">🏛 الهيكل</button><button class="btn gh" data-go="set">⚙ الإعدادات</button></div>
 </section>
@@ -653,7 +653,7 @@ const PTITLE={req:'الاستئذان',log:'الاستئذان',stat:'الاست
 function drawHome(){if(!$('hlogo').src)$('hlogo').src=ORG_LOGO;const m=D.today.slice(0,7),pend=D.recs.filter(r=>r.st===PEND).length,mo=D.recs.filter(r=>r.st===OK&&r.d.slice(0,7)===m).length;
   $('hi-ist').innerHTML=(pend?`<span class="bad-t">${pend} بانتظار الاعتماد</span>`:'✓ لا طلبات معلّقة')+`<br>هذا الشهر: ${mo}`;
   const dm=(D.ded||[]).filter(x=>x.d.slice(0,7)===m);$('hi-ded').innerHTML=`هذا الشهر: ${dm.length}`;
-  const f=d=>d?d.replace(/-/g,'/')+'م':'—',L=D.mhl||{};$('hi-mh').innerHTML=D.mhl?`آخر مياه: ${f(L.w)}<br>آخر صرف: ${f(L.s)}`:'محاضر المياه والصرف'}
+  const f=d=>d?d.replace(/-/g,'/')+'م':'—',L=D.mhl||{};const C=D.car;$('hi-car').innerHTML=C?((C.open&&C.open.length)?`<span class="bad-t">مع ${esc(C.open[0].rc)} منذ ${esc(C.open[0].to)}</span>`:'✓ السيارة موجودة')+`<br>حركات الشهر: ${C.month}`:'سجل الحركة والبيان الشهري';$('hi-mh').innerHTML=D.mhl?`آخر مياه: ${f(L.w)}<br>آخر صرف: ${f(L.s)}`:'محاضر المياه والصرف'}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
 
 /* requests page */

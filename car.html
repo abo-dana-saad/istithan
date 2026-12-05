@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="robots" content="noindex">
+<title>حركة السيارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f6;--card:#fff;--tx:#14232a;--mut:#5a6b70;--bd:#dbe5e8;--pri:#0f4c5c;--pri2:#1f7a8c;--acc:#d4a017;--th:#0a3440;--ex:#b2352e;--exb:#fbe8e6;--ok:#1b7a4c;--okb:#e3f3e9;--pe:#9a6b00;--peb:#fff4d6;--sh:0 1px 2px rgba(16,30,60,.06),0 6px 20px rgba(16,30,60,.06)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
+button,input,select{font:inherit}
+.hero{background:linear-gradient(135deg,var(--th),var(--pri) 55%,var(--pri2));color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 50px}
+.hin{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hin h1{margin:0;font-size:1.35rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
+.pill{margin-inline-start:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;text-decoration:none}
+main{max-width:1000px;margin:-34px auto 0;padding:0 12px 30px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:1rem;margin:0 0 10px;color:var(--pri)}
+.card h3{font-size:.95rem;margin:12px 0 6px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--pri);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.btn.gh{background:#fff;color:var(--pri);border:1.5px solid var(--bd)}.btn.dn{background:var(--ex)}.btn.ok{background:var(--ok)}.btn:disabled{opacity:.55;cursor:default}
+.btn.sm{min-height:32px;padding:3px 12px;font-size:.85rem}
+select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;background:#fff;color:var(--tx);min-height:40px;max-width:100%;width:100%}
+input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
+.f{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--mut);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0}
+.bad{color:var(--ex);font-weight:600}.okt{color:var(--ok);font-weight:600}
+.now{border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px}.now.out{background:var(--peb);color:var(--pe)}.now.in{background:var(--okb);color:var(--ok)}
+.lst{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.it{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;border:1.5px solid var(--bd);border-radius:12px;padding:8px 12px;cursor:pointer;background:#fff;text-align:start;width:100%}
+.it:hover{border-color:var(--pri2)}
+.it .dt{font-weight:700;color:var(--pri);min-width:92px}.it .dt small{display:block;color:var(--mut);font-weight:600}
+.it .md small{color:var(--mut)}
+.chip{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.c-ok{background:var(--okb);color:var(--ok)}.c-pe{background:var(--peb);color:var(--pe)}.c-no{background:var(--exb);color:var(--ex)}.c-n{background:#eef1f2;color:var(--mut)}
+.sec{border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:10px}
+.sec.dis{background:#fafcfc}
+.sgb{display:flex;align-items:center;gap:10px;margin-top:8px}
+.sgb .sgi{height:54px;min-width:120px;border:1.5px dashed var(--bd);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;padding:2px 6px}
+.sgb .sgi img{max-height:48px;max-width:160px}
+.lkb{background:#eef6f7;border-radius:10px;padding:8px 12px;justify-content:space-between;margin-top:10px}
+.lkb span:first-child{font-weight:700;color:var(--pri)}
+.dirty{color:var(--acc);font-weight:700;font-size:.85rem}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14232a;color:#fff;padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:50;font-weight:600;max-width:92vw}
+#toast[hidden]{display:none}
+.dlg{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:center;justify-content:center;z-index:40;padding:12px}.dlg.on{display:flex}
+.dlg .card{width:min(520px,100%);margin:0}
+#sigc{width:100%;height:190px;border:1.5px dashed var(--bd);border-radius:10px;touch-action:none;background:#fff}
+.pvw{display:flex;flex-direction:column;gap:12px;align-items:center}
+.pvw .pg{box-shadow:var(--sh);background:#fff;overflow:hidden}
+/* ---- monthly statement sheet (A4) ---- */
+.cs{width:794px;height:1123px;background:#fff;color:#111;font-family:"Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif;padding:52px 34px 30px;direction:rtl;display:flex;flex-direction:column}
+.cs .tt{text-align:center;font-weight:700;font-size:20px;line-height:1.5;margin-bottom:10px}
+.cs table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px}
+.cs th{border:1.5px solid #222;padding:4px 3px;font-weight:700;height:62px;line-height:1.3;font-size:14px}
+.cs td{border:1.5px solid #222;padding:0 3px;text-align:center;height:58px;color:#1d3f99;font-weight:600;line-height:1.25;overflow:hidden}
+.cs td.k{color:#111;font-weight:700}
+.cs td img{max-height:46px;max-width:74px;display:block;margin:0 auto}
+.cs td.od{padding:0}.cs td.od div{height:29px;line-height:29px;font-size:13px}.cs td.od div+div{border-top:1px solid #222}
+.cs td.nm{font-size:17px}.cs td.sm{font-size:11.5px}
+.cs .pgn{margin-top:auto;text-align:center;font-size:12px;color:#444}
+</style>
+</head>
+<body>
+<div class="hero"><div class="hin"><div><h1>حركة السيارة</h1><p id="sub">&nbsp;</p></div><a class="pill" id="back" href="./">↩ راصد</a></div></div>
+<main>
+<div class="card" id="gate" hidden><h2>لا توجد صلاحية</h2><p class="note" id="gatet">افتح راصد من رابط الإدارة على هذا الجهاز أولًا، ثم ارجع لهذه الصفحة.</p></div>
+
+<div class="card" id="lc" hidden>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">الحركات</h2>
+    <span class="row"><button class="btn gh sm" id="cfgb" hidden>⚙ بيانات السيارة</button><button class="btn gh sm" id="lnk" hidden>🔗 رابط الموظف</button></span></div>
+  <div id="nowb"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="newm">+ حركة جديدة</button><button class="btn gh" id="newn">+ يوم بلا حركة</button></div>
+  <div class="row" style="margin-top:12px"><select id="pm" style="width:auto"></select><button class="btn" id="pdf">📄 البيان الشهري (PDF)</button><button class="btn gh" id="pvb">👁 معاينة</button></div>
+  <p class="note" id="msum"></p>
+  <div class="lst" id="lst"></div>
+</div>
+
+<div class="card" id="ec" hidden>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="eh">حركة جديدة</h2><span class="row"><span class="dirty" id="dirty" hidden>● غير محفوظ</span><button class="btn gh sm" id="ecl">✕ إغلاق</button></span></div>
+  <div class="row lkb" id="lkb" hidden><span id="lkt"></span><span class="row"><button class="btn gh sm" id="unl" hidden>🔓 فتح للتعديل</button></span></div>
+  <div id="ebm">
+    <div class="sec" id="sp1">
+      <h3 style="margin-top:0">الاستلام</h3>
+      <div class="grid">
+        <label class="f">التاريخ<input type="date" id="ed"></label>
+        <label class="f">جهة المهمة ونوعها<input id="edest" list="dl-dest" maxlength="60" placeholder="مثل: البريد"></label>
+        <label class="f">المستلم<input id="erc" list="dl-rc" maxlength="60"></label>
+        <label class="f">وقت الاستلام<input type="time" id="eto"></label>
+        <label class="f">قراءة العداد عند الخروج<input id="eoo" inputmode="decimal" maxlength="12" dir="ltr"></label>
+      </div>
+      <p class="note" id="oowarn" hidden></p>
+      <div class="sgb"><div class="sgi" id="spv">لا يوجد توقيع</div><button class="btn gh" id="sgp">✍️ توقيع المستلم</button></div>
+    </div>
+    <div class="sec" id="sp2">
+      <h3 style="margin-top:0">التسليم</h3>
+      <div class="grid">
+        <label class="f">وقت التسليم<input type="time" id="eti"></label>
+        <label class="f">قراءة العداد عند الرجوع<input id="eoi" inputmode="decimal" maxlength="12" dir="ltr"></label>
+        <div class="f">المسافة<b id="edist" style="color:var(--tx);font-size:1rem;padding-top:8px">—</b></div>
+      </div>
+      <div class="sgb"><div class="sgi" id="srv">لا يوجد توقيع</div><button class="btn gh" id="sgr">✍️ توقيع التسليم</button></div>
+    </div>
+  </div>
+  <div id="ebn" hidden>
+    <div class="grid" style="margin-top:10px">
+      <label class="f">التاريخ<input type="date" id="nd"></label>
+      <label class="f">العبارة<input id="nn" maxlength="60" list="dl-nn"></label>
+    </div>
+  </div>
+  <p class="bad" id="emsg"></p>
+  <div class="row"><button class="btn" id="save">💾 حفظ</button><button class="btn dn" id="del" style="margin-inline-start:auto" hidden>🗑 حذف</button></div>
+</div>
+
+<div class="card" id="pvc" hidden><div class="row" style="justify-content:space-between"><h2 style="margin:0" id="pvh">المعاينة</h2><button class="btn gh sm" id="pvx">✕ إغلاق</button></div><div class="pvw" id="pvw" style="margin-top:10px"></div></div>
+</main>
+
+<datalist id="dl-dest"></datalist><datalist id="dl-rc"></datalist>
+<datalist id="dl-nn"><option value="لا توجد حركة"><option value="إجازة رسمية"><option value="السيارة في الصيانة"></datalist>
+
+<div class="dlg" id="sdlg"><div class="card"><h2 id="sdh">توقيع المستلم</h2><p class="note">يوقّع المستلم بنفسه بإصبعه أو بالماوس.</p>
+  <canvas id="sigc"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="sok">اعتماد</button><button class="btn gh" id="sclr">مسح</button><button class="btn gh" id="scan">إلغاء</button></div></div></div>
+<div class="dlg" id="cdlg"><div class="card"><h2>بيانات السيارة</h2><p class="note">تظهر في عنوان البيان الشهري.</p>
+  <div class="grid"><label class="f">نوع السيارة<input id="cmo" maxlength="60" placeholder="مثل: فورد إكسبيديشن"></label><label class="f">الموديل<input id="cyr" maxlength="10" placeholder="مثل: 2014"></label><label class="f">رقم اللوحة<input id="cpl" maxlength="30"></label></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="csv">حفظ</button><button class="btn gh" id="ccl">إلغاء</button></div></div></div>
+<div class="dlg" id="kdlg"><div class="card"><h2>رابط الموظف المختص</h2>
+  <p class="note">أرسل هذا الرابط للموظف المختص بالسيارة. يستطيع تسجيل الحركات وتوقيع المستلم وتسجيل التسليم وطباعة البيان، ولا يعدّل حركة محفوظة ولا يحذفها ولا يرى راصد. إذا أوقفت الرابط أو أنشأت رابطًا جديدًا يتوقف القديم.</p>
+  <div id="kbox"></div><div class="row" style="margin-top:10px" id="kbtns"></div></div></div>
+<div id="toast" hidden><span id="tmsg"></span></div>
+
+<script>
+const GS='https://script.google.com/macros/s/AKfycbylw466wQSqacy5l8wpF-7N5HabOyyYN7kdb8PUXY6i8Vp5Z4bUXJpEkf2w7DS6w4Cssw/exec',AKK='istithan-ak';
+const $=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LK=(location.hash.match(/^#c-([a-f0-9]{8,40})$/)||[])[1]||null,AK=LK?null:ls.get(AKK);
+const MNS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+const nowT=()=>{const d=new Date();return `${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const dayOf=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-').map(Number);return DAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]};
+const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-');return `${y}/${+m}/${+d}م`};
+const shD=s=>{const[,m,d]=s.split('-');return `${+m}/${+d}`};
+const mLab=m=>`${MNS[+m.slice(5)-1]} ${m.slice(0,4)}`;
+const num=v=>{const x=parseFloat(String(v||'').replace(/,/g,'.'));return isNaN(x)?null:x};
+let toastT;function toast(t,ms=3000){$('tmsg').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
+async function gs(o,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(LK?{...o,a:o.a.replace(/^ad_/,'ck_'),k:LK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا من الإدارة':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',locked:'الحركة محفوظة ولا تُعدّل إلا من الإدارة',miss:'أكمل بيانات الاستلام: الجهة والمستلم والوقت والعداد',sigp:'توقيع المستلم عند الاستلام إلزامي',ret:'أكمل بيانات التسليم: الوقت والعداد وتوقيع التسليم',date:'التاريخ غير صحيح',bad:'بيانات غير صحيحة'};
+const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
+
+let ITEMS=[],CFG={},KEY='',CUR=null,ORIG=null,LOCKED=false,UNL=false,DIRTY=false;
+const sortK=x=>x.d+' '+(x.t==='n'?'00:00':(x.to||'99:99'));
+const isOpen=x=>x.t==='m'&&!x.ti;
+const isBad=x=>x.t==='m'&&(!x.sp||!x.ti||!x.sr);
+const lastIn=(before)=>{const L=ITEMS.filter(x=>x.t==='m'&&x.oi&&(!CUR||x.id!==CUR.id)&&(!before||sortK(x)<=before)).sort((a,b)=>sortK(a).localeCompare(sortK(b)));return L.length?L[L.length-1].oi:''};
+
+/* ---------- list ---------- */
+function months(){const s=new Set([today().slice(0,7),...ITEMS.map(x=>x.d.slice(0,7))]);return [...s].sort().reverse()}
+function drawList(){
+  const cur=$('pm').value||today().slice(0,7);$('pm').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${mLab(m)}</option>`).join('');
+  const m=$('pm').value,L=ITEMS.filter(x=>x.d.slice(0,7)===m).sort((a,b)=>sortK(b).localeCompare(sortK(a)));
+  const op=ITEMS.filter(isOpen).sort((a,b)=>sortK(a).localeCompare(sortK(b)));
+  $('nowb').innerHTML=op.length?op.map(x=>`<div class="now out">🚗 السيارة مع <b>${esc(x.rc)}</b> منذ ${esc(x.to)} — ${dayOf(x.d)} ${fmtD(x.d)} (${esc(x.dest)}) <button class="btn sm" data-ret="${x.id}" style="margin-inline-start:8px">تسجيل التسليم</button></div>`).join(''):(ITEMS.length?'<div class="now in">✓ السيارة موجودة — لا توجد حركة مفتوحة</div>':'');
+  const mv=L.filter(x=>x.t==='m'),bad=mv.filter(isBad);
+  $('msum').innerHTML=`${mLab(m)}: <b>${mv.length}</b> حركة · ${L.length-mv.length} يوم بلا حركة`+(bad.length?` · <span class="bad">${bad.length} غير مكتملة</span>`:'');
+  $('lst').innerHTML=L.length?L.map(x=>{const st=x.t==='n'?'<span class="chip c-n">بلا حركة</span>':!x.ti?'<span class="chip c-pe">⏳ لم تُسلَّم</span>':(!x.sp||!x.sr)?'<span class="chip c-no">ينقصها توقيع</span>':'<span class="chip c-ok">✓ مكتملة</span>';
+    const md=x.t==='n'?`<b>${esc(x.n)}</b>`:`<b>${esc(x.dest)}</b> — ${esc(x.rc)}<br><small>استلام ${esc(x.to)}${x.ti?' · تسليم '+esc(x.ti):''}${x.oo?'<br>العداد: خروج '+esc(x.oo)+(x.oi?' · رجوع '+esc(x.oi):''):''}</small>`;
+    return`<button class="it" data-id="${x.id}"><span class="dt">${dayOf(x.d)}<small>${fmtD(x.d)}</small></span><span class="md">${md}</span>${st}</button>`}).join(''):'<p class="note">لا توجد حركات في هذا الشهر.</p>';
+  const rc=[...new Set(ITEMS.filter(x=>x.rc).map(x=>x.rc))],ds=[...new Set(['البريد','الأرشيف',...ITEMS.filter(x=>x.dest).map(x=>x.dest)])];
+  $('dl-rc').innerHTML=rc.map(v=>`<option value="${esc(v)}">`).join('');$('dl-dest').innerHTML=ds.map(v=>`<option value="${esc(v)}">`).join('');
+  const c=CFG||{};$('sub').textContent=c.model?`${c.model}${c.year?' موديل '+c.year:''}${c.plate?' — لوحة '+c.plate:''}`:(LK?'تسجيل حركة السيارة':'أضف بيانات السيارة من «⚙ بيانات السيارة»');
+}
+$('pm').addEventListener('change',()=>{drawList();if(!$('pvc').hidden)preview()});
+$('lst').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openIt(ITEMS.find(x=>x.id===b.dataset.id))});
+$('nowb').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(b)openIt(ITEMS.find(x=>x.id===b.dataset.ret),1)});
+
+/* ---------- editor ---------- */
+function guard(){if(!DIRTY)return true;if(confirmTwice('guard'))return true;toast('لديك تعديلات غير محفوظة، اضغط مرة أخرى للتجاهل');return false}
+const CT={};function confirmTwice(k){const t=Date.now();if(CT[k]&&t-CT[k]<4000){delete CT[k];return true}CT[k]=t;return false}
+function newM(){if(!guard())return;const t=today();CUR={id:'',t:'m',d:t,dest:'',rc:'',to:nowT(),sp:'',ti:'',sr:'',oo:'',oi:''};CUR.oo=lastIn(t+' '+CUR.to);ORIG=null;show()}
+function newN(){if(!guard())return;CUR={id:'',t:'n',d:today(),n:'لا توجد حركة'};ORIG=null;show()}
+function openIt(x,ret){if(!x||!guard())return;CUR=JSON.parse(JSON.stringify(x));ORIG=JSON.parse(JSON.stringify(x));show();if(ret&&isOpen(CUR)&&!CUR.ti){CUR.ti=nowT();$('eti').value=CUR.ti;setDirty(true)}}
+function show(){const x=CUR;UNL=false;DIRTY=false;$('dirty').hidden=true;$('emsg').textContent='';$('ec').hidden=false;
+  $('ebm').hidden=x.t!=='m';$('ebn').hidden=x.t!=='n';
+  $('eh').textContent=x.id?(x.t==='n'?'يوم بلا حركة':'حركة')+` — ${dayOf(x.d)} ${fmtD(x.d)}`:(x.t==='n'?'يوم بلا حركة':'حركة جديدة');
+  if(x.t==='m'){$('ed').value=x.d;$('edest').value=x.dest||'';$('erc').value=x.rc||'';$('eto').value=x.to||'';$('eoo').value=x.oo||'';$('eti').value=x.ti||'';$('eoi').value=x.oi||''}
+  else{$('nd').value=x.d;$('nn').value=x.n||''}
+  sigUI();odoUI();lockUI();$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
+function sigUI(){if(CUR.t!=='m')return;const pv=(id,v)=>{$(id).innerHTML=v&&v.length>5?`<img src="${v}" alt="">`:v==='1'?'✓ موقّع':'لا يوجد توقيع'};pv('spv',CUR.sp);pv('srv',CUR.sr)}
+function odoUI(){if(CUR.t!=='m')return;const a=num($('eoo').value),b=num($('eoi').value);$('edist').textContent=a!=null&&b!=null?(b>=a?`${+(b-a).toFixed(1)} كم`:'⚠ قراءة الرجوع أقل من الخروج'):'—';
+  const li=lastIn(($('ed').value||'')+' '+($('eto').value||'')),w=$('oowarn');if(li&&a!=null&&num(li)!==a&&!LOCKED){w.hidden=false;w.innerHTML=`<span class="bad">⚠ آخر قراءة رجوع مسجّلة ${esc(li)}، وقراءة الخروج هنا ${esc($('eoo').value)}.</span>`}else w.hidden=true}
+function lockUI(){const x=CUR,saved=!!x.id;let pick=true,ret=true,lk='';
+  if(saved&&!UNL){if(x.t==='n'){pick=ret=false;lk='🔒 محفوظ'}else if(!x.ti){pick=false;lk='🔒 الاستلام محفوظ — سجّل التسليم عند رجوع السيارة'}else{pick=ret=false;lk='🔒 حركة مكتملة ومحفوظة — للعرض فقط'}}
+  LOCKED=saved&&!UNL;$('lkb').hidden=!saved||UNL;$('lkt').textContent=lk;$('unl').hidden=!!LK||!saved||UNL;$('unl').textContent='🔓 فتح للتعديل';
+  ['ed','edest','erc','eto','eoo'].forEach(i=>$(i).disabled=!pick);$('sgp').disabled=!pick;$('sp1').classList.toggle('dis',!pick);
+  ['eti','eoi'].forEach(i=>$(i).disabled=!ret);$('sgr').disabled=!ret;$('sp2').classList.toggle('dis',!ret);
+  ['nd','nn'].forEach(i=>$(i).disabled=saved&&!UNL);
+  $('save').hidden=!(pick||ret||(x.t==='n'&&(!saved||UNL)));$('save').textContent=saved&&x.t==='m'&&!x.ti&&!UNL?'💾 حفظ التسليم':'💾 حفظ';
+  $('del').hidden=!!LK||!saved}
+function setDirty(v){DIRTY=v;$('dirty').hidden=!v}
+const PF=['ed','edest','erc','eto','eoo'],RF=['eti','eoi'];
+document.addEventListener('input',e=>{if(!CUR||!e.target.closest('#ec'))return;const id=e.target.id;setDirty(true);$('emsg').textContent='';
+  if(CUR.t==='m'){CUR.d=$('ed').value;CUR.dest=$('edest').value.trim();CUR.rc=$('erc').value.trim();CUR.to=$('eto').value;CUR.oo=$('eoo').value.trim();CUR.ti=$('eti').value;CUR.oi=$('eoi').value.trim();
+    if(UNL&&ORIG){if(PF.includes(id)&&CUR.sp&&CUR.sp===ORIG.sp){CUR.sp='';sigUI();toast('أُزيل توقيع الاستلام لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}
+      if(RF.includes(id)&&CUR.sr&&CUR.sr===ORIG.sr){CUR.sr='';sigUI();toast('أُزيل توقيع التسليم لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}}
+    odoUI()}else{CUR.d=$('nd').value;CUR.n=$('nn').value.trim()}});
+$('newm').addEventListener('click',newM);$('newn').addEventListener('click',newN);
+$('ecl').addEventListener('click',()=>{if(!guard())return;CUR=null;DIRTY=false;$('ec').hidden=true});
+$('unl').addEventListener('click',()=>{if(!confirmTwice('unl')){$('unl').textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{if(!UNL)$('unl').textContent='🔓 فتح للتعديل'},4000);return}
+  UNL=true;lockUI();toast('فُتحت للتعديل. أي تغيير في بيانات الاستلام أو التسليم يزيل توقيعها ويلزم توقيعًا جديدًا',5000)});
+
+/* ---------- save / delete ---------- */
+function validate(){const x=CUR;if(!/^\d{4}-\d{2}-\d{2}$/.test(x.d||''))return'اختر التاريخ';
+  if(x.t==='n')return x.n?'':'اكتب العبارة';
+  if(!x.dest||!x.rc||!x.to||!x.oo)return ERR.miss;if(num(x.oo)==null)return'قراءة عداد الخروج غير صحيحة';if(!x.sp)return ERR.sigp;
+  const anyR=x.ti||x.oi||x.sr;if(anyR){if(!x.ti||!x.oi||!x.sr)return ERR.ret;if(num(x.oi)==null)return'قراءة عداد الرجوع غير صحيحة';if(num(x.oi)<num(x.oo))return'قراءة عداد الرجوع أقل من قراءة الخروج'}
+  return''}
+$('save').addEventListener('click',async()=>{const b=$('save');if(b.disabled||!CUR)return;const v=validate();if(v){$('emsg').textContent=v;return}
+  const x=CUR,retOnly=!!x.id&&x.t==='m'&&!UNL;b.disabled=true;let r;
+  try{if(LK&&retOnly)r=await gs({a:'ad_car_ret',id:x.id,ti:x.ti,oi:x.oi,sr:x.sr});
+    else if(LK)r=await gs({a:'ad_car_add',it:x});
+    else r=await gs({a:'ad_car_save',it:x})}catch(e){r={}}
+  b.disabled=false;if(!r.ok){$('emsg').textContent=errT(r);return}
+  if(!x.id)x.id=r.id;x.at=r.at;if(LK){if(x.sp)x.sp='1';if(x.sr)x.sr='1'}
+  const i=ITEMS.findIndex(z=>z.id===x.id);if(i>=0)ITEMS[i]=JSON.parse(JSON.stringify(x));else ITEMS.push(JSON.parse(JSON.stringify(x)));
+  ORIG=JSON.parse(JSON.stringify(x));UNL=false;setDirty(false);$('pm').value=x.d.slice(0,7);drawList();show();
+  toast(x.t==='n'?'✓ حُفظ':x.ti?'✓ حُفظت الحركة مكتملة':'✓ حُفظ الاستلام — السيارة الآن مع '+x.rc,3500)});
+$('del').addEventListener('click',async()=>{const b=$('del');if(!CUR||!CUR.id)return;if(!confirmTwice('del')){b.textContent='تأكيد الحذف؟';setTimeout(()=>b.textContent='🗑 حذف',4000);return}
+  b.disabled=true;const r=await gs({a:'ad_car_del',id:CUR.id}).catch(()=>({}));b.disabled=false;b.textContent='🗑 حذف';if(!r.ok){toast(errT(r));return}
+  ITEMS=ITEMS.filter(z=>z.id!==CUR.id);CUR=null;DIRTY=false;$('ec').hidden=true;drawList();toast('حُذفت')});
+
+/* ---------- signature pad ---------- */
+const sc=$('sigc'),sx=sc.getContext('2d');let drawing=false,inked=false,SGT='p';
+function sigReset(){const r=sc.getBoundingClientRect(),d=devicePixelRatio||1;sc.width=r.width*d;sc.height=r.height*d;sx.setTransform(d,0,0,d,0,0);sx.lineWidth=2.4;sx.lineCap='round';sx.lineJoin='round';sx.strokeStyle='#1d3f99';inked=false}
+const pt=e=>{const r=sc.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+sc.addEventListener('pointerdown',e=>{drawing=true;sc.setPointerCapture(e.pointerId);const[x,y]=pt(e);sx.beginPath();sx.moveTo(x,y)});
+sc.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);sx.lineTo(x,y);sx.stroke();inked=true});
+['pointerup','pointercancel'].forEach(k=>sc.addEventListener(k,()=>drawing=false));
+function openSig(t){if(!CUR)return;SGT=t;$('sdh').textContent=t==='p'?`توقيع المستلم عند الاستلام${CUR.rc?' — '+CUR.rc:''}`:`توقيع التسليم${CUR.rc?' — '+CUR.rc:''}`;$('sdlg').classList.add('on');requestAnimationFrame(sigReset)}
+$('sgp').addEventListener('click',()=>openSig('p'));$('sgr').addEventListener('click',()=>openSig('r'));
+$('sclr').addEventListener('click',sigReset);$('scan').addEventListener('click',()=>$('sdlg').classList.remove('on'));
+$('sok').addEventListener('click',()=>{if(!inked){toast('لم يُرسم توقيع');return}
+  const d=sx.getImageData(0,0,sc.width,sc.height).data;let x0=sc.width,y0=sc.height,x1=0,y1=0;
+  for(let y=0;y<sc.height;y++)for(let x=0;x<sc.width;x++)if(d[(y*sc.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const p=6,w=x1-x0+p*2,h=y1-y0+p*2,k=Math.min(1,240/w,90/h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(sc,x0-p,y0-p,w,h,0,0,c.width,c.height);
+  const u=c.toDataURL('image/png');if(u.length>=45000){toast('التوقيع كبير جدًا، امسحه ووقّع بشكل أبسط');return}
+  if(SGT==='p')CUR.sp=u;else CUR.sr=u;$('sdlg').classList.remove('on');sigUI();setDirty(true);toast('اضغط «حفظ» لحفظ التوقيع',3000)});
+
+/* ---------- monthly statement ---------- */
+const PER=14;
+function pagesHTML(m){const L=ITEMS.filter(x=>x.d.slice(0,7)===m).sort((a,b)=>sortK(a).localeCompare(sortK(b))),c=CFG||{};
+  const tt=`جدول حركة السيارة${c.model?' '+esc(c.model):''}${c.year?' موديل '+esc(c.year):''}${c.plate?' لوحة رقم ( '+esc(c.plate)+' )':''}<br>لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`;
+  const head=`<colgroup><col style="width:30px"><col style="width:64px"><col style="width:52px"><col style="width:92px"><col style="width:112px"><col style="width:56px"><col style="width:82px"><col style="width:56px"><col style="width:82px"><col style="width:100px"></colgroup>
+<thead><tr><th>م</th><th>اليوم</th><th>التاريخ</th><th>جهة المهمة<br>ونوعها</th><th>المستلم</th><th>وقت<br>الاستلام</th><th>التوقيع</th><th>وقت<br>التسليم</th><th>التوقيع</th><th>قراءة العداد</th></tr></thead>`;
+  const img=v=>v&&v.length>5?`<img src="${v}" alt="">`:'';
+  const rowH=(x,i)=>x?(x.t==='n'?`<tr><td class="k">${i}</td><td>${dayOf(x.d)}</td><td>${shD(x.d)}</td><td colspan="6" class="nm">${esc(x.n)}</td><td class="od"><div></div><div></div></td></tr>`
+      :`<tr><td class="k">${i}</td><td>${dayOf(x.d)}</td><td>${shD(x.d)}</td><td${x.dest.length>16?' class="sm"':''}>${esc(x.dest)}</td><td${x.rc.length>18?' class="sm"':''}>${esc(x.rc)}</td><td>${esc(x.to)}</td><td>${img(x.sp)}</td><td>${esc(x.ti)}</td><td>${img(x.sr)}</td><td class="od"><div>${esc(x.oo)}</div><div>${esc(x.oi)}</div></td></tr>`)
+    :`<tr><td class="k">${i}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="od"><div></div><div></div></td></tr>`;
+  const np=Math.max(1,Math.ceil(L.length/PER)),out=[];
+  for(let p=0;p<np;p++){let rows='';for(let k=0;k<PER;k++){const i=p*PER+k;rows+=rowH(L[i],i+1)}
+    out.push(`<div class="tt">${tt}</div><table>${head}<tbody>${rows}</tbody></table>${np>1?`<div class="pgn">صفحة ${p+1} من ${np}</div>`:''}`)}
+  return{pages:out,L}}
+function preview(){const m=$('pm').value,{pages}=pagesHTML(m),W=Math.min(794,$('pvc').clientWidth-30||794),z=(W/794).toFixed(4);
+  $('pvh').textContent=`معاينة بيان ${mLab(m)}`;$('pvw').innerHTML=pages.map(h=>`<div class="pg" style="width:${794*z}px;height:${1123*z}px"><div class="cs" style="zoom:${z}">${h}</div></div>`).join('')}
+$('pvb').addEventListener('click',()=>{$('pvc').hidden=false;preview();$('pvc').scrollIntoView({behavior:'smooth'})});
+$('pvx').addEventListener('click',()=>$('pvc').hidden=true);
+async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){}
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;background:#fff';
+  let cl;if(html){cl=document.createElement('div');cl.className='cs';cl.innerHTML=html}else{cl=$('sheet').cloneNode(true);cl.removeAttribute('id');cl.style.zoom=''}box.appendChild(cl);document.body.appendChild(box);
+  for(const im of cl.querySelectorAll('img')){try{if(im.decode)await im.decode()}catch(e){}}
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const B=cl.getBoundingClientRect(),cv=document.createElement('canvas');cv.width=Math.round(B.width*SC);cv.height=Math.round(B.height*SC);
+  const c=cv.getContext('2d');c.scale(SC,SC);c.fillStyle='#fff';c.fillRect(0,0,B.width,B.height);
+  const clear=v=>!v||v==='transparent'||/rgba\([^)]*,\s*0\)$/.test(v);
+  const walk=el=>{const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const r=el.getBoundingClientRect(),x=r.left-B.left,y=r.top-B.top,rad=parseFloat(cs.borderTopLeftRadius)||0;
+    if(el!==cl&&!clear(cs.backgroundColor)){c.fillStyle=cs.backgroundColor;c.beginPath();if(rad&&c.roundRect)c.roundRect(x,y,r.width,r.height,rad);else c.rect(x,y,r.width,r.height);c.fill()}
+    const S=['Top','Right','Bottom','Left'],w=S.map(k=>cs['border'+k+'Style']==='none'?0:parseFloat(cs['border'+k+'Width'])||0);
+    if(rad&&w.every(v=>v>0&&v===w[0])){c.strokeStyle=cs.borderTopColor;c.lineWidth=w[0];c.beginPath();if(c.roundRect)c.roundRect(x+w[0]/2,y+w[0]/2,r.width-w[0],r.height-w[0],rad);else c.rect(x,y,r.width,r.height);c.stroke()}
+    else S.forEach((k,i)=>{if(!w[i])return;c.fillStyle=cs['border'+k+'Color'];if(i===0)c.fillRect(x,y,r.width,w[i]);if(i===1)c.fillRect(x+r.width-w[i],y,w[i],r.height);if(i===2)c.fillRect(x,y+r.height-w[i],r.width,w[i]);if(i===3)c.fillRect(x,y,w[i],r.height)});
+    if(el.tagName==='IMG'){try{c.drawImage(el,x,y,r.width,r.height)}catch(e){}return}
+    for(const n of el.childNodes){if(n.nodeType===1){walk(n);continue}if(n.nodeType!==3)continue;const t=n.textContent.replace(/\s+/g,' ').trim();if(!t)continue;
+      const raw=n.textContent,G=new Map(),re=/\S+/g;let mm;
+      while((mm=re.exec(raw))){const rg=document.createRange();rg.setStart(n,mm.index);rg.setEnd(n,mm.index+mm[0].length);const q=[...rg.getClientRects()].filter(z=>z.width>0)[0];if(!q)continue;
+        const k=Math.round((q.top+q.bottom)/2/4);let g=G.get(k);if(!g){g={w:[],r:-1e9,tp:1e9,bt:-1e9};G.set(k,g)}g.w.push(mm[0]);g.r=Math.max(g.r,q.right);g.tp=Math.min(g.tp,q.top);g.bt=Math.max(g.bt,q.bottom)}
+      c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';
+      for(const g of G.values())c.fillText(g.w.join(' '),g.r-B.left,(g.tp+g.bt)/2-B.top)}};
+  walk(cl);box.remove();return cv}
+function makePdf(imgs){const enc=new TextEncoder(),ch=[],off=[];let n=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;ch.push(b);n+=b.length};
+  const W=595.28,H=841.89,N=imgs.length,obj=(id,f)=>{off[id]=n;put(`${id} 0 obj\n`);f();put('\nendobj\n')};put('%PDF-1.4\n');
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>put(`<< /Type /Pages /Kids [${imgs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${N} >>`));
+  imgs.forEach((im,i)=>{const p=3+i*3,cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`);put(im.data);put('\nendstream')})});
+  const x=n,T=3+N*3;let t=`xref\n0 ${T}\n0000000000 65535 f \n`;for(let i=1;i<T;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  put(t+`trailer\n<< /Size ${T} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);return new Blob(ch,{type:'application/pdf'})}
+$('pdf').addEventListener('click',async()=>{const b=$('pdf');if(b.disabled)return;const m=$('pm').value;
+  if(LK&&ITEMS.some(x=>x.d.slice(0,7)===m&&x.t==='m'&&(x.sp==='1'||x.sr==='1'))){const r=await gs({a:'ad_car_full',m}).catch(()=>({}));if(r.items)r.items.forEach(it=>{const i=ITEMS.findIndex(z=>z.id===it.id);if(i>=0)ITEMS[i]=it})}
+  const{pages,L}=pagesHTML(m),bad=L.filter(isBad);
+  if(!L.length){toast('لا توجد حركات في هذا الشهر');return}
+  if(bad.length&&!confirmTwice('pdf')){toast(`⚠ ${bad.length} حركة غير مكتملة (لم تُسلَّم أو ينقصها توقيع). اضغط مرة أخرى للطباعة رغم ذلك`,5000);return}
+  b.disabled=true;const t0=b.textContent;
+  try{const imgs=[];for(let i=0;i<pages.length;i++){b.textContent=`جارٍ التجهيز ${i+1}/${pages.length}…`;const cv=await sheetCanvas(2,pages[i]),u=cv.toDataURL('image/jpeg',0.85),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)d[k]=bin.charCodeAt(k);imgs.push({w:cv.width,h:cv.height,data:d})}
+    const blob=makePdf(imgs),fn=`بيان حركة السيارة - ${mLab(m)}.pdf`,f=new File([blob],fn,{type:'application/pdf'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('تم حفظ الملف ✓')}
+  catch(e){toast('تعذّر إنشاء الملف')}finally{b.disabled=false;b.textContent=t0}});
+
+/* ---------- car info & link (admin) ---------- */
+$('cfgb').addEventListener('click',()=>{$('cmo').value=CFG.model||'';$('cyr').value=CFG.year||'';$('cpl').value=CFG.plate||'';$('cdlg').classList.add('on')});
+$('ccl').addEventListener('click',()=>$('cdlg').classList.remove('on'));
+$('csv').addEventListener('click',async()=>{const b=$('csv');b.disabled=true;const r=await gs({a:'ad_car_cfg',cfg:{model:$('cmo').value,year:$('cyr').value,plate:$('cpl').value}}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}CFG=r.cfg;$('cdlg').classList.remove('on');drawList();toast('✓ حُفظت بيانات السيارة')});
+const lnkURL=()=>location.href.split('#')[0].split('?')[0]+'#c-'+KEY;
+function drawK(){$('kbox').innerHTML=KEY?`<input id="kurl" readonly style="width:100%;direction:ltr" value="${esc(lnkURL())}">`:'<p class="note bad">لا يوجد رابط فعّال.</p>';
+  $('kbtns').innerHTML=(KEY?'<button class="btn" id="kcp">نسخ الرابط</button><button class="btn gh" id="knew">رابط جديد</button><button class="btn dn" id="koff">إيقاف الرابط</button>':'<button class="btn" id="knew">إنشاء رابط</button>')+'<button class="btn gh" id="kcl" style="margin-inline-start:auto">إغلاق</button>'}
+$('lnk').addEventListener('click',()=>{drawK();$('kdlg').classList.add('on')});
+$('kdlg').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='kcl'){$('kdlg').classList.remove('on');return}
+  if(b.id==='kcp'){try{await navigator.clipboard.writeText(lnkURL());toast('نُسخ الرابط ✓')}catch(x){$('kurl').select();toast('انسخ الرابط من الخانة')}return}
+  if((b.id==='knew'&&KEY)||b.id==='koff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='تأكيد؟ الرابط الحالي سيتوقف';return}}
+  b.disabled=true;const r=await gs({a:'ad_car_key',off:b.id==='koff'?1:0}).catch(()=>({}));b.disabled=false;
+  if(!r.ok){toast(errT(r));return}KEY=r.key||'';drawK();toast(KEY?'الرابط جاهز ✓':'أُوقف الرابط')});
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='sdlg')d.classList.remove('on')}));
+
+/* ---------- start ---------- */
+(async()=>{if(LK){$('back').hidden=true;$('gatet').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}
+  $('lc').hidden=false;$('lst').innerHTML='<p class="note">جارٍ التحميل…</p>';
+  const r=await gs({a:'ad_car'}).catch(()=>({}));if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
+  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;CFG=r.cfg||{};KEY=r.key||'';
+  if(!LK){$('lnk').hidden=false;$('cfgb').hidden=false}drawList();
+  if(!LK&&!CFG.model)setTimeout(()=>$('cfgb').click(),300)})();
+addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
