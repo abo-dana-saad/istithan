@@ -313,9 +313,10 @@ $('kdlg').addEventListener('click',async e=>{const b=e.target.closest('button');
   b.disabled=true;const r=await gs({a:'ad_mh_key',off:b.id==='koff'?1:0}).catch(()=>({}));b.disabled=false;
   if(!r.ok){toast(errT(r));return}MKEY=r.key||'';drawK();toast(MKEY?'الرابط جاهز ✓':'أُوقف الرابط')});
 /* ---------- start ---------- */
-(async()=>{if(LK){$('back').hidden=true;$('gate').querySelector('p').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}$('lc').hidden=false;$('lst').innerHTML='<p class="note">جارٍ التحميل…</p>';
-  const r=await gs({a:'ad_mh'}).catch(()=>({}));if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
-  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;MKEY=r.key||'';if(!LK&&!ls.get('ist-mysig'))gs({a:'ad_mysig'}).then(x=>{if(x&&x.sig){ls.set('ist-mysig',x.sig);ls.set('ist-mysig-sv','1')}}).catch(()=>{});else if(!LK&&!ls.get('ist-mysig-sv'))gs({a:'ad_mysig',set:ls.get('ist-mysig')}).then(x=>{if(x&&x.ok)ls.set('ist-mysig-sv','1')}).catch(()=>{});if(!LK)$('lnk').hidden=false;drawList()})();
+(async()=>{if(LK){$('back').hidden=true;$('gate').querySelector('p').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}$('lc').hidden=false;let r={};
+  for(let n=1;n<=3;n++){$('lst').innerHTML=`<p class="note">جارٍ التحميل…${n>1?` (المحاولة ${n} من 3)`:''}</p>`;r=await gs({a:'ad_mh'},n<3?20000:35000).catch(()=>({}));if(r.items||r.err==='auth')break;await new Promise(z=>setTimeout(z,1500*n))}
+  if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
+  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p><button class="btn" onclick="location.reload()">↻ إعادة المحاولة</button>`;return}ITEMS=r.items;MKEY=r.key||'';if(!LK&&!ls.get('ist-mysig'))gs({a:'ad_mysig'}).then(x=>{if(x&&x.sig){ls.set('ist-mysig',x.sig);ls.set('ist-mysig-sv','1')}}).catch(()=>{});else if(!LK&&!ls.get('ist-mysig-sv'))gs({a:'ad_mysig',set:ls.get('ist-mysig')}).then(x=>{if(x&&x.ok)ls.set('ist-mysig-sv','1')}).catch(()=>{});if(!LK)$('lnk').hidden=false;drawList()})();
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 try{const B=location.origin+location.pathname.replace(/[^/]*$/,''),mf={name:'المحاضر',short_name:'المحاضر',id:location.pathname+(location.hash?'?l':''),start_url:location.href,scope:B,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f5f6',theme_color:'#174a85',icons:[{src:B+'icon-mh-192.png',sizes:'192x192',type:'image/png'},{src:B+'icon-mh-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};$('mfl').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
 </script>

@@ -80,6 +80,9 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
 .cs td img{max-height:46px;max-width:74px;display:block;margin:0 auto}
 .cs td.od{padding:0}.cs td.od div{height:28px;line-height:28px;font-size:13px}.cs td.od div+div{border-top:1px solid #222}
 .cs td.nm{font-size:17px}.cs td.sm{font-size:11.5px}
+.cs td.stk{position:relative;overflow:visible}
+.cs td.stk img.sk{position:absolute;top:0;right:-1px;width:725px;height:100%;max-width:none;max-height:none;margin:0}
+.cs td.od.stk img.sk{right:0;width:100%}
 .cs .pgn{margin-top:auto;text-align:center;font-size:12px;color:#444}
 </style>
 </head>
@@ -93,7 +96,7 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
     <span class="row"><button class="btn gh sm" id="cfgb" hidden>⚙ السيارات</button><button class="btn gh sm" id="lnk" hidden>🔗 رابط الموظف</button></span></div>
   <div class="cars" id="cars"></div>
   <div id="nowb"></div>
-  <div class="row" style="margin-top:10px"><button class="btn" id="newm">+ حركة جديدة</button><button class="btn gh" id="newn">+ يوم بلا حركة</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="newm">+ حركة جديدة</button><button class="btn gh" id="newn">+ يوم بلا حركة</button><button class="btn gh" id="fill" hidden>✓ أكمل الأيام بلا حركة</button></div>
   <div class="row" style="margin-top:12px"><select id="pm" style="width:auto"></select><button class="btn" id="pdf">📄 البيان الشهري (PDF)</button><button class="btn gh" id="pvb">👁 معاينة</button></div>
   <p class="note" id="msum"></p>
   <div class="lst" id="lst"></div>
@@ -144,6 +147,7 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
 <div class="dlg" id="sdlg"><div class="card"><h2 id="sdh">توقيع المستلم</h2><p class="note">يوقّع المستلم بنفسه بإصبعه أو بالماوس.</p>
   <canvas id="sigc"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="sok">اعتماد</button><button class="btn gh" id="sclr">مسح</button><button class="btn gh" id="scan">إلغاء</button></div></div></div>
 <div class="dlg" id="cdlg"><div class="card" style="width:min(640px,100%);max-height:90vh;overflow:auto"><h2>السيارات</h2><p class="note">بيانات كل سيارة تظهر في عنوان بيانها الشهري. السيارة الموقوفة تختفي من القائمة وتبقى حركاتها محفوظة.</p><div id="clist"></div><button class="btn gh sm" id="cadd" style="margin-top:8px">+ إضافة سيارة</button>
+  <div class="sec" style="margin-top:12px"><label class="f">بداية فترة البيان الشهري (يوم من الشهر)<input id="cps" type="number" min="1" max="28" inputmode="numeric" style="width:90px"></label><p class="note" style="margin:4px 0 0">28 = البيان من 28 إلى 27 من الشهر التالي (مثل الجدول الورقي). 1 = الشهر الميلادي كاملًا.</p></div>
   <div class="row" style="margin-top:12px"><button class="btn" id="csv">حفظ</button><button class="btn gh" id="ccl">إلغاء</button></div></div></div>
 <div class="dlg" id="kdlg"><div class="card"><h2>رابط الموظف المختص</h2>
   <p class="note">أرسل هذا الرابط للموظف المختص بالسيارة. يستطيع تسجيل الحركات وتوقيع المستلم وتسجيل التسليم وطباعة البيان، ولا يعدّل حركة محفوظة ولا يحذفها ولا يرى راصد. إذا أوقفت الرابط أو أنشأت رابطًا جديدًا يتوقف القديم.</p>
@@ -164,14 +168,19 @@ const nowT=()=>{const d=new Date();return `${p2(d.getHours())}:${p2(d.getMinutes
 const dayOf=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-').map(Number);return DAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]};
 const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return'';const[y,m,d]=s.split('-');return `${y}/${+m}/${+d}م`};
 const shD=s=>{const[,m,d]=s.split('-');return `${+m}/${+d}`};
-const mLab=m=>`${MNS[+m.slice(5)-1]} ${m.slice(0,4)}`;
+const prevK=k=>{let y=+k.slice(0,4),m=+k.slice(5)-1;if(!m){m=12;y--}return y+'-'+p2(m)};
+const perOf=d=>{let y=+d.slice(0,4),m=+d.slice(5,7);if(PS>1&&+d.slice(8,10)>=PS){m++;if(m>12){m=1;y++}}return y+'-'+p2(m)};
+const perRange=k=>{if(PS===1)return[k+'-01',k+'-'+p2(new Date(+k.slice(0,4),+k.slice(5),0).getDate())];return[prevK(k)+'-'+p2(PS),k+'-'+p2(PS-1)]};
+const mLab=k=>{const mn=x=>MNS[+x.slice(5)-1];if(PS===1)return`${mn(k)} ${k.slice(0,4)}`;const pk=prevK(k);return pk.slice(0,4)===k.slice(0,4)?`${mn(pk)} – ${mn(k)} ${k.slice(0,4)}`:`${mn(pk)} ${pk.slice(0,4)} – ${mn(k)} ${k.slice(0,4)}`};
+const rLab=k=>{const[a,b]=perRange(k);return`من ${shD(a)} إلى ${shD(b)}`};
+const SKL=(x1,x2)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><line x1="${x1}" y1="0" x2="${x2}" y2="100" stroke="#1d3f99" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`);
 const num=v=>{const x=parseFloat(String(v||'').replace(/,/g,'.'));return isNaN(x)?null:x};
 let toastT;function toast(t,ms=3000){$('tmsg').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 async function gs(o,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(LK?{...o,a:o.a.replace(/^ad_/,'ck_'),k:LK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
 const ERR={car:'السيارة غير موجودة في القائمة',open:'هذه السيارة لم تُسلَّم بعد؛ سجّل التسليم أولًا',auth:LK?'الرابط موقوف أو غير صحيح، اطلب رابطًا جديدًا من الإدارة':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',locked:'الحركة محفوظة ولا تُعدّل إلا من الإدارة',miss:'أكمل بيانات الاستلام: الجهة والمستلم والوقت والعداد',sigp:'توقيع المستلم عند الاستلام إلزامي',ret:'أكمل بيانات التسليم: الوقت والعداد وتوقيع التسليم',date:'التاريخ غير صحيح',bad:'بيانات غير صحيحة'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
-let ITEMS=[],CFG={},CARS=[],CAR='',KEY='',CUR=null,ORIG=null,LOCKED=false,UNL=false,DIRTY=false;
+let PS=28,ITEMS=[],CFG={},CARS=[],CAR='',KEY='',CUR=null,ORIG=null,LOCKED=false,UNL=false,DIRTY=false;
 const ACT=()=>CARS.filter(c=>!c.off),curCar=()=>CARS.find(c=>c.id===CAR)||{},cLab=c=>[c.model,c.year?'موديل '+c.year:'',c.plate?'لوحة '+c.plate:''].filter(Boolean).join(' — ')||'سيارة';
 const IT=()=>ITEMS.filter(x=>(x.c||'c1')===CAR);
 function pickCar(){const A=ACT(),sv=ls.get('car-sel');CAR=(A.find(c=>c.id===sv)||A[0]||CARS[0]||{id:'c1'}).id}
@@ -181,15 +190,15 @@ const isBad=x=>x.t==='m'&&(!x.sp||!x.ti||!x.sr);
 const lastIn=(before)=>{const L=IT().filter(x=>x.t==='m'&&x.oi&&(!CUR||x.id!==CUR.id)&&(!before||sortK(x)<=before)).sort((a,b)=>sortK(a).localeCompare(sortK(b)));return L.length?L[L.length-1].oi:''};
 
 /* ---------- list ---------- */
-function months(){const s=new Set([today().slice(0,7),...IT().map(x=>x.d.slice(0,7))]);return [...s].sort().reverse()}
+function months(){const s=new Set([perOf(today()),...IT().map(x=>perOf(x.d))]);return [...s].sort().reverse()}
 function drawList(){
-  const cur=$('pm').value||today().slice(0,7);$('pm').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${mLab(m)}</option>`).join('');
-  const m=$('pm').value,L=IT().filter(x=>x.d.slice(0,7)===m).sort((a,b)=>(isOpen(b)-isOpen(a))||sortK(b).localeCompare(sortK(a)));
+  const cur=$('pm').value||perOf(today());$('pm').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${mLab(m)}</option>`).join('');
+  const m=$('pm').value,L=IT().filter(x=>perOf(x.d)===m).sort((a,b)=>(isOpen(b)-isOpen(a))||sortK(b).localeCompare(sortK(a)));
   drawCars();const op=IT().filter(isOpen).sort((a,b)=>sortK(a).localeCompare(sortK(b)));
   $('newm').classList.toggle('off',op.length>0);
   $('nowb').innerHTML=op.length?op.map(x=>`<div class="now out big"><span>🚗 السيارة مع <b>${esc(x.rc)}</b> منذ ${esc(x.to)} — ${esc(x.dest)}<br><small style="font-weight:600">${dayOf(x.d)} ${fmtD(x.d)}</small></span><button class="btn" data-ret="${x.id}">تسجيل التسليم</button></div>`).join(''):(IT().length?'<div class="now in">✓ السيارة موجودة — لا توجد حركة مفتوحة</div>':'');
   const mv=L.filter(x=>x.t==='m'),bad=mv.filter(isBad);
-  $('msum').innerHTML=`${mLab(m)}: <b>${mv.length}</b> حركة · ${L.length-mv.length} يوم بلا حركة`+(bad.length?` · <span class="bad">${bad.length} غير مكتملة</span>`:'');
+  $('msum').innerHTML=`${mLab(m)} <small>(${PS>1?rLab(m):'الشهر كاملًا'})</small>: <b>${mv.length}</b> حركة · ${L.length-mv.length} يوم بلا حركة`+(bad.length?` · <span class="bad">${bad.length} غير مكتملة</span>`:'');
   $('lst').innerHTML=L.length?L.map(x=>{const st=x.op?'<span class="chip c-pe">🔓 مفتوحة للتعديل</span>':x.t==='n'?'<span class="chip c-n">بلا حركة</span>':!x.ti?'<span class="chip c-pe">⏳ لم تُسلَّم</span>':(!x.sp||!x.sr)?'<span class="chip c-no">ينقصها توقيع</span>':'<span class="chip c-ok">✓ مكتملة</span>';
     const md=x.t==='n'?`<b>${esc(x.n)}</b>`:`<b>${esc(x.dest)}</b> — ${esc(x.rc)}<br><small>استلام ${esc(x.to)}${x.ti?' · تسليم '+esc(x.ti):''}${x.oo?'<br>العداد: خروج '+esc(x.oo)+(x.oi?' · رجوع '+esc(x.oi):''):''}</small>`;
     return`<button class="it${isOpen(x)?' op':''}" data-id="${x.id}"><span class="dt">${dayOf(x.d)}<small>${fmtD(x.d)}</small></span><span class="md">${md}</span>${st}</button>`}).join(''):'<p class="note">لا توجد حركات في هذا الشهر.</p>';
@@ -236,6 +245,11 @@ document.addEventListener('input',e=>{if(!CUR||!e.target.closest('#ec'))return;c
     if(UNL&&ORIG){if(PF.includes(id)&&CUR.sp&&CUR.sp===ORIG.sp){CUR.sp='';sigUI();toast('أُزيل توقيع الاستلام لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}
       if(RF.includes(id)&&CUR.sr&&CUR.sr===ORIG.sr){CUR.sr='';sigUI();toast('أُزيل توقيع التسليم لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}}
     odoUI()}else{CUR.d=$('nd').value;CUR.n=$('nn').value.trim()}});
+$('fill').addEventListener('click',async()=>{const b=$('fill');if(b.disabled||!guard())return;const m=$('pm').value,[a,e]=perRange(m),y=(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`})(),last=e<y?e:y,have=new Set(IT().map(x=>x.d)),ds=[];
+  for(let d=new Date(a+'T12:00:00');;d.setDate(d.getDate()+1)){const k=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;if(k>last)break;if(d.getDay()<=4&&!have.has(k))ds.push(k)}
+  if(!ds.length){toast(last<a?'الفترة لم تبدأ بعد':'لا توجد أيام دوام ناقصة في هذه الفترة ✓');return}
+  if(!confirmTwice('fill')){toast(`سيُسجَّل ${ds.length} يوم دوام (الأحد–الخميس) «لا توجد حركة» من ${shD(ds[0])} إلى ${shD(ds[ds.length-1])}. اضغط مرة أخرى للتأكيد — وتقدر تحذف أيام الإجازات بعدها`,6000);return}
+  b.disabled=true;const r=await gs({a:'ad_car_fill',c:CAR,ds}).catch(()=>({}));if(r.ok){const z=await gs({a:'ad_car'}).catch(()=>({}));if(z.items)ITEMS=z.items}b.disabled=false;if(!r.ok){toast(errT(r));return}drawList();toast(`✓ سُجّل ${r.n} يوم بلا حركة`)});
 $('newm').addEventListener('click',newM);$('newn').addEventListener('click',newN);
 $('ecl').addEventListener('click',()=>{if(!guard())return;CUR=null;DIRTY=false;$('ec').hidden=true});
 $('unl').addEventListener('click',async()=>{if(!UNL&&!confirmTwice('unl')){$('unl').textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{if(!UNL)$('unl').textContent='🔓 فتح للتعديل'},4000);return}
@@ -250,7 +264,8 @@ function validate(){const x=CUR;if(!/^\d{4}-\d{2}-\d{2}$/.test(x.d||''))return'�
   const anyR=(x.id&&ORIG&&!ORIG.ti)?(x.oi||x.sr):(x.ti||x.oi||x.sr);if(anyR){if(!x.oi)return'اكتب قراءة العداد عند الرجوع';if(!x.sr)return'توقيع التسليم إلزامي — اضغط «✍️ توقيع التسليم» ليوقّع المستلم';if(!x.ti)return'اختر وقت التسليم';if(num(x.oi)==null)return'قراءة عداد الرجوع غير صحيحة';if(num(x.oi)<num(x.oo))return'قراءة عداد الرجوع أقل من قراءة الخروج'}
   return''}
 $('save').addEventListener('click',async()=>{const b=$('save');if(b.disabled||!CUR)return;const v=validate();if(v){$('emsg').textContent=v;return}
-  const x=CUR,retOnly=!!x.id&&x.t==='m'&&!UNL;if(retOnly&&!x.oi&&!x.sr){$('emsg').textContent='اكتب قراءة العداد عند الرجوع ثم وقّع التسليم';return}b.disabled=true;let r;
+  const x=CUR,retOnly=!!x.id&&x.t==='m'&&!UNL;
+  if(x.t==='m'&&(!x.id||UNL)){const li=lastIn(sortK(x));if(li&&num(x.oo)!=null){if(num(x.oo)<num(li)){$('emsg').textContent=`قراءة عداد الخروج (${x.oo}) أقل من آخر قراءة رجوع مسجّلة (${li})`;return}if(num(x.oo)!==num(li)&&!confirmTwice('odo')){$('emsg').textContent=`تنبيه: قراءة الخروج (${x.oo}) لا تطابق آخر قراءة رجوع (${li}) — الفرق ${(num(x.oo)-num(li)).toFixed(1)} كم. تأكد منها ثم اضغط حفظ مرة أخرى`;return}}}if(retOnly&&!x.oi&&!x.sr){$('emsg').textContent='اكتب قراءة العداد عند الرجوع ثم وقّع التسليم';return}b.disabled=true;let r;
   try{if(LK&&retOnly)r=await gs({a:'ad_car_ret',id:x.id,oi:x.oi,sr:x.sr});
     else if(LK&&x.id)r=await gs({a:'ad_car_edit',it:x});
     else if(LK)r=await gs({a:'ad_car_add',it:x});
@@ -258,7 +273,7 @@ $('save').addEventListener('click',async()=>{const b=$('save');if(b.disabled||!C
   b.disabled=false;if(!r.ok){$('emsg').textContent=errT(r);return}
   if(!x.id)x.id=r.id;x.at=r.at;x.op=false;if(LK){if(x.sp)x.sp='1';if(x.sr)x.sr='1';if(r.ti)x.ti=r.ti;try{const z=await gs({a:'ad_car'});if(z.items){ITEMS=z.items;const n=ITEMS.find(q=>q.id===x.id);if(n)Object.assign(x,n)}}catch(e){}}
   const i=ITEMS.findIndex(z=>z.id===x.id);if(i>=0)ITEMS[i]=JSON.parse(JSON.stringify(x));else ITEMS.push(JSON.parse(JSON.stringify(x)));
-  ORIG=JSON.parse(JSON.stringify(x));UNL=false;setDirty(false);$('pm').value=x.d.slice(0,7);drawList();show();
+  ORIG=JSON.parse(JSON.stringify(x));UNL=false;setDirty(false);$('pm').value=perOf(x.d);drawList();show();
   toast(x.t==='n'?'✓ حُفظ':x.ti?'✓ حُفظت الحركة مكتملة':'✓ حُفظ الاستلام — السيارة الآن مع '+x.rc,3500)});
 $('del').addEventListener('click',async()=>{const b=$('del');if(!CUR||!CUR.id)return;if(!confirmTwice('del')){b.textContent='تأكيد الحذف؟';setTimeout(()=>b.textContent='🗑 حذف',4000);return}
   b.disabled=true;const r=await gs({a:'ad_car_del',id:CUR.id}).catch(()=>({}));b.disabled=false;b.textContent='🗑 حذف';if(!r.ok){toast(errT(r));return}
@@ -283,19 +298,19 @@ $('sok').addEventListener('click',()=>{if(!inked){toast('لم يُرسم توق�
 
 /* ---------- monthly statement ---------- */
 const PER=14;
-function pagesHTML(m){const L=IT().filter(x=>x.d.slice(0,7)===m).sort((a,b)=>sortK(a).localeCompare(sortK(b))),c=curCar();
-  const tt=`جدول حركة السيارة${c.model?' '+esc(c.model):''}${c.year?' موديل '+esc(c.year):''}${c.plate?' لوحة رقم ( '+esc(c.plate)+' )':''}<br>لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`;
+function pagesHTML(m){const L=IT().filter(x=>perOf(x.d)===m).sort((a,b)=>sortK(a).localeCompare(sortK(b))),c=curCar();
+  const tt=`جدول حركة السيارة${c.model?' '+esc(c.model):''}${c.year?' موديل '+esc(c.year):''}${c.plate?' لوحة رقم ( '+esc(c.plate)+' )':''}<br>${(()=>{const pk=prevK(m),y1=pk.slice(0,4),y2=m.slice(0,4);return PS>1?`لعام ${y1===y2?y2+'م':y1+'م – '+y2+'م'} لشهر ( ${pk.slice(5)} - ${m.slice(5)} )`:`لعام ${y2}م لشهر ( ${m.slice(5)} )`})()}`;
   const head=`<colgroup><col style="width:30px"><col style="width:64px"><col style="width:52px"><col style="width:92px"><col style="width:112px"><col style="width:56px"><col style="width:82px"><col style="width:56px"><col style="width:82px"><col style="width:100px"></colgroup>
 <thead><tr><th>م</th><th>اليوم</th><th>التاريخ</th><th>جهة المهمة<br>ونوعها</th><th>المستلم</th><th>وقت<br>الاستلام</th><th>التوقيع</th><th>وقت<br>التسليم</th><th>التوقيع</th><th>قراءة العداد</th></tr></thead>`;
   const img=v=>v&&v.length>5?`<img src="${v}" alt="">`:'';
-  const rowH=(x,i)=>x?(x.t==='n'?`<tr><td class="k">${i}</td><td>${dayOf(x.d)}</td><td>${shD(x.d)}</td><td colspan="6" class="nm">${esc(x.n)}</td><td class="od"><div></div><div></div></td></tr>`
+  const rowH=(x,i,sk)=>x?(x.t==='n'?`<tr><td class="k">${i}</td><td>${dayOf(x.d)}</td><td>${shD(x.d)}</td><td colspan="6" class="nm">${esc(x.n)}</td><td class="od stk"><div></div><div></div><img class="sk" src="${SKL(1000,0)}" alt=""></td></tr>`
       :`<tr><td class="k">${i}</td><td>${dayOf(x.d)}</td><td>${shD(x.d)}</td><td${x.dest.length>16?' class="sm"':''}>${esc(x.dest)}</td><td${x.rc.length>18?' class="sm"':''}>${esc(x.rc)}</td><td>${esc(x.to)}</td><td>${img(x.sp)}</td><td>${esc(x.ti)}</td><td>${img(x.sr)}</td><td class="od"><div>${esc(x.oo)}</div><div>${esc(x.oi)}</div></td></tr>`)
-    :`<tr><td class="k">${i}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="od"><div></div><div></div></td></tr>`;
+    :(i,sk)=>`<tr><td class="k${sk?' stk':''}">${i}${sk||''}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="od"><div></div><div></div></td></tr>`;
   const np=Math.max(1,Math.ceil(L.length/PER)),out=[];
-  for(let p=0;p<np;p++){let rows='';for(let k=0;k<PER;k++){const i=p*PER+k;rows+=rowH(L[i],i+1)}
+  for(let p=0;p<np;p++){let rows='';const ne=Math.max(0,(p+1)*PER-L.length),k0=PER-ne;for(let k=0;k<PER;k++){const i=p*PER+k;if(L[i]){rows+=rowH(L[i],i+1);continue}const j=k-k0,sk=`<img class="sk" src="${SKL(1000*(1-j/ne),1000*(1-(j+1)/ne))}" alt="">`;rows+=rowH(null,i+1)(i+1,L.length?sk:'')}
     out.push(`<div class="ehd">وزارة العدل<br>المحكمة العامة بالمجمعة</div><div class="tt">${tt}</div><table>${head}<tbody>${rows}</tbody></table>${np>1?`<div class="pgn">صفحة ${p+1} من ${np}</div>`:''}`)}
   return{pages:out,L}}
-async function fullSigs(m){if(LK&&ITEMS.some(x=>x.d.slice(0,7)===m&&x.t==='m'&&(x.sp==='1'||x.sr==='1'))){const r=await gs({a:'ad_car_full',m}).catch(()=>({}));if(r.items)r.items.forEach(it=>{const i=ITEMS.findIndex(z=>z.id===it.id);if(i>=0)ITEMS[i]=it})}}
+async function fullSigs(m){if(LK&&ITEMS.some(x=>perOf(x.d)===m&&x.t==='m'&&(x.sp==='1'||x.sr==='1'))){const r=await gs({a:'ad_car_full',m}).catch(()=>({}));if(r.items)r.items.forEach(it=>{const i=ITEMS.findIndex(z=>z.id===it.id);if(i>=0)ITEMS[i]=it})}}
 async function preview(){const m=$('pm').value;await fullSigs(m);const {pages}=pagesHTML(m),W=Math.min(794,$('pvc').clientWidth-30||794),z=(W/794).toFixed(4);
   $('pvh').textContent=`معاينة بيان ${mLab(m)}`;$('pvw').innerHTML=pages.map(h=>`<div class="pg" style="width:${794*z}px;height:${1123*z}px"><div class="cs" style="zoom:${z}">${h}</div></div>`).join('')}
 $('pvb').addEventListener('click',()=>{$('pvc').hidden=false;preview();$('pvc').scrollIntoView({behavior:'smooth'})});
@@ -345,12 +360,13 @@ $('pdf').addEventListener('click',async()=>{const b=$('pdf');if(b.disabled)retur
 /* ---------- car info & link (admin) ---------- */
 let CED=[];
 function drawCL(){$('clist').innerHTML=CED.map((c,i)=>`<div class="sec" data-i="${i}" style="margin-top:8px${c.off?';opacity:.6':''}"><div class="grid"><label class="f">نوع السيارة<input data-k="model" value="${esc(c.model||'')}" maxlength="60" placeholder="مثل: فورد إكسبيديشن"></label><label class="f">الموديل<input data-k="year" value="${esc(c.year||'')}" maxlength="10" placeholder="مثل: 2014"></label><label class="f">رقم اللوحة<input data-k="plate" value="${esc(c.plate||'')}" maxlength="30"></label></div><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.85rem"><input type="checkbox" data-k="off" ${c.off?'checked':''} style="width:18px;min-height:0">موقوفة (لا تظهر في القائمة)</label></div>`).join('')||'<p class="note">لا توجد سيارات بعد.</p>'}
-$('cfgb').addEventListener('click',()=>{CED=CARS.length?JSON.parse(JSON.stringify(CARS)):[{id:'c1',model:'',year:'',plate:''}];drawCL();$('cdlg').classList.add('on')});
+$('cfgb').addEventListener('click',()=>{CED=CARS.length?JSON.parse(JSON.stringify(CARS)):[{id:'c1',model:'',year:'',plate:''}];drawCL();$('cps').value=PS;$('cdlg').classList.add('on')});
 $('cadd').addEventListener('click',()=>{CED.push({id:'c'+Date.now().toString(36),model:'',year:'',plate:''});drawCL();const l=$('clist').lastElementChild;if(l){l.scrollIntoView({block:'nearest'});l.querySelector('input').focus()}});
 $('clist').addEventListener('input',e=>{const r=e.target.closest('[data-i]'),k=e.target.dataset.k;if(!r||!k)return;const c=CED[+r.dataset.i];if(k==='off'){c.off=e.target.checked;r.style.opacity=c.off?.6:1}else c[k]=e.target.value});
 $('ccl').addEventListener('click',()=>$('cdlg').classList.remove('on'));
 $('csv').addEventListener('click',async()=>{const L=CED.filter(c=>c.model.trim()||c.plate.trim()||c.year.trim()||ITEMS.some(x=>(x.c||'c1')===c.id));if(!L.filter(c=>!c.off).length){toast('أضف سيارة واحدة على الأقل بنوعها أو لوحتها');return}
-  const b=$('csv');b.disabled=true;const r=await gs({a:'ad_car_cfg',cars:L}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}CARS=(r.cfg&&r.cfg.cars)||[];pickCar();$('cdlg').classList.remove('on');drawList();toast('✓ حُفظت السيارات')});
+  const ps=parseInt($('cps').value,10);if(!(ps>=1&&ps<=28)){toast('بداية الفترة يجب أن تكون بين 1 و28');return}
+  const b=$('csv');b.disabled=true;const r=await gs({a:'ad_car_cfg',cars:L,ps}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}CARS=(r.cfg&&r.cfg.cars)||[];PS=(r.cfg&&r.cfg.ps)||ps;$('pm').innerHTML='';pickCar();$('cdlg').classList.remove('on');drawList();toast('✓ حُفظت السيارات')});
 const lnkURL=()=>location.href.split('#')[0].split('?')[0]+'#c-'+KEY;
 function drawK(){$('kbox').innerHTML=KEY?`<input id="kurl" readonly style="width:100%;direction:ltr" value="${esc(lnkURL())}">`:'<p class="note bad">لا يوجد رابط فعّال.</p>';
   $('kbtns').innerHTML=(KEY?'<button class="btn" id="kcp">نسخ الرابط</button><button class="btn gh" id="knew">رابط جديد</button><button class="btn dn" id="koff">إيقاف الرابط</button>':'<button class="btn" id="knew">إنشاء رابط</button>')+'<button class="btn gh" id="kcl" style="margin-inline-start:auto">إغلاق</button>'}
@@ -365,10 +381,11 @@ document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e
 
 /* ---------- start ---------- */
 (async()=>{if(LK){$('back').hidden=true;$('gatet').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}
-  $('lc').hidden=false;$('lst').innerHTML='<p class="note">جارٍ التحميل…</p>';
-  const r=await gs({a:'ad_car'}).catch(()=>({}));if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
-  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p>`;return}ITEMS=r.items;CFG=r.cfg||{};CARS=CFG.cars||[];pickCar();KEY=r.key||'';
-  if(!LK){$('lnk').hidden=false;$('cfgb').hidden=false}drawList();
+  $('lc').hidden=false;let r={};
+  for(let n=1;n<=3;n++){$('lst').innerHTML=`<p class="note">جارٍ التحميل…${n>1?` (المحاولة ${n} من 3)`:''}</p>`;r=await gs({a:'ad_car'},n<3?20000:35000).catch(()=>({}));if(r.items||r.err==='auth')break;await new Promise(z=>setTimeout(z,1500*n))}
+  if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
+  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p><button class="btn" onclick="location.reload()">↻ إعادة المحاولة</button>`;return}ITEMS=r.items;CFG=r.cfg||{};CARS=CFG.cars||[];PS=+CFG.ps||28;pickCar();KEY=r.key||'';
+  if(!LK){$('lnk').hidden=false;$('cfgb').hidden=false;$('fill').hidden=false}drawList();
   if(!LK&&!CARS.length)setTimeout(()=>$('cfgb').click(),300)})();
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
