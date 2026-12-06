@@ -151,7 +151,7 @@ input:disabled,select:disabled{background:#f3f6f7;color:var(--tx)}
 <div id="toast" hidden><span id="tmsg"></span></div>
 
 <script>
-const GS='https://script.google.com/macros/s/AKfycbylw466wQSqacy5l8wpF-7N5HabOyyYN7kdb8PUXY6i8Vp5Z4bUXJpEkf2w7DS6w4Cssw/exec',AKK='istithan-ak';
+const GS='https://script.google.com/macros/s/AKfycbxoo__CllJUWA1jQWMDRCIjAwuF2PU_gqyWW7Krmn5Cw-5ZFyO71ShZGVu6yu6zh_QFuQ/exec',AKK='istithan-ak';
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
