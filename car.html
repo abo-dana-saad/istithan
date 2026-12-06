@@ -172,6 +172,8 @@ const prevK=k=>{let y=+k.slice(0,4),m=+k.slice(5)-1;if(!m){m=12;y--}return y+'-'
 const perOf=d=>{let y=+d.slice(0,4),m=+d.slice(5,7);if(PS>1&&+d.slice(8,10)>=PS){m++;if(m>12){m=1;y++}}return y+'-'+p2(m)};
 const perRange=k=>{if(PS===1)return[k+'-01',k+'-'+p2(new Date(+k.slice(0,4),+k.slice(5),0).getDate())];return[prevK(k)+'-'+p2(PS),k+'-'+p2(PS-1)]};
 const mLab=k=>{const mn=x=>MNS[+x.slice(5)-1];if(PS===1)return`${mn(k)} ${k.slice(0,4)}`;const pk=prevK(k);return pk.slice(0,4)===k.slice(0,4)?`${mn(pk)} – ${mn(k)} ${k.slice(0,4)}`:`${mn(pk)} ${pk.slice(0,4)} – ${mn(k)} ${k.slice(0,4)}`};
+const missDays=k=>{const[a,e]=perRange(k),y=(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`})(),last=e<y?e:y,have=new Set(IT().map(x=>x.d)),ds=[];
+  for(let d=new Date(a+'T12:00:00');;d.setDate(d.getDate()+1)){const q=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;if(q>last)break;if(d.getDay()<=4&&!have.has(q))ds.push(q)}return{ds,a,last}};
 const rLab=k=>{const[a,b]=perRange(k);return`من ${shD(a)} إلى ${shD(b)}`};
 const SKL=(x1,x2)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><line x1="${x1}" y1="0" x2="${x2}" y2="100" stroke="#1d3f99" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`);
 const num=v=>{const x=parseFloat(String(v||'').replace(/,/g,'.'));return isNaN(x)?null:x};
@@ -198,7 +200,7 @@ function drawList(){
   $('newm').classList.toggle('off',op.length>0);
   $('nowb').innerHTML=op.length?op.map(x=>`<div class="now out big"><span>🚗 السيارة مع <b>${esc(x.rc)}</b> منذ ${esc(x.to)} — ${esc(x.dest)}<br><small style="font-weight:600">${dayOf(x.d)} ${fmtD(x.d)}</small></span><button class="btn" data-ret="${x.id}">تسجيل التسليم</button></div>`).join(''):(IT().length?'<div class="now in">✓ السيارة موجودة — لا توجد حركة مفتوحة</div>':'');
   const mv=L.filter(x=>x.t==='m'),bad=mv.filter(isBad);
-  $('msum').innerHTML=`${mLab(m)} <small>(${PS>1?rLab(m):'الشهر كاملًا'})</small>: <b>${mv.length}</b> حركة · ${L.length-mv.length} يوم بلا حركة`+(bad.length?` · <span class="bad">${bad.length} غير مكتملة</span>`:'');
+  $('msum').innerHTML=`${mLab(m)} <small>(${PS>1?rLab(m):'الشهر كاملًا'})</small>: <b>${mv.length}</b> حركة · ${L.length-mv.length} يوم بلا حركة`+(bad.length?` · <span class="bad">${bad.length} غير مكتملة</span>`:'')+((n=>n?`<br><small>${n} يوم دوام غير مسجّل — يظهر في البيان تلقائيًا «لا توجد حركة»</small>`:'')(missDays(m).ds.length));
   $('lst').innerHTML=L.length?L.map(x=>{const st=x.op?'<span class="chip c-pe">🔓 مفتوحة للتعديل</span>':x.t==='n'?'<span class="chip c-n">بلا حركة</span>':!x.ti?'<span class="chip c-pe">⏳ لم تُسلَّم</span>':(!x.sp||!x.sr)?'<span class="chip c-no">ينقصها توقيع</span>':'<span class="chip c-ok">✓ مكتملة</span>';
     const md=x.t==='n'?`<b>${esc(x.n)}</b>`:`<b>${esc(x.dest)}</b> — ${esc(x.rc)}<br><small>استلام ${esc(x.to)}${x.ti?' · تسليم '+esc(x.ti):''}${x.oo?'<br>العداد: خروج '+esc(x.oo)+(x.oi?' · رجوع '+esc(x.oi):''):''}</small>`;
     return`<button class="it${isOpen(x)?' op':''}" data-id="${x.id}"><span class="dt">${dayOf(x.d)}<small>${fmtD(x.d)}</small></span><span class="md">${md}</span>${st}</button>`}).join(''):'<p class="note">لا توجد حركات في هذا الشهر.</p>';
@@ -245,8 +247,7 @@ document.addEventListener('input',e=>{if(!CUR||!e.target.closest('#ec'))return;c
     if(UNL&&ORIG){if(PF.includes(id)&&CUR.sp&&CUR.sp===ORIG.sp){CUR.sp='';sigUI();toast('أُزيل توقيع الاستلام لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}
       if(RF.includes(id)&&CUR.sr&&CUR.sr===ORIG.sr){CUR.sr='';sigUI();toast('أُزيل توقيع التسليم لأن بياناته تغيّرت، ويلزم توقيع جديد',4500)}}
     odoUI()}else{CUR.d=$('nd').value;CUR.n=$('nn').value.trim()}});
-$('fill').addEventListener('click',async()=>{const b=$('fill');if(b.disabled||!guard())return;const m=$('pm').value,[a,e]=perRange(m),y=(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`})(),last=e<y?e:y,have=new Set(IT().map(x=>x.d)),ds=[];
-  for(let d=new Date(a+'T12:00:00');;d.setDate(d.getDate()+1)){const k=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;if(k>last)break;if(d.getDay()<=4&&!have.has(k))ds.push(k)}
+$('fill').addEventListener('click',async()=>{const b=$('fill');if(b.disabled||!guard())return;const m=$('pm').value,{ds,a,last}=missDays(m);
   if(!ds.length){toast(last<a?'الفترة لم تبدأ بعد':'لا توجد أيام دوام ناقصة في هذه الفترة ✓');return}
   if(!confirmTwice('fill')){toast(`سيُسجَّل ${ds.length} يوم دوام (الأحد–الخميس) «لا توجد حركة» من ${shD(ds[0])} إلى ${shD(ds[ds.length-1])}. اضغط مرة أخرى للتأكيد — وتقدر تحذف أيام الإجازات بعدها`,6000);return}
   b.disabled=true;const r=await gs({a:'ad_car_fill',c:CAR,ds}).catch(()=>({}));if(r.ok){const z=await gs({a:'ad_car'}).catch(()=>({}));if(z.items)ITEMS=z.items}b.disabled=false;if(!r.ok){toast(errT(r));return}drawList();toast(`✓ سُجّل ${r.n} يوم بلا حركة`)});
@@ -298,7 +299,7 @@ $('sok').addEventListener('click',()=>{if(!inked){toast('لم يُرسم توق�
 
 /* ---------- monthly statement ---------- */
 const PER=14;
-function pagesHTML(m){const L=IT().filter(x=>perOf(x.d)===m).sort((a,b)=>sortK(a).localeCompare(sortK(b))),c=curCar();
+function pagesHTML(m){const L=IT().filter(x=>perOf(x.d)===m).concat(missDays(m).ds.map(d=>({t:'n',d,n:'لا توجد حركة',v:1}))).sort((a,b)=>sortK(a).localeCompare(sortK(b))),c=curCar();
   const tt=`جدول حركة السيارة${c.model?' '+esc(c.model):''}${c.year?' موديل '+esc(c.year):''}${c.plate?' لوحة رقم ( '+esc(c.plate)+' )':''}<br>${(()=>{const pk=prevK(m),y1=pk.slice(0,4),y2=m.slice(0,4);return PS>1?`لعام ${y1===y2?y2+'م':y1+'م – '+y2+'م'} لشهر ( ${pk.slice(5)} - ${m.slice(5)} )`:`لعام ${y2}م لشهر ( ${m.slice(5)} )`})()}`;
   const head=`<colgroup><col style="width:30px"><col style="width:64px"><col style="width:52px"><col style="width:92px"><col style="width:112px"><col style="width:56px"><col style="width:82px"><col style="width:56px"><col style="width:82px"><col style="width:100px"></colgroup>
 <thead><tr><th>م</th><th>اليوم</th><th>التاريخ</th><th>جهة المهمة<br>ونوعها</th><th>المستلم</th><th>وقت<br>الاستلام</th><th>التوقيع</th><th>وقت<br>التسليم</th><th>التوقيع</th><th>قراءة العداد</th></tr></thead>`;
