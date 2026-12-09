@@ -223,7 +223,7 @@ const contentKey=x=>JSON.stringify({ti:x.ti,d:{...x.d,pg:undefined,px:undefined}
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\^\^(.+?)\^\^/g,'<span class="ink">$1</span>');
 const paras=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<div class="tx">${fmt(l)}</div>`).join('');
 const arD=h=>String(h).replace(/>([^<]*)</g,(m,t)=>'>'+t.replace(/&#?\w+;|[0-9]/g,c=>c.length>1?c:'٠١٢٣٤٥٦٧٨٩'[c])+'<');
-function sheetHTML(x){return arD('>'+sheetHTML0(x)+'<').slice(1,-1)}
+function sheetHTML(x){return sheetHTML0(x)}
 function sheetHTML0(x){if(x.d.k==='b')return sheetB(x);const d=x.d,L=(k,v)=>`<div>${k}<span class="vv">${esc(v||'')}</span></div>`,sg=x.sg||[];
   const tbl=d.cols&&d.cols.length?`<table class="om"><thead><tr>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${(d.rows.length?d.rows:[d.cols.map(()=>'')]).map(r=>`<tr>${r.map(v=>`<td class="ink">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
   const nt=d.notes?`<div class="nt"><div class="nh">ملاحظات إضافية:</div>${paras(d.notes)}</div>`:d.nl?`<div class="nt"><div class="nh">ملاحظات إضافية:</div><div class="dl"></div><div class="dl"></div></div>`:'';

@@ -218,7 +218,7 @@ $('emt').addEventListener('input',()=>{CUR.mt=$('emt').value;touch()});
 $('ephs').addEventListener('change',()=>{const k=$('ephs').value;$('eph').hidden=k!=='o';CUR.ph=k==='o'?$('eph').value.trim():PH[k];if(k==='o')$('eph').focus();touch()});
 /* ---------- the sheet (replica of form 277) ---------- */
 const arD=h=>String(h).replace(/>([^<]*)</g,(m,t)=>'>'+t.replace(/&#?\w+;|[0-9]/g,c=>c.length>1?c:'٠١٢٣٤٥٦٧٨٩'[c])+'<');
-function sheetHTML(x){return arD('>'+sheetHTML0(x)+'<').slice(1,-1)}
+function sheetHTML(x){return sheetHTML0(x)}
 function sheetHTML0(x){const rows=x.rows.filter(r=>r.d||r.c||r.r);
   return `<div class="hd"><div class="hr"><div class="k1">المملكة العربية السعودية</div><div class="k2">وزارة العدل</div><div class="k3">[ ٢٧٧ ]</div></div>
   <div class="hc"><div class="bsm">بسم الله الرحمن الرحيم</div><img src="${LOGO}" alt="شعار وزارة العدل"></div>
