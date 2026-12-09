@@ -330,7 +330,7 @@ function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"$
   <tr><th>رقم الصك</th><td>${esc(b.sn)}</td><th>تاريخ الصك</th><td>${esc(b.sd)}</td></tr><tr><th>نوع الصك</th><td colspan="3">${esc(b.st)}</td></tr></table>
   <div class="bl"><b>المطلوب البحث عنه:</b>${RQ.map(r=>`<span>${cb((b.req||[]).includes(r))}${r}</span>`).join('')}${b.reqo?`<span>(${esc(b.reqo)})</span>`:''}</div>
   <div class="bh">٢ - القائم بالبحث</div>
-  ${(d.ps||[]).filter(p=>!p.a).map(p=>`<div class="sr"><span>الاسم: ${V(p.n,150)} ${V(p.j,110)}</span><span>المرتبة: ${V(p.r,30)}</span><span>القسم: ${V(p.q,110)}</span></div>`).join('')}
+  ${(d.ps||[]).filter(p=>!p.a).map(p=>`<div class="sr"><span>الاسم: ${V(p.n,150)}<b style="display:inline-block;min-width:110px;padding:0 8px">${esc(p.j||'')}</b></span><span>المرتبة: ${V(p.r,30)}</span><span>القسم: ${V(p.q,110)}</span></div>`).join('')}
   <div class="sr"><span>اسم الرئيس المباشر: ${V(b.mgr,200)}</span></div>
   <div class="bh">٣ - الجهات والإدارات والأقسام التي دخلت في نطاق البحث</div>${paras(b.scope)}
   <div class="bh">٤ - الإجراءات التي تم اتخاذها ونتائج كل إجراء</div>${paras(b.steps)}
