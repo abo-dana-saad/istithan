@@ -379,7 +379,7 @@ sc.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);sx.lin
 function openSig(j){SJ=j;const p=CUR.d.ps[j]||{};$('sdh').textContent='توقيع: '+((CUR.d.k==='b'?(p.a?'أمين المحكمة '+(p.n||''):p.n):p.r)||'');$('srm').hidden=SID||!CUR.sg[j];$('smy').hidden=!!SID||!ls.get('ist-mysig');$('sdlg').classList.add('on');requestAnimationFrame(sigReset)}
 $('sclr').addEventListener('click',sigReset);$('scan').addEventListener('click',()=>$('sdlg').classList.remove('on'));
 $('srm').addEventListener('click',()=>{CUR.sg[SJ]='';$('sdlg').classList.remove('on');redrawP();dirty();draw();toast('أُزيل التوقيع، احفظ المحضر')});
-async function applySig(u){if(SID){await pubSign(u);return}CUR.sg[SJ]=u;$('sdlg').classList.remove('on');redrawP();dirty();draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)}
+async function applySig(u){if(SID){await pubSign(u);return}CUR.sg[SJ]=u;if(CUR.d.k==='b'&&CUR.d.ps[SJ]&&CUR.d.ps[SJ].a&&!CUR.d.b.adt){CUR.d.b.adt=todayF();$('b_adt').value=CUR.d.b.adt}$('sdlg').classList.remove('on');redrawP();dirty();draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)}
 $('smy').addEventListener('click',()=>{const u=ls.get('ist-mysig');if(u&&u.length<45000)applySig(u);else toast('لا يوجد توقيع محفوظ على هذا الجهاز')});
 $('sok').addEventListener('click',async()=>{if(!inked){toast('لم يُرسم توقيع');return}
   const d=sx.getImageData(0,0,sc.width,sc.height).data;let x0=sc.width,y0=sc.height,x1=0,y1=0;
