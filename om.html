@@ -103,7 +103,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .sh.bs .bh{font-size:15px;font-weight:800;margin:7px 0 3px}
 .sh.bs table.bt{margin:2px 0 6px;font-size:14px}.sh.bs table.bt th{width:22%;padding:5px 6px}.sh.bs table.bt td{height:27px;font-weight:700;padding:4px 6px}
 .sh.bs .bl{font-size:14.5px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0}
-.sh.bs .cb{display:inline-flex;width:15px;height:15px;border:1.3px solid #222;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1;margin-inline-end:4px;vertical-align:middle}
+.sh.bs .cb{display:inline-flex;width:17px;height:17px;border:1.5px solid #111;align-items:center;justify-content:center;line-height:1;margin-inline-end:5px;vertical-align:middle}.sh.bs .cb img.ck{width:15px;height:15px;max-width:none;margin:0}
 .sh.bs .sr{font-size:14px;margin:2px 0;display:flex;gap:12px;align-items:flex-end}
 .sh.bs .vv{border-bottom:1px dotted #444;min-width:60px;padding:0 6px;font-weight:700;display:inline-block;line-height:1.4}
 .sh.bs .bx{border:1.3px solid #222;padding:4px 12px;min-height:44px}
@@ -173,7 +173,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
   <div class="sec"><h3>٥ - النتيجة النهائية للبحث</h3>
     <div class="row" style="gap:16px"><label class="row" style="gap:4px"><input type="radio" name="bres" value="nf" style="min-height:0;width:18px;height:18px">تعذّر العثور على المطلوب</label><label class="row" style="gap:4px"><input type="radio" name="bres" value="f" style="min-height:0;width:18px;height:18px">تم العثور على المطلوب</label></div>
     <label class="f" style="margin-top:8px"><span id="b_basl">أساس الإفادة</span><textarea class="ta" id="b_basis" maxlength="2000" style="min-height:70px"></textarea></label></div>
-  <div class="sec"><h3>مصادقة أمين المحكمة</h3><div class="grid"><label class="f">الاسم<input id="b_amin" maxlength="80" list="empl"></label><label class="f">التاريخ<input id="b_adt" maxlength="30" placeholder="يُترك فارغًا للكتابة باليد"></label></div><p class="note" style="margin:4px 0 0">خانة توقيع أمين المحكمة تبقى فارغة للتوقيع باليد بعد الطباعة.</p></div>
+  <div class="sec"><h3>مصادقة أمين المحكمة</h3><div id="bam"></div><label class="f" style="max-width:260px;margin-top:6px">التاريخ<input id="b_adt" maxlength="30" placeholder="يتعبّى تلقائيًا عند توقيعه بالرابط"></label><p class="note" style="margin:4px 0 0">يوقّع الأمين إلكترونيًا برابط على جواله أو هنا على جهازك، والتاريخ يتسجّل تلقائيًا عند توقيعه بالرابط إذا كان فاضيًا.</p></div>
   </div>
   <datalist id="empl"></datalist>
   <div class="sec gsec"><h3>الأطراف الموقّعة</h3><div id="pts"></div><button class="btn gh" id="padd" type="button">+ طرف</button>
@@ -216,7 +216,7 @@ const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الات
 
 let ITEMS=[],CUR=null,ORIG=null,DIRTY=false;
 const clone=o=>JSON.parse(JSON.stringify(o));
-const blank=()=>({id:'',no:'',ti:'',src:[-1],d:{dt:todayF(),att:'',sub:'',body:'الحمد لله وحده والصلاة والسلام على من لا نبي بعده، وبعد:\n',cols:[],rows:[],after:'وبذلك تم تحرير هذا المحضر بعد قراءته والموافقة على محتواه، والله الموفق.',notes:'',nl:false,pg:40,ps:[{r:'ممثل المحكمة العامة بالمجمعة',n:''}]},sg:['','','',''],lk:[]});
+const blank=()=>({id:'',no:'',ti:'',src:[-1],d:{dt:todayF(),att:'',sub:'',body:'الحمد لله وحده والصلاة والسلام على من لا نبي بعده، وبعد:\n',cols:[],rows:[],after:'وبذلك تم تحرير هذا المحضر بعد قراءته والموافقة على محتواه، والله الموفق.',notes:'',nl:false,pg:40,ps:[{r:'ممثل المحكمة العامة بالمجمعة',n:''}]},sg:['','','','',''],lk:[]});
 const contentKey=x=>JSON.stringify({ti:x.ti,d:{...x.d,pg:undefined,px:undefined}});
 
 /* ---------- sheet ---------- */
@@ -241,7 +241,7 @@ function drawList(){const q=$('fq').value.trim(),L=ITEMS.filter(x=>!q||x.ti.incl
 $('fq').addEventListener('input',drawList);
 $('lst').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}
   b.disabled=true;const r=await gs({a:'ad_om_get',id:b.dataset.id}).catch(()=>({}));b.disabled=false;if(!r.it){toast(errT(r));return}openIt(r.it)});
-function openIt(x,ns){CUR=clone(x);CUR.sg=(CUR.sg||[]).concat(['','','','']).slice(0,4);CUR.src=CUR.d.ps.map((_,k)=>k);ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();if(!ns)$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
+function openIt(x,ns){CUR=clone(x);CUR.sg=(CUR.sg||[]).concat(['','','','','']).slice(0,5);CUR.src=CUR.d.ps.map((_,k)=>k);ensureAmin();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();if(!ns)$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
 $('new').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}CUR=blank();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();$('eti').focus()});
 
 /* ---------- editor ---------- */
@@ -284,7 +284,7 @@ $('pts').addEventListener('input',e=>{const t=e.target;if(t.dataset.pr!=null)CUR
 $('pts').addEventListener('pcl',e=>ptClick(e.detail));$('pts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ptClick(b)});
 async function ptClick(b){
   if(b.dataset.ps!=null){openSig(+b.dataset.ps);return}
-  if(b.dataset.px!=null){const j=+b.dataset.px;if(!confirmTwice('px'+j)){toast('اضغط ✕ مرة أخرى لحذف الطرف');return}CUR.d.ps.splice(j,1);CUR.sg.splice(j,1);CUR.sg.push('');CUR.src.splice(j,1);redrawP();dirty();draw();return}
+  if(b.dataset.px!=null){const j=+b.dataset.px;if(!confirmTwice('px'+j)){toast('اضغط ✕ مرة أخرى لحذف الطرف');return}CUR.d.ps.splice(j,1);CUR.sg.splice(j,1);CUR.sg.push('');CUR.src.splice(j,1);CUR.lk=(CUR.lk||[]).filter(v=>v!==j).map(v=>v>j?v-1:v);redrawP();dirty();draw();return}
   if(b.dataset.pl!=null){const j=+b.dataset.pl;if(!CUR.id||DIRTY){toast('احفظ المحضر أولًا ثم أنشئ رابط التوقيع');return}
     b.disabled=true;const r=await gs({a:'ad_om_tok',id:CUR.id,j}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
     if(!CUR.lk.includes(j))CUR.lk.push(j);ORIG.lk=clone(CUR.lk);syncItem();redrawP();showLink(j,r.k)}}
@@ -302,7 +302,7 @@ function syncItem(){const i=ITEMS.findIndex(x=>x.id===CUR.id);const li={id:CUR.i
 
 /* ---------- save / delete / duplicate ---------- */
 $('save').addEventListener('click',async()=>{const x=CUR;$('emsg').textContent='';if(!x.ti.trim()){$('emsg').textContent='اكتب عنوان المحضر';$('eti').focus();return}
-  if(x.d.k==='b'){if(!x.d.ps.length||x.d.ps.some(p=>!p.n.trim())){$('emsg').textContent='اكتب اسم كل قائم بالبحث أو احذفه';return}}
+  if(x.d.k==='b'){const sp=x.d.ps.filter(p=>!p.a);if(!sp.length||sp.some(p=>!p.n.trim())){$('emsg').textContent='اكتب اسم كل قائم بالبحث أو احذفه';return}}
   else if(x.d.ps.some(p=>!p.r.trim())){$('emsg').textContent='اكتب صفة كل طرف موقّع أو احذفه';return}
   const sg=x.d.ps.map((_,k)=>{const o=x.src[k],v=x.sg[k]||'';return o>=0&&v===(ORIG.sg[o]||'')?'1':v}),b=$('save');b.disabled=true;
   const r=await gs({a:'ad_om_save',it:{id:x.id,no:x.no.trim(),ti:x.ti,d:x.d,sg,src:x.src}}).catch(()=>({}));b.disabled=false;
@@ -310,18 +310,19 @@ $('save').addEventListener('click',async()=>{const x=CUR;$('emsg').textContent='
 $('del').addEventListener('click',async()=>{if(!CUR.id)return;if(!confirmTwice('del')){toast('اضغط «حذف» مرة أخرى لحذف المحضر نهائيًا');return}
   const b=$('del');b.disabled=true;const r=await gs({a:'ad_om_del',id:CUR.id}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
   ITEMS=ITEMS.filter(i=>i.id!==CUR.id);CUR=null;DIRTY=false;$('ec').hidden=$('pvc').hidden=true;drawList();toast('حُذف المحضر')});
-$('dup').addEventListener('click',()=>{if(!CUR)return;const c=clone(CUR);c.id='';c.no='';c.sg=['','','',''];c.lk=[];c.src=c.d.ps.map(()=>-1);c.d.dt=todayF();CUR=c;ORIG=blank();DIRTY=true;fillEd();$('eh').textContent='محضر جديد (نسخة)';draw();drawList();toast('نسخة جديدة — عدّل ما تريد ثم احفظ')});
+$('dup').addEventListener('click',()=>{if(!CUR)return;const c=clone(CUR);c.id='';c.no='';c.sg=['','','','',''];c.lk=[];c.src=c.d.ps.map(()=>-1);c.d.dt=todayF();CUR=c;ORIG=blank();DIRTY=true;fillEd();$('eh').textContent='محضر جديد (نسخة)';draw();drawList();toast('نسخة جديدة — عدّل ما تريد ثم احفظ')});
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 
 
 /* ---------- search minutes (محضر بحث) ---------- */
+const CKI='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M2.5 8.5l3.6 3.8L13.8 3.5" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 const RQ=['معاملة','حكم','ضبط','سجل','وثيقة','أخرى'];
 const SHC=()=>CUR&&CUR.d.k==='b'?'sh bs':'sh om';
 const BAS0='تم البحث عن المعاملة في قسم الأرشيف و لم يتم العثور عليها حتى تاريخه . علماً بأن الأرشيف يخضع حالياً لأعمال الجرد وفقاً للتوجيه الوارد إلينا من الرقمنة و في حال العثور على المعاملة بعد الانتهاء من أعمال الجرد سيتم اشعاركم بذلك';
-const blankB=()=>({id:'',no:'',ti:'محضر بحث',src:[-1,-1],d:{k:'b',dt:todayF(),att:'',sub:'',body:'',cols:[],rows:[],after:'',notes:'',nl:false,pg:0,px:0,
-  b:{tn:'',td:'',sn:'',sd:'',st:'',req:[],reqo:'',mgr:'',scope:'',steps:'',res:'nf',basis:BAS0,amin:'',adt:''},ps:[{r:'',n:'',q:'',j:''},{r:'',n:'',q:'',j:''}]},sg:['','','',''],lk:[]});
+const blankB=()=>({id:'',no:'',ti:'محضر بحث',src:[-1,-1,-1],d:{k:'b',dt:todayF(),att:'',sub:'',body:'',cols:[],rows:[],after:'',notes:'',nl:false,pg:0,px:0,
+  b:{tn:'',td:'',sn:'',sd:'',st:'',req:[],reqo:'',mgr:'',scope:'',steps:'',res:'nf',basis:BAS0,amin:'',adt:''},ps:[{r:'',n:'',q:'',j:''},{r:'',n:'',q:'',j:''},{r:'أمين المحكمة',n:'',q:'',j:'',a:1}]},sg:['','','','',''],lk:[]});
 const DECL='نقرّ نحن الموقعين أدناه بأننا قمنا بالبحث وفق الإجراءات المبيّنة أعلاه وضمن النطاق المحدد، وأنه إذا ظهر ما أُفيد بفقده أو بعدم الاستدلال عليه ضمن نطاق البحث المذكور، فإن المسؤولية النظامية تقع على الموقعين على هذا المحضر.';
-function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"${w?` style="min-width:${w}px"`:''}>${esc(v||'')}</span>`,cb=on=>`<span class="cb">${on?'√':''}</span>`;
+function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"${w?` style="min-width:${w}px"`:''}>${esc(v||'')}</span>`,cb=on=>`<span class="cb">${on?`<img class="ck" src="${CKI}" alt="✓">`:''}</span>`,ai=d.ps.findIndex(p=>p.a),am=ai>=0?d.ps[ai]:{n:b.amin||''};
   const basl=b.res==='f'?'أساس الإفادة بالعثور على المطلوب:':'أساس الإفادة بعدم العثور على المطلوب:';
   return `<div class="btt">محضر بحث</div><div class="bst">(نموذج موحد لمحاضر البحث)</div>
   <div class="bh">١ - بيانات المعاملة</div>
@@ -329,7 +330,7 @@ function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"$
   <tr><th>رقم الصك</th><td>${esc(b.sn)}</td><th>تاريخ الصك</th><td>${esc(b.sd)}</td></tr><tr><th>نوع الصك</th><td colspan="3">${esc(b.st)}</td></tr></table>
   <div class="bl"><b>المطلوب البحث عنه:</b>${RQ.map(r=>`<span>${cb((b.req||[]).includes(r))}${r}</span>`).join('')}${b.reqo?`<span>(${esc(b.reqo)})</span>`:''}</div>
   <div class="bh">٢ - القائم بالبحث</div>
-  ${(d.ps||[]).map(p=>`<div class="sr"><span>الاسم: ${V(p.n,150)}</span><span>الوظيفة: ${V(p.j,110)}</span><span>المرتبة: ${V(p.r,30)}</span><span>القسم: ${V(p.q,110)}</span></div>`).join('')}
+  ${(d.ps||[]).filter(p=>!p.a).map(p=>`<div class="sr"><span>الاسم: ${V(p.n,150)}</span><span>الوظيفة: ${V(p.j,110)}</span><span>المرتبة: ${V(p.r,30)}</span><span>القسم: ${V(p.q,110)}</span></div>`).join('')}
   <div class="sr"><span>اسم الرئيس المباشر: ${V(b.mgr,200)}</span></div>
   <div class="bh">٣ - الجهات والإدارات والأقسام التي دخلت في نطاق البحث</div>${paras(b.scope)}
   <div class="bh">٤ - الإجراءات التي تم اتخاذها ونتائج كل إجراء</div>${paras(b.steps)}
@@ -338,12 +339,12 @@ function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"$
   <div style="text-align:center;font-weight:800;font-size:15px;margin:4px 0">${basl}</div><div class="bx">${paras(b.basis)}</div>
   <div class="bh">٦ - الإقرار والتوقيع</div>
   <div class="bx"><div class="bxh">إقرار ومسؤولية نظامية</div><div class="tx">${DECL}</div></div>
-  <div style="margin-top:6px">${(d.ps||[]).map((p,j)=>`<div class="sg"><span>الاسم: ${V(p.n,190)}</span><span>المرتبة: ${V(p.r,40)}</span><span>التوقيع: ${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:V('',150)}</span></div>`).join('')}</div>
+  <div style="margin-top:6px">${(d.ps||[]).map((p,j)=>p.a?'':`<div class="sg"><span>الاسم: ${V(p.n,190)}</span><span>المرتبة: ${V(p.r,40)}</span><span>التوقيع: ${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:V('',150)}</span></div>`).join('')}</div>
   <div class="bh" style="margin-top:10px">مصادقة أمين المحكمة</div>
-  <div class="sr"><span>الاسم: ${V(b.amin,190)}</span><span>التوقيع: ${V('',150)}</span><span>التاريخ: ${V(b.adt,120)}</span></div>
+  <div class="sg"><span>الاسم: ${V(am.n,190)}</span><span>التوقيع: ${ai>=0&&sg[ai]?`<img src="${sg[ai]}" alt="توقيع">`:V('',150)}</span><span>التاريخ: ${V(b.adt,120)}</span></div>
   <div class="pgn">صفحة 1 من 1</div>`}
 let EMPS=[];
-const BF={b_tn:'tn',b_td:'td',b_sn:'sn',b_sd:'sd',b_st:'st',b_reqo:'reqo',b_mgr:'mgr',b_scope:'scope',b_steps:'steps',b_basis:'basis',b_amin:'amin',b_adt:'adt'};
+const BF={b_tn:'tn',b_td:'td',b_sn:'sn',b_sd:'sd',b_st:'st',b_reqo:'reqo',b_mgr:'mgr',b_scope:'scope',b_steps:'steps',b_basis:'basis',b_adt:'adt'};
 Object.entries(BF).forEach(([id,k])=>$(id).addEventListener('input',()=>{CUR.d.b[k]=$(id).value;dirty();draw()}));
 $('eno2').addEventListener('input',()=>{CUR.no=$('eno2').value;$('eno').value=CUR.no;dirty()});
 $('b_req').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;CUR.d.b.req=[...$('b_req').querySelectorAll('input:checked')].map(i=>i.value);dirty();draw()});
@@ -352,15 +353,20 @@ const basL=()=>$('b_basl').textContent=CUR.d.b.res==='f'?'أساس الإفاد�
 function fillB(){const b=CUR.d.b;Object.entries(BF).forEach(([id,k])=>$(id).value=b[k]||'');$('eno2').value=CUR.no||'';
   $('b_req').querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=(b.req||[]).includes(i.value));
   document.querySelectorAll('input[name=bres]').forEach(r=>r.checked=r.value===b.res);basL();drawBPts()}
-function drawBPts(){const ps=CUR.d.ps;$('bpadd').hidden=ps.length>=4;
-  $('bpts').innerHTML=ps.map((p,j)=>{const s=CUR.sg[j],l=(CUR.lk||[]).includes(j)&&!s;return `<div class="pty"><input data-bn="${j}" value="${esc(p.n)}" list="empl" placeholder="الاسم" style="flex:3;min-width:170px"><input data-bj="${j}" value="${esc(p.j||'')}" placeholder="الوظيفة" style="flex:2;min-width:120px"><input data-br="${j}" value="${esc(p.r)}" placeholder="المرتبة" inputmode="numeric" style="flex:0 0 80px;min-width:70px"><input data-bq="${j}" value="${esc(p.q||'')}" placeholder="القسم" style="flex:2;min-width:130px">
-    <span class="st ${s?'ok2':l?'wt':''}">${s?'✓ موقّع':l?'⏳ رابط مُرسل':'غير موقّع'}</span>
-    <button class="btn gh" data-pl="${j}" type="button"${s?' hidden':''}>🔗 رابط توقيع</button><button class="btn gh" data-ps="${j}" type="button">✍️</button><button class="btn gh" data-px="${j}" type="button" title="حذف">✕</button></div>`}).join('')}
-$('bpts').addEventListener('input',e=>{const t=e.target,p=CUR.d.ps;
-  if(t.dataset.bn!=null){const j=+t.dataset.bn;p[j].n=t.value;const em=EMPS.find(x=>x.n===t.value.trim());if(em){if(!p[j].q){p[j].q=em.d;const q=$('bpts').querySelector(`[data-bq="${j}"]`);if(q)q.value=em.d}if(!p[j].j&&em.j){p[j].j=em.j;const q=$('bpts').querySelector(`[data-bj="${j}"]`);if(q)q.value=em.j}}}
-  else if(t.dataset.bj!=null)p[+t.dataset.bj].j=t.value;else if(t.dataset.br!=null)p[+t.dataset.br].r=t.value;else if(t.dataset.bq!=null)p[+t.dataset.bq].q=t.value;dirty();draw()});
-$('bpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();$('pts').dispatchEvent(new CustomEvent('pcl',{detail:b}))});
-$('bpadd').addEventListener('click',()=>{if(CUR.d.ps.length>=4)return;CUR.d.ps.push({r:'',n:'',q:'',j:''});CUR.src.push(-1);drawBPts();dirty();draw()});
+const AMI=()=>CUR.d.ps.findIndex(p=>p.a);
+function ensureAmin(){if(!CUR||CUR.d.k!=='b'||AMI()>=0)return;CUR.d.ps.push({r:'أمين المحكمة',n:(CUR.d.b&&CUR.d.b.amin)||'',q:'',j:'',a:1});CUR.src.push(-1)}
+const stB=j=>{const s=CUR.sg[j],l=(CUR.lk||[]).includes(j)&&!s;return `<span class="st ${s?'ok2':l?'wt':''}">${s?'✓ موقّع':l?'⏳ رابط مُرسل':'غير موقّع'}</span>
+    <button class="btn gh" data-pl="${j}" type="button"${s?' hidden':''}>🔗 رابط توقيع</button><button class="btn gh" data-ps="${j}" type="button">✍️ توقيع هنا</button>`};
+function drawBPts(){const ps=CUR.d.ps,ai=AMI();$('bpadd').hidden=ps.filter(p=>!p.a).length>=4;
+  $('bpts').innerHTML=ps.map((p,j)=>p.a?'':`<div class="pty"><input data-bn="${j}" value="${esc(p.n)}" list="empl" placeholder="الاسم" style="flex:3;min-width:170px"><input data-bj="${j}" value="${esc(p.j||'')}" placeholder="الوظيفة" style="flex:2;min-width:120px"><input data-br="${j}" value="${esc(p.r)}" placeholder="المرتبة" inputmode="numeric" style="flex:0 0 80px;min-width:70px"><input data-bq="${j}" value="${esc(p.q||'')}" placeholder="القسم" style="flex:2;min-width:130px">
+    ${stB(j)}<button class="btn gh" data-px="${j}" type="button" title="حذف">✕</button></div>`).join('');
+  $('bam').innerHTML=ai<0?'':`<div class="pty"><input data-bn="${ai}" value="${esc(ps[ai].n)}" list="empl" placeholder="اسم أمين المحكمة" style="flex:3;min-width:170px">${stB(ai)}</div>`}
+function bInput(e){const t=e.target,p=CUR.d.ps;
+  if(t.dataset.bn!=null){const j=+t.dataset.bn;p[j].n=t.value;const em=!p[j].a&&EMPS.find(x=>x.n===t.value.trim());if(em){if(!p[j].q){p[j].q=em.d;const q=document.querySelector(`[data-bq="${j}"]`);if(q)q.value=em.d}if(!p[j].j&&em.j){p[j].j=em.j;const q=document.querySelector(`[data-bj="${j}"]`);if(q)q.value=em.j}}}
+  else if(t.dataset.bj!=null)p[+t.dataset.bj].j=t.value;else if(t.dataset.br!=null)p[+t.dataset.br].r=t.value;else if(t.dataset.bq!=null)p[+t.dataset.bq].q=t.value;dirty();draw()}
+function bClick(e){const b=e.target.closest('button');if(!b)return;e.stopPropagation();$('pts').dispatchEvent(new CustomEvent('pcl',{detail:b}))}
+['bpts','bam'].forEach(id=>{$(id).addEventListener('input',bInput);$(id).addEventListener('click',bClick)});
+$('bpadd').addEventListener('click',()=>{const ps=CUR.d.ps;if(ps.filter(p=>!p.a).length>=4)return;const ai=AMI(),k=ai<0?ps.length:ai;ps.splice(k,0,{r:'',n:'',q:'',j:''});CUR.src.splice(k,0,-1);CUR.sg.splice(k,0,'');CUR.sg=CUR.sg.slice(0,5);CUR.lk=(CUR.lk||[]).map(v=>v>=k?v+1:v);drawBPts();dirty();draw()});
 $('newb').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}CUR=blankB();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();$('b_tn').focus()});
 
 /* ---------- signature pad ---------- */
@@ -370,7 +376,7 @@ const pt=e=>{const r=sc.getBoundingClientRect();return[e.clientX-r.left,e.client
 sc.addEventListener('pointerdown',e=>{drawing=true;sc.setPointerCapture(e.pointerId);const[x,y]=pt(e);sx.beginPath();sx.moveTo(x,y)});
 sc.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);sx.lineTo(x,y);sx.stroke();inked=true});
 ['pointerup','pointercancel'].forEach(k=>sc.addEventListener(k,()=>drawing=false));
-function openSig(j){SJ=j;const p=CUR.d.ps[j]||{};$('sdh').textContent='توقيع: '+((CUR.d.k==='b'?p.n:p.r)||'');$('srm').hidden=SID||!CUR.sg[j];$('smy').hidden=!!SID||!ls.get('ist-mysig');$('sdlg').classList.add('on');requestAnimationFrame(sigReset)}
+function openSig(j){SJ=j;const p=CUR.d.ps[j]||{};$('sdh').textContent='توقيع: '+((CUR.d.k==='b'?(p.a?'أمين المحكمة '+(p.n||''):p.n):p.r)||'');$('srm').hidden=SID||!CUR.sg[j];$('smy').hidden=!!SID||!ls.get('ist-mysig');$('sdlg').classList.add('on');requestAnimationFrame(sigReset)}
 $('sclr').addEventListener('click',sigReset);$('scan').addEventListener('click',()=>$('sdlg').classList.remove('on'));
 $('srm').addEventListener('click',()=>{CUR.sg[SJ]='';$('sdlg').classList.remove('on');redrawP();dirty();draw();toast('أُزيل التوقيع، احفظ المحضر')});
 async function applySig(u){if(SID){await pubSign(u);return}CUR.sg[SJ]=u;$('sdlg').classList.remove('on');redrawP();dirty();draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)}
