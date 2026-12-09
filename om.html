@@ -122,7 +122,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 <div class="card" id="gate" hidden><h2>لا توجد صلاحية</h2><p class="note" id="gatep">افتح راصد من رابط الإدارة على هذا الجهاز أولًا، ثم ارجع لهذه الصفحة.</p></div>
 
 <div class="card" id="lc" hidden>
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحاضر المفتوحة</h2><div class="row" style="gap:6px"><button class="btn" id="new">+ محضر مفتوح</button><button class="btn" id="newb">+ محضر بحث</button></div></div>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="lch">المحاضر المفتوحة</h2><div class="row" style="gap:6px"><button class="btn" id="new">+ محضر مفتوح</button><button class="btn" id="newb">+ محضر بحث</button><button class="btn gh" id="edl" type="button" title="رابط لموظف يجهّز محاضر البحث">🔗 رابط محرر البحث</button></div></div>
   <div class="row" style="margin-top:10px"><input id="fq" placeholder="بحث بالعنوان أو الرقم" style="flex:1;min-width:180px"></div>
   <div class="lst" id="lst"></div>
 </div>
@@ -207,14 +207,15 @@ const GS='https://script.google.com/macros/s/AKfycbxoo__CllJUWA1jQWMDRCIjAwuF2PU
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SM=location.hash.match(/^#s-([a-f0-9]{6,40})-([a-f0-9]{24})$/)||[],SID=SM[1]||null,SK=SM[2]||null,AK=SID?null:ls.get(AKK);
+const SM=location.hash.match(/^#s-([a-f0-9]{6,40})-([a-f0-9]{24})$/)||[],SID=SM[1]||null,SK=SM[2]||null,EM=location.hash.match(/^#e-([a-f0-9]{24})$/),EK=EM?EM[1]:null,ED=!!EK&&!SID,AK=SID||ED?null:ls.get(AKK);
+const EMAP={ad_om:'oe_list',ad_om_get:'oe_get',ad_om_save:'oe_save',ad_om_tok:'oe_tok'};
 const p2=n=>String(n).padStart(2,'0');
-const fmtCal=(d,c)=>{if(c==='h'){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;return `${parseInt(g('year'))}/${g('month')}/${g('day')}هـ`}catch(e){}}return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}م`};
+const fmtCal=(d,c)=>{if(c==='h'){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;return `${parseInt(g('year'))}/${g('month')}/${g('day')}`.replace(/[0-9]/g,c=>'٠١٢٣٤٥٦٧٨٩'[c])+'هـ'}catch(e){}}return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}م`};
 const todayF=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}م`};
 let toastT;function toast(t,ms=3000){$('tmsg').textContent=t;$('tundo').hidden=true;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 const C2={};function confirmTwice(k,ms=5000){const n=Date.now();if(C2[k]&&n-C2[k]<ms){delete C2[k];return true}C2[k]=n;return false}
-async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(SID?{...o,id:SID,k:SK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-const ERR={auth:SID?'رابط التوقيع غير صالح أو سبق استخدامه':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',dupno:'هذا الرقم مستخدم لمحضر آخر',nf:'المحضر غير موجود، حدّث الصفحة',signed:'هذا الطرف وقّع مسبقًا',bad:'بيانات غير صحيحة'};
+async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(SID?{...o,id:SID,k:SK}:ED?{...o,a:EMAP[o.a]||'x',ek:EK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const ERR={auth:SID?'رابط التوقيع غير صالح أو سبق استخدامه':ED?'رابط المحرر غير صالح أو أُوقف، اطلب رابطًا جديدًا من الإدارة':'لا توجد صلاحية، افتح راصد من رابط الإدارة أولًا',dupno:'هذا الرقم مستخدم لمحضر آخر',nf:'المحضر غير موجود، حدّث الصفحة',signed:'هذا الطرف وقّع مسبقًا',bad:'بيانات غير صحيحة'};
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
 let ITEMS=[],CUR=null,ORIG=null,DIRTY=false;
@@ -242,7 +243,7 @@ addEventListener('resize',fit);
 /* ---------- list ---------- */
 const stOf=x=>{const n=(x.d.ps||[]).length,s=(x.hs||[]).slice(0,n).filter(Boolean).length;return !n?'':s===n?'<span class="ok2">✓ موقّع</span>':`<span class="wt">✍️ ${s}/${n}</span>`};
 function drawList(){const q=$('fq').value.trim(),L=ITEMS.filter(x=>!q||x.ti.includes(q)||String(x.no)===q||(x.d.b&&String(x.d.b.tn||'').includes(q))).sort((a,b)=>(parseInt(b.no)||0)-(parseInt(a.no)||0)||b.at.localeCompare(a.at));
-  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><span class="no">${esc(x.no)}</span><span>${x.d.k==='b'?'🔎 ':''}${esc(x.ti)}${x.d.k==='b'&&x.d.b&&x.d.b.tn?' — '+esc(x.d.b.tn):''}</span><small>${esc(x.d.dt||'')} ${stOf(x)}</small></button>`).join(''):`<p class="note">${q?'لا نتائج':'لا توجد محاضر بعد. اضغط «+ محضر جديد».'}</p>`}
+  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><span class="no">${esc(x.no)}</span><span>${x.d.k==='b'?'🔎 ':''}${esc(x.ti)}${x.d.k==='b'&&x.d.b&&x.d.b.tn?' — '+esc(x.d.b.tn):''}</span><small>${esc(x.d.dt||'')} ${stOf(x)}</small></button>`).join(''):`<p class="note">${q?'لا نتائج':(ED?'لا توجد محاضر بحث بعد. اضغط «+ محضر بحث».':'لا توجد محاضر بعد. اضغط «+ محضر جديد».')}</p>`}
 $('fq').addEventListener('input',drawList);
 $('lst').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}
   b.disabled=true;const r=await gs({a:'ad_om_get',id:b.dataset.id}).catch(()=>({}));b.disabled=false;if(!r.it){toast(errT(r));return}openIt(r.it)});
@@ -296,12 +297,12 @@ async function ptClick(b){
 const redrawP=()=>CUR.d.k==='b'?drawBPts():drawPts();
 $('padd').addEventListener('click',()=>{if(CUR.d.ps.length>=3)return;CUR.d.ps.push({r:'',n:''});CUR.src.push(-1);drawPts();dirty();draw()});
 let KJ=-1;const sURL=(k)=>location.href.split('#')[0].split('?')[0]+'#s-'+CUR.id+'-'+k;
-function showLink(j,k){KJ=j;const pp=CUR.d.ps[j];$('kn').textContent=`أرسل هذا الرابط إلى «${(CUR.d.k==='b'?pp.n:pp.r)||'الطرف'}».`;$('kn').textContent+=` يفتح المحضر للاطلاع ويوقّع في خانته فقط، ولا يرى غيره من المحاضر. يتوقف الرابط بعد التوقيع.`;
+function showLink(j,k){KJ=j;KMODE='';const pp=CUR.d.ps[j];$('kn').textContent=`أرسل هذا الرابط إلى «${(CUR.d.k==='b'?pp.n:pp.r)||'الطرف'}».`;$('kn').textContent+=` يفتح المحضر للاطلاع ويوقّع في خانته فقط، ولا يرى غيره من المحاضر. يتوقف الرابط بعد التوقيع.`;
   $('kurl').value=sURL(k);$('ksh').hidden=!navigator.share;$('kdlg').classList.add('on')}
 $('kcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('kurl').value);toast('نُسخ الرابط ✓')}catch(x){$('kurl').select();toast('انسخ الرابط من الخانة')}});
-$('ksh').addEventListener('click',()=>{navigator.share({title:CUR.ti,text:`للاطلاع والتوقيع: ${CUR.ti}`,url:$('kurl').value}).catch(()=>{})});
+$('ksh').addEventListener('click',()=>{navigator.share(KMODE==='ed'?{title:'محرر محاضر البحث',url:$('kurl').value}:{title:CUR.ti,text:`للاطلاع والتوقيع: ${CUR.ti}`,url:$('kurl').value}).catch(()=>{})});
 $('kcl').addEventListener('click',()=>$('kdlg').classList.remove('on'));
-$('koff').addEventListener('click',async()=>{const b=$('koff');if(!confirmTwice('koff')){toast('اضغط مرة أخرى لإلغاء الرابط');return}b.disabled=true;const r=await gs({a:'ad_om_tok',id:CUR.id,j:KJ,off:1}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
+$('koff').addEventListener('click',async()=>{const b=$('koff');if(!confirmTwice('koff')){toast('اضغط مرة أخرى لإلغاء الرابط');return}if(KMODE==='ed'){b.disabled=true;const r=await gs({a:'ad_om_ek',off:1}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}KMODE='';$('kdlg').classList.remove('on');toast('أُوقف رابط المحرر — أي رابط قديم ما يشتغل');return}b.disabled=true;const r=await gs({a:'ad_om_tok',id:CUR.id,j:KJ,off:1}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
   CUR.lk=CUR.lk.filter(v=>v!==KJ);ORIG.lk=clone(CUR.lk);syncItem();drawPts();$('kdlg').classList.remove('on');toast('أُلغي الرابط')});
 function syncItem(){const i=ITEMS.findIndex(x=>x.id===CUR.id);const li={id:CUR.id,no:CUR.no,ti:CUR.ti,d:clone(CUR.d),at:CUR.at||'',hs:CUR.sg.map(Boolean),lk:clone(CUR.lk||[])};if(i>=0)ITEMS[i]=li;else ITEMS.push(li);drawList()}
 
@@ -311,7 +312,7 @@ $('save').addEventListener('click',async()=>{const x=CUR;$('emsg').textContent='
   else if(x.d.ps.some(p=>!p.r.trim())){$('emsg').textContent='اكتب صفة كل طرف موقّع أو احذفه';return}
   const sg=x.d.ps.map((_,k)=>{const o=x.src[k],v=x.sg[k]||'';return o>=0&&v===(ORIG.sg[o]||'')?'1':v}),b=$('save');b.disabled=true;
   const r=await gs({a:'ad_om_save',it:{id:x.id,no:x.no.trim(),ti:x.ti,d:x.d,sg,src:x.src}}).catch(()=>({}));b.disabled=false;
-  if(!r.ok){$('emsg').textContent=errT(r);return}openIt(r.it,1);syncItem();toast('حُفظ ✓')});
+  if(!r.ok){$('emsg').textContent=errT(r);return}openIt(r.it,1);syncItem();toast(r.amc?'حُفظ ✓ — تغيّر المحتوى فأُزيل توقيع أمين المحكمة، ويحتاج يوقّع من جديد':'حُفظ ✓',r.amc?7000:3000)});
 $('del').addEventListener('click',async()=>{if(!CUR.id)return;if(!confirmTwice('del')){toast('اضغط «حذف» مرة أخرى لحذف المحضر نهائيًا');return}
   const b=$('del');b.disabled=true;const r=await gs({a:'ad_om_del',id:CUR.id}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
   ITEMS=ITEMS.filter(i=>i.id!==CUR.id);CUR=null;DIRTY=false;$('ec').hidden=$('pvc').hidden=true;drawList();toast('حُذف المحضر')});
@@ -365,7 +366,7 @@ const stB=j=>{const s=CUR.sg[j],l=(CUR.lk||[]).includes(j)&&!s;return `<span cla
 function drawBPts(){const ps=CUR.d.ps,ai=AMI();$('bpadd').hidden=ps.filter(p=>!p.a).length>=4;
   $('bpts').innerHTML=ps.map((p,j)=>p.a?'':`<div class="pty"><input data-bn="${j}" value="${esc(p.n)}" list="empl" placeholder="الاسم" style="flex:3;min-width:170px"><input data-bj="${j}" value="${esc(p.j||'')}" placeholder="الوظيفة" style="flex:2;min-width:120px"><input data-br="${j}" value="${esc(p.r)}" placeholder="المرتبة" inputmode="numeric" style="flex:0 0 80px;min-width:70px"><input data-bq="${j}" value="${esc(p.q||'')}" placeholder="القسم" style="flex:2;min-width:130px">
     ${stB(j)}<button class="btn gh" data-px="${j}" type="button" title="حذف">✕</button></div>`).join('');
-  $('bam').innerHTML=ai<0?'':`<div class="pty"><input data-bn="${ai}" value="${esc(ps[ai].n)}" list="empl" placeholder="اسم أمين المحكمة" style="flex:3;min-width:170px">${stB(ai)}</div>`}
+  $('bam').innerHTML=ai<0?'':`<div class="pty"><input data-bn="${ai}" value="${esc(ps[ai].n)}" list="empl" placeholder="اسم أمين المحكمة" style="flex:3;min-width:170px">${ED?stB(ai).replace(/<button class="btn gh" data-ps=[^>]*>✍️ توقيع هنا<\/button>/,''):stB(ai)}</div>`}
 function bInput(e){const t=e.target,p=CUR.d.ps;
   if(t.dataset.bn!=null){const j=+t.dataset.bn;p[j].n=t.value;const em=!p[j].a&&EMPS.find(x=>x.n===t.value.trim());if(em){if(!p[j].q){p[j].q=em.d;const q=document.querySelector(`[data-bq="${j}"]`);if(q)q.value=em.d}if(!p[j].j&&em.j){p[j].j=em.j;const q=document.querySelector(`[data-bj="${j}"]`);if(q)q.value=em.j}}}
   else if(t.dataset.bj!=null)p[+t.dataset.bj].j=t.value;else if(t.dataset.br!=null)p[+t.dataset.br].r=t.value;else if(t.dataset.bq!=null)p[+t.dataset.bq].q=t.value;dirty();draw()}
@@ -374,11 +375,11 @@ function bClick(e){const b=e.target.closest('button');if(!b)return;e.stopPropaga
 $('bpadd').addEventListener('click',()=>{const ps=CUR.d.ps;if(ps.filter(p=>!p.a).length>=4)return;const ai=AMI(),k=ai<0?ps.length:ai;ps.splice(k,0,{r:'',n:'',q:'',j:''});CUR.src.splice(k,0,-1);CUR.sg.splice(k,0,'');CUR.sg=CUR.sg.slice(0,5);CUR.lk=(CUR.lk||[]).map(v=>v>=k?v+1:v);drawBPts();dirty();draw()});
 $('newb').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}CUR=blankB();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();$('b_tn').focus()});
 
-/* ---------- date picker ---------- */
-let DPT=null,DPC='h';
-document.querySelectorAll('input.dtp').forEach(inp=>{const w=document.createElement('div');w.className='dtw';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
-  [['h','📅 هجري'],['g','📅 ميلادي']].forEach(([c,t])=>{const b=document.createElement('button');b.type='button';b.className='btn gh';b.textContent=t;b.addEventListener('click',()=>{DPT=inp;DPC=c;const dp=$('dpick');dp.value='';try{dp.showPicker()}catch(e){dp.focus();dp.click()}});w.appendChild(b)})});
-$('dpick').addEventListener('change',()=>{const v=$('dpick').value;if(!v||!DPT)return;DPT.value=fmtCal(new Date(v+'T12:00:00'),DPC);DPT.dispatchEvent(new Event('input',{bubbles:true}))});
+/* ---------- editor link (admin) ---------- */
+let KMODE='';
+$('edl').addEventListener('click',async()=>{const b=$('edl');b.disabled=true;const r=await gs({a:'ad_om_ek'}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
+  KMODE='ed';$('kn').textContent='رابط «محرر محاضر البحث»: من يفتحه يقدر ينشئ محاضر البحث ويعدّلها ويرسل روابط التوقيع، ولا يرى غير محاضر البحث، ولا يحذف، ولا يوقّع مكان أمين المحكمة. وإذا عدّل محضرًا وقّعه الأمين يُزال توقيع الأمين تلقائيًا. تقدر توقف الرابط بأي وقت.';
+  $('kurl').value=location.href.split('#')[0].split('?')[0]+'#e-'+r.k;$('ksh').hidden=!navigator.share;$('kdlg').classList.add('on')});
 /* ---------- signature pad ---------- */
 const sc=$('sigc'),sx=sc.getContext('2d');let drawing=false,inked=false,SJ=-1;
 function sigReset(){const r=sc.getBoundingClientRect(),d=devicePixelRatio||1;sc.width=r.width*d;sc.height=r.height*d;sx.setTransform(d,0,0,d,0,0);sx.lineWidth=2.4;sx.lineCap='round';sx.lineJoin='round';sx.strokeStyle='#122a66';inked=false}
@@ -452,9 +453,10 @@ $('sgo').addEventListener('click',()=>openSig(PJ));
     const r=await gs({a:'os_get'}).catch(()=>({}));if(!r.it){$('gatep').textContent=errT(r);$('gate').querySelector('h2').textContent='تعذّر فتح المحضر';$('gate').hidden=false;return}
     CUR=r.it;PJ=r.j;const p=CUR.d.ps[PJ]||{};$('sgh').textContent=`توقيع: ${(CUR.d.k==='b'?p.n:p.r)||''}`;$('sgn').textContent='اطّلع على المحضر أدناه، ثم وقّع في خانتك. لا يمكن تعديل المحضر من هذا الرابط.';
     $('sgnl').hidden=!!p.n;$('sgc').hidden=false;$('pvc').hidden=false;draw();return}
-  if(!AK){$('gate').hidden=false;return}$('lc').hidden=false;let r={};
+  if(ED){$('back').hidden=true;$('pgt').textContent='محاضر البحث';$('pgs').textContent='المحكمة العامة بالمجمعة';$('new').hidden=true;$('edl').hidden=true;$('del').style.display='none';$('lch').textContent='محاضر البحث'}
+  if(!AK&&!ED){$('gate').hidden=false;return}$('lc').hidden=false;let r={};
   for(let n=1;n<=3;n++){$('lst').innerHTML=`<p class="note">جارٍ التحميل…${n>1?` (المحاولة ${n} من 3)`:''}</p>`;r=await gs({a:'ad_om'},n<3?20000:35000).catch(()=>({}));if(r.items||r.err==='auth')break;await new Promise(z=>setTimeout(z,1500*n))}
-  if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
+  if(r.err==='auth'){$('lc').hidden=true;if(ED)$('gatep').textContent=errT(r);$('gate').hidden=false;return}
   if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p><button class="btn" onclick="location.reload()">↻ إعادة المحاولة</button>`;return}
   ITEMS=r.items;EMPS=r.emps||[];$('empl').innerHTML=EMPS.map(e=>`<option value="${esc(e.n)}">${esc([e.j,e.d].filter(Boolean).join(' — '))}</option>`).join('');drawList()})();
 </script>
