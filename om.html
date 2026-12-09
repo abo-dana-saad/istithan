@@ -96,6 +96,22 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .sh.om .ps{margin-top:auto;padding-top:14px}.sh table.om td.ink{font-size:15px}.sh .tt{margin-bottom:22px}
 .sh.om .frm{padding:24px 34px;display:flex;flex-direction:column}
 .ovf{background:#fdf3e1;color:#8a5a00;border-radius:10px;padding:6px 10px;font-weight:600;font-size:.85rem}
+
+.sh.bs{padding:30px 52px 20px}.sh.bs>*{flex-shrink:0}
+.sh.bs .btt{text-align:center;font-size:25px;font-weight:800}
+.sh.bs .bst{text-align:center;font-size:13px;margin:0 0 6px}
+.sh.bs .bh{font-size:15.5px;font-weight:800;margin:9px 0 4px}
+.sh.bs table.bt{margin:2px 0 6px;font-size:14px}.sh.bs table.bt th{width:22%;padding:5px 6px}.sh.bs table.bt td{height:30px;font-weight:700;padding:4px 6px}
+.sh.bs .bl{font-size:14.5px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0}
+.sh.bs .cb{display:inline-flex;width:15px;height:15px;border:1.3px solid #222;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1;margin-inline-end:4px;vertical-align:middle}
+.sh.bs .sr{font-size:14.5px;margin:3px 0;display:flex;gap:16px;align-items:flex-end}
+.sh.bs .vv{border-bottom:1px dotted #444;min-width:60px;padding:0 6px;font-weight:700;display:inline-block;line-height:1.4}
+.sh.bs .bx{border:1.3px solid #222;padding:6px 12px;min-height:48px}
+.sh.bs .tx{font-size:14.5px;line-height:1.7;margin:0 0 2px;font-weight:500}
+.sh.bs .bxh{text-align:center;font-weight:800;font-size:14.5px;margin-bottom:2px}
+.sh.bs .sg{display:flex;gap:16px;align-items:flex-end;font-size:14.5px;height:40px}
+.sh.bs .sg img{height:36px;width:auto;max-width:170px;vertical-align:bottom}
+.sh.bs .pgn{text-align:center;font-size:12px;margin-top:auto;padding-top:4px}
 </style>
 </head>
 <body>
@@ -104,33 +120,62 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 <div class="card" id="gate" hidden><h2>لا توجد صلاحية</h2><p class="note" id="gatep">افتح راصد من رابط الإدارة على هذا الجهاز أولًا، ثم ارجع لهذه الصفحة.</p></div>
 
 <div class="card" id="lc" hidden>
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحاضر المفتوحة</h2><button class="btn" id="new">+ محضر جديد</button></div>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحاضر المفتوحة</h2><div class="row" style="gap:6px"><button class="btn" id="new">+ محضر مفتوح</button><button class="btn" id="newb">+ محضر بحث</button></div></div>
   <div class="row" style="margin-top:10px"><input id="fq" placeholder="بحث بالعنوان أو الرقم" style="flex:1;min-width:180px"></div>
   <div class="lst" id="lst"></div>
 </div>
 
 <div class="card" id="ec" hidden>
   <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="eh">محضر جديد</h2><span class="dirty" id="dirty" hidden>● غير محفوظ</span></div>
-  <div class="grid" style="margin-top:10px">
+  <div class="grid gsec" style="margin-top:10px">
     <label class="f">الرقم<input id="eno" maxlength="30" placeholder="تلقائي"></label>
     <label class="f">التاريخ<input id="edt" maxlength="30"></label>
     <label class="f">المرفقات<input id="eatt" maxlength="60"></label>
     <label class="f">الموضوع<input id="esub" maxlength="120"></label>
   </div>
-  <label class="f" style="margin-top:10px">عنوان المحضر *<input id="eti" maxlength="120" placeholder="مثال: محضر استلام موقع العمل"></label>
-  <div class="sec"><h3>النص</h3>
+  <label class="f gsec" style="margin-top:10px">عنوان المحضر *<input id="eti" maxlength="120" placeholder="مثال: محضر استلام موقع العمل"></label>
+  <div class="sec gsec"><h3>النص</h3>
     <div class="tb" data-for="ebody"><button class="btn gh" data-mk="**" type="button"><b>عريض</b></button><button class="btn gh" data-mk="^^" type="button" style="color:#122a66">أزرق</button><span class="note" style="margin:0 6px">حدّد كلمة ثم اضغط الزر</span></div>
     <textarea class="ta" id="ebody" maxlength="6000" placeholder="الحمد لله وحده والصلاة والسلام على من لا نبي بعده، وبعد:&#10;…"></textarea></div>
-  <div class="sec"><h3><label class="row" style="gap:6px"><input type="checkbox" id="etab" style="min-height:0;width:18px;height:18px"> جدول</label></h3>
+  <div class="sec gsec"><h3><label class="row" style="gap:6px"><input type="checkbox" id="etab" style="min-height:0;width:18px;height:18px"> جدول</label></h3>
     <div id="tbx" hidden><div class="tg2" id="tgrid"></div>
       <div class="row" style="margin-top:6px"><button class="btn gh" id="tadc" type="button">+ عمود</button><button class="btn gh" id="tdlc" type="button">− عمود</button><button class="btn gh" id="tadr" type="button">+ سطر</button><button class="btn gh" id="tdlr" type="button">− سطر</button></div></div></div>
-  <div class="sec"><h3>نص بعد الجدول</h3>
+  <div class="sec gsec"><h3>نص بعد الجدول</h3>
     <div class="tb" data-for="eafter"><button class="btn gh" data-mk="**" type="button"><b>عريض</b></button><button class="btn gh" data-mk="^^" type="button" style="color:#122a66">أزرق</button></div>
     <textarea class="ta" id="eafter" maxlength="3000" style="min-height:70px"></textarea></div>
-  <div class="sec"><h3>ملاحظات إضافية</h3>
+  <div class="sec gsec"><h3>ملاحظات إضافية</h3>
     <textarea class="ta" id="enotes" maxlength="1500" style="min-height:60px"></textarea>
     <label class="row" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="enl" style="min-height:0;width:18px;height:18px"> إظهار «ملاحظات إضافية» بأسطر منقّطة إذا كانت فارغة (للكتابة باليد)</label></div>
-  <div class="sec"><h3>الأطراف الموقّعة</h3><div id="pts"></div><button class="btn gh" id="padd" type="button">+ طرف</button>
+  <div class="row" id="bno" hidden style="margin-top:10px"><label class="f" style="max-width:220px">رقم المحضر (داخلي)<input id="eno2" maxlength="30" placeholder="تلقائي"></label></div>
+  <div id="bsec" hidden>
+  <div class="sec"><h3>١ - بيانات المعاملة</h3><div class="grid">
+    <label class="f">رقم المعاملة - تذكرة<input id="b_tn" maxlength="40" inputmode="numeric"></label>
+    <label class="f">تاريخ المعاملة<input id="b_td" maxlength="30" placeholder="1448/06/18هـ"></label>
+    <label class="f">رقم الصك<input id="b_sn" maxlength="40"></label>
+    <label class="f">تاريخ الصك<input id="b_sd" maxlength="30" placeholder="1389/02/24هـ"></label>
+    <label class="f">نوع الصك<input id="b_st" maxlength="60" list="stl" placeholder="عقاري"></label></div>
+    <datalist id="stl"><option value="عقاري"><option value="إنهائي"><option value="حكم"><option value="وكالة"></datalist>
+    <div style="margin-top:8px;font-weight:700">المطلوب البحث عنه:</div>
+    <div class="row" id="b_req" style="gap:12px;margin-top:4px">
+      <label class="row" style="gap:4px"><input type="checkbox" value="معاملة" style="min-height:0;width:18px;height:18px">معاملة</label>
+      <label class="row" style="gap:4px"><input type="checkbox" value="حكم" style="min-height:0;width:18px;height:18px">حكم</label>
+      <label class="row" style="gap:4px"><input type="checkbox" value="ضبط" style="min-height:0;width:18px;height:18px">ضبط</label>
+      <label class="row" style="gap:4px"><input type="checkbox" value="سجل" style="min-height:0;width:18px;height:18px">سجل</label>
+      <label class="row" style="gap:4px"><input type="checkbox" value="وثيقة" style="min-height:0;width:18px;height:18px">وثيقة</label>
+      <label class="row" style="gap:4px"><input type="checkbox" value="أخرى" style="min-height:0;width:18px;height:18px">أخرى</label>
+      <input id="b_reqo" maxlength="80" placeholder="حدّد (إن وُجد)" style="flex:1;min-width:140px"></div></div>
+  <div class="sec"><h3>٢ - القائم بالبحث</h3><p class="note" style="margin:0 0 6px">اختر الأسماء من موظفي راصد، واكتب المرتبة. كل واحد منهم يوقّع برابط على جواله.</p>
+    <div id="bpts"></div><button class="btn gh" id="bpadd" type="button">+ قائم بالبحث</button>
+    <label class="f" style="margin-top:8px">اسم الرئيس المباشر<input id="b_mgr" maxlength="80" list="empl"></label></div>
+  <div class="sec"><h3>٣ - الجهات والإدارات والأقسام التي دخلت في نطاق البحث</h3><textarea class="ta" id="b_scope" maxlength="1500" style="min-height:60px"></textarea></div>
+  <div class="sec"><h3>٤ - الإجراءات التي تم اتخاذها ونتائج كل إجراء</h3><textarea class="ta" id="b_steps" maxlength="2500" style="min-height:70px"></textarea></div>
+  <div class="sec"><h3>٥ - النتيجة النهائية للبحث</h3>
+    <div class="row" style="gap:16px"><label class="row" style="gap:4px"><input type="radio" name="bres" value="nf" style="min-height:0;width:18px;height:18px">تعذّر العثور على المطلوب</label><label class="row" style="gap:4px"><input type="radio" name="bres" value="f" style="min-height:0;width:18px;height:18px">تم العثور على المطلوب</label></div>
+    <label class="f" style="margin-top:8px"><span id="b_basl">أساس الإفادة</span><textarea class="ta" id="b_basis" maxlength="2000" style="min-height:70px"></textarea></label></div>
+  <div class="sec"><h3>مصادقة أمين المحكمة</h3><div class="grid"><label class="f">الاسم<input id="b_amin" maxlength="80" list="empl"></label><label class="f">التاريخ<input id="b_adt" maxlength="30" placeholder="يُترك فارغًا للكتابة باليد"></label></div><p class="note" style="margin:4px 0 0">خانة توقيع أمين المحكمة تبقى فارغة للتوقيع باليد بعد الطباعة.</p></div>
+  </div>
+  <datalist id="empl"></datalist>
+  <div class="sec gsec"><h3>الأطراف الموقّعة</h3><div id="pts"></div><button class="btn gh" id="padd" type="button">+ طرف</button>
     <div class="row" style="margin-top:10px;gap:10px"><span style="font-weight:600;color:var(--mut);font-size:.85rem">موضع التوقيعات:</span><button class="btn gh" id="pgu" type="button" title="رفع">▲ رفع</button><input type="range" id="epg" min="0" max="400" step="10" style="flex:1;min-width:120px;min-height:0;padding:0;border:0"><button class="btn gh" id="pgd" type="button" title="إنزال">▼ إنزال</button><label class="row" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="epgb" style="min-height:0;width:18px;height:18px"> أسفل الصفحة</label></div>
     <div class="row" style="margin-top:6px;gap:10px"><span style="font-weight:600;color:var(--mut);font-size:.85rem">يمين / يسار:</span><button class="btn gh" id="pxr" type="button">▶ يمين</button><input type="range" id="epx" min="-300" max="300" step="10" style="flex:1;min-width:120px;min-height:0;padding:0;border:0;direction:ltr"><button class="btn gh" id="pxl" type="button">◀ يسار</button><button class="btn gh" id="pxc" type="button">توسيط</button></div></div>
   <p class="ovf" id="ovf" hidden>المحتوى أطول من صفحة واحدة، اختصر النص أو قلّل أسطر الجدول.</p>
@@ -176,7 +221,7 @@ const contentKey=x=>JSON.stringify({ti:x.ti,d:{...x.d,pg:undefined,px:undefined}
 /* ---------- sheet ---------- */
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\^\^(.+?)\^\^/g,'<span class="ink">$1</span>');
 const paras=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<div class="tx">${fmt(l)}</div>`).join('');
-function sheetHTML(x){const d=x.d,L=(k,v)=>`<div>${k}<span class="vv">${esc(v||'')}</span></div>`,sg=x.sg||[];
+function sheetHTML(x){if(x.d.k==='b')return sheetB(x);const d=x.d,L=(k,v)=>`<div>${k}<span class="vv">${esc(v||'')}</span></div>`,sg=x.sg||[];
   const tbl=d.cols&&d.cols.length?`<table class="om"><thead><tr>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${(d.rows.length?d.rows:[d.cols.map(()=>'')]).map(r=>`<tr>${r.map(v=>`<td class="ink">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
   const nt=d.notes?`<div class="nt"><div class="nh">ملاحظات إضافية:</div>${paras(d.notes)}</div>`:d.nl?`<div class="nt"><div class="nh">ملاحظات إضافية:</div><div class="dl"></div><div class="dl"></div></div>`:'';
   const pg=d.pg==null?40:+d.pg,px=+d.px||0,ps=(d.ps||[]).length?`<div class="ps" style="margin-top:${pg<0?'auto':pg+'px'};position:relative;left:${px}px">${d.ps.map((p,j)=>`<div><div class="pr">${esc(p.r)}</div><div class="pl">الاسم:<span class="vv">${esc(p.n)}</span></div><div class="pl">التوقيع:<span class="vv">${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:''}</span></div></div>`).join('')}</div>`:'';
@@ -184,14 +229,14 @@ function sheetHTML(x){const d=x.d,L=(k,v)=>`<div>${k}<span class="vv">${esc(v||'
   <div class="hc"><div class="bsm">بسم الله الرحمن الرحيم</div><img src="${LOGO}" alt="شعار وزارة العدل"></div>
   <div class="hl">${L('الرقم',x.no||'')}${L('التاريخ',d.dt)}${L('المرفقات',d.att)}${L('الموضوع :',d.sub)}</div></div>
   <div class="frm"><div class="tt"><b><span>${esc(x.ti||'')}</span></b></div>${paras(d.body)}${tbl}${paras(d.after)}${nt}${ps}</div>`}
-function draw(){if(!CUR)return;$('sheet').innerHTML=sheetHTML(CUR);fit();const f=$('sheet').querySelector('.frm');$('ovf').hidden=!(f&&f.scrollHeight>f.clientHeight+2)}
+function draw(){if(!CUR)return;$('sheet').className=SHC();$('sheet').innerHTML=sheetHTML(CUR);fit();const f=$('sheet').querySelector('.frm')||$('sheet');$('ovf').hidden=!(f&&f.scrollHeight>f.clientHeight+2)}
 function fit(){const w=$('pv').clientWidth;$('sheet').style.zoom=w&&w<794?(w/794).toFixed(4):''}
 addEventListener('resize',fit);
 
 /* ---------- list ---------- */
 const stOf=x=>{const n=(x.d.ps||[]).length,s=(x.hs||[]).slice(0,n).filter(Boolean).length;return !n?'':s===n?'<span class="ok2">✓ موقّع</span>':`<span class="wt">✍️ ${s}/${n}</span>`};
-function drawList(){const q=$('fq').value.trim(),L=ITEMS.filter(x=>!q||x.ti.includes(q)||String(x.no)===q).sort((a,b)=>(parseInt(b.no)||0)-(parseInt(a.no)||0)||b.at.localeCompare(a.at));
-  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><span class="no">${esc(x.no)}</span><span>${esc(x.ti)}</span><small>${esc(x.d.dt||'')} ${stOf(x)}</small></button>`).join(''):`<p class="note">${q?'لا نتائج':'لا توجد محاضر بعد. اضغط «+ محضر جديد».'}</p>`}
+function drawList(){const q=$('fq').value.trim(),L=ITEMS.filter(x=>!q||x.ti.includes(q)||String(x.no)===q||(x.d.b&&String(x.d.b.tn||'').includes(q))).sort((a,b)=>(parseInt(b.no)||0)-(parseInt(a.no)||0)||b.at.localeCompare(a.at));
+  $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><span class="no">${esc(x.no)}</span><span>${x.d.k==='b'?'🔎 ':''}${esc(x.ti)}${x.d.k==='b'&&x.d.b&&x.d.b.tn?' — '+esc(x.d.b.tn):''}</span><small>${esc(x.d.dt||'')} ${stOf(x)}</small></button>`).join(''):`<p class="note">${q?'لا نتائج':'لا توجد محاضر بعد. اضغط «+ محضر جديد».'}</p>`}
 $('fq').addEventListener('input',drawList);
 $('lst').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}
   b.disabled=true;const r=await gs({a:'ad_om_get',id:b.dataset.id}).catch(()=>({}));b.disabled=false;if(!r.it){toast(errT(r));return}openIt(r.it)});
@@ -202,7 +247,7 @@ $('new').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('
 const FLD={eno:['no'],eti:['ti'],edt:['d','dt'],eatt:['d','att'],esub:['d','sub'],ebody:['d','body'],eafter:['d','after'],enotes:['d','notes']};
 const getF=p=>p.length>1?CUR[p[0]][p[1]]:CUR[p[0]],setF=(p,v)=>{if(p.length>1)CUR[p[0]][p[1]]=v;else CUR[p[0]]=v};
 function dirty(){DIRTY=contentKey(CUR)!==contentKey(ORIG)||CUR.d.pg!==ORIG.d.pg||(+CUR.d.px||0)!==(+ORIG.d.px||0)||JSON.stringify(CUR.src)!==JSON.stringify(ORIG.src)||CUR.no!==ORIG.no||CUR.sg.some((v,i)=>v!==ORIG.sg[i]);$('dirty').hidden=!DIRTY}
-function fillEd(){$('eh').textContent=CUR.id?`محضر رقم ${CUR.no}`:'محضر جديد';Object.entries(FLD).forEach(([k,p])=>$(k).value=getF(p)||'');$('enl').checked=!!CUR.d.nl;pgUI();$('etab').checked=!!CUR.d.cols.length;$('del').hidden=!CUR.id;$('dup').hidden=!CUR.id;$('emsg').textContent='';drawTab();drawPts();dirty()}
+function fillEd(){$('eh').textContent=CUR.id?`محضر رقم ${CUR.no}`:'محضر جديد';Object.entries(FLD).forEach(([k,p])=>$(k).value=getF(p)||'');$('enl').checked=!!CUR.d.nl;pgUI();$('etab').checked=!!CUR.d.cols.length;$('del').hidden=!CUR.id;$('dup').hidden=!CUR.id;$('emsg').textContent='';const B=CUR.d.k==='b';document.querySelectorAll('.gsec').forEach(e=>e.hidden=B);$('bsec').hidden=!B;$('bno').hidden=!B;if(B){$('eh').textContent=CUR.id?`محضر بحث رقم ${CUR.no}`:'محضر بحث جديد';fillB()}else{drawTab();drawPts()}dirty()}
 Object.entries(FLD).forEach(([k,p])=>$(k).addEventListener('input',()=>{setF(p,$(k).value);dirty();draw()}));
 $('enl').addEventListener('change',()=>{CUR.d.nl=$('enl').checked;dirty();draw()});
 function pxUI(){$('epx').value=+CUR.d.px||0}
@@ -235,15 +280,17 @@ function drawPts(){const ps=CUR.d.ps;$('padd').hidden=ps.length>=3;
     <span class="st ${s?'ok2':l?'wt':''}">${s?'✓ موقّع':l?'⏳ رابط مُرسل':'غير موقّع'}</span>
     <button class="btn gh" data-ps="${j}" type="button">✍️ توقيع هنا</button><button class="btn gh" data-pl="${j}" type="button"${s?' hidden':''}>🔗 رابط توقيع</button><button class="btn gh" data-px="${j}" type="button" title="حذف الطرف">✕</button></div>`}).join('')}
 $('pts').addEventListener('input',e=>{const t=e.target;if(t.dataset.pr!=null)CUR.d.ps[+t.dataset.pr].r=t.value;else if(t.dataset.pn!=null)CUR.d.ps[+t.dataset.pn].n=t.value;dirty();draw()});
-$('pts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+$('pts').addEventListener('pcl',e=>ptClick(e.detail));$('pts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ptClick(b)});
+async function ptClick(b){
   if(b.dataset.ps!=null){openSig(+b.dataset.ps);return}
-  if(b.dataset.px!=null){const j=+b.dataset.px;if(!confirmTwice('px'+j)){toast('اضغط ✕ مرة أخرى لحذف الطرف');return}CUR.d.ps.splice(j,1);CUR.sg.splice(j,1);CUR.sg.push('');CUR.src.splice(j,1);drawPts();dirty();draw();return}
+  if(b.dataset.px!=null){const j=+b.dataset.px;if(!confirmTwice('px'+j)){toast('اضغط ✕ مرة أخرى لحذف الطرف');return}CUR.d.ps.splice(j,1);CUR.sg.splice(j,1);CUR.sg.push('');CUR.src.splice(j,1);redrawP();dirty();draw();return}
   if(b.dataset.pl!=null){const j=+b.dataset.pl;if(!CUR.id||DIRTY){toast('احفظ المحضر أولًا ثم أنشئ رابط التوقيع');return}
     b.disabled=true;const r=await gs({a:'ad_om_tok',id:CUR.id,j}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
-    if(!CUR.lk.includes(j))CUR.lk.push(j);ORIG.lk=clone(CUR.lk);syncItem();drawPts();showLink(j,r.k)}});
+    if(!CUR.lk.includes(j))CUR.lk.push(j);ORIG.lk=clone(CUR.lk);syncItem();redrawP();showLink(j,r.k)}}
+const redrawP=()=>CUR.d.k==='b'?drawBPts():drawPts();
 $('padd').addEventListener('click',()=>{if(CUR.d.ps.length>=3)return;CUR.d.ps.push({r:'',n:''});CUR.src.push(-1);drawPts();dirty();draw()});
 let KJ=-1;const sURL=(k)=>location.href.split('#')[0].split('?')[0]+'#s-'+CUR.id+'-'+k;
-function showLink(j,k){KJ=j;$('kn').textContent=`أرسل هذا الرابط إلى «${CUR.d.ps[j].r||'الطرف'}». يفتح المحضر للاطلاع ويوقّع في خانته فقط، ولا يرى غيره من المحاضر. يتوقف الرابط بعد التوقيع.`;
+function showLink(j,k){KJ=j;const pp=CUR.d.ps[j];$('kn').textContent=`أرسل هذا الرابط إلى «${(CUR.d.k==='b'?pp.n:pp.r)||'الطرف'}».`;$('kn').textContent+=` يفتح المحضر للاطلاع ويوقّع في خانته فقط، ولا يرى غيره من المحاضر. يتوقف الرابط بعد التوقيع.`;
   $('kurl').value=sURL(k);$('ksh').hidden=!navigator.share;$('kdlg').classList.add('on')}
 $('kcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('kurl').value);toast('نُسخ الرابط ✓')}catch(x){$('kurl').select();toast('انسخ الرابط من الخانة')}});
 $('ksh').addEventListener('click',()=>{navigator.share({title:CUR.ti,text:`للاطلاع والتوقيع: ${CUR.ti}`,url:$('kurl').value}).catch(()=>{})});
@@ -254,7 +301,8 @@ function syncItem(){const i=ITEMS.findIndex(x=>x.id===CUR.id);const li={id:CUR.i
 
 /* ---------- save / delete / duplicate ---------- */
 $('save').addEventListener('click',async()=>{const x=CUR;$('emsg').textContent='';if(!x.ti.trim()){$('emsg').textContent='اكتب عنوان المحضر';$('eti').focus();return}
-  if(x.d.ps.some(p=>!p.r.trim())){$('emsg').textContent='اكتب صفة كل طرف موقّع أو احذفه';return}
+  if(x.d.k==='b'){if(!x.d.ps.length||x.d.ps.some(p=>!p.n.trim())){$('emsg').textContent='اكتب اسم كل قائم بالبحث أو احذفه';return}}
+  else if(x.d.ps.some(p=>!p.r.trim())){$('emsg').textContent='اكتب صفة كل طرف موقّع أو احذفه';return}
   const sg=x.d.ps.map((_,k)=>{const o=x.src[k],v=x.sg[k]||'';return o>=0&&v===(ORIG.sg[o]||'')?'1':v}),b=$('save');b.disabled=true;
   const r=await gs({a:'ad_om_save',it:{id:x.id,no:x.no.trim(),ti:x.ti,d:x.d,sg,src:x.src}}).catch(()=>({}));b.disabled=false;
   if(!r.ok){$('emsg').textContent=errT(r);return}openIt(r.it,1);syncItem();toast('حُفظ ✓')});
@@ -264,6 +312,55 @@ $('del').addEventListener('click',async()=>{if(!CUR.id)return;if(!confirmTwice('
 $('dup').addEventListener('click',()=>{if(!CUR)return;const c=clone(CUR);c.id='';c.no='';c.sg=['','',''];c.lk=[];c.src=c.d.ps.map(()=>-1);c.d.dt=todayF();CUR=c;ORIG=blank();DIRTY=true;fillEd();$('eh').textContent='محضر جديد (نسخة)';draw();drawList();toast('نسخة جديدة — عدّل ما تريد ثم احفظ')});
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 
+
+/* ---------- search minutes (محضر بحث) ---------- */
+const RQ=['معاملة','حكم','ضبط','سجل','وثيقة','أخرى'];
+const SHC=()=>CUR&&CUR.d.k==='b'?'sh bs':'sh om';
+const blankB=()=>({id:'',no:'',ti:'محضر بحث',src:[-1,-1],d:{k:'b',dt:todayF(),att:'',sub:'',body:'',cols:[],rows:[],after:'',notes:'',nl:false,pg:0,px:0,
+  b:{tn:'',td:'',sn:'',sd:'',st:'',req:[],reqo:'',mgr:'',scope:'',steps:'',res:'',basis:'',amin:'',adt:''},ps:[{r:'',n:'',q:''},{r:'',n:'',q:''}]},sg:['','',''],lk:[]});
+const DECL='نقرّ نحن الموقعين أدناه بأننا قمنا بالبحث وفق الإجراءات المبيّنة أعلاه وضمن النطاق المحدد، وأنه إذا ظهر ما أُفيد بفقده أو بعدم الاستدلال عليه ضمن نطاق البحث المذكور، فإن المسؤولية النظامية تقع على الموقعين على هذا المحضر.';
+function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"${w?` style="min-width:${w}px"`:''}>${esc(v||'')}</span>`,cb=on=>`<span class="cb">${on?'√':''}</span>`;
+  const basl=b.res==='f'?'أساس الإفادة بالعثور على المطلوب:':'أساس الإفادة بعدم العثور على المطلوب:';
+  return `<div class="btt">محضر بحث</div><div class="bst">(نموذج موحد لمحاضر البحث)</div>
+  <div class="bh">١ - بيانات المعاملة</div>
+  <table class="bt"><tr><th>رقم المعاملة - تذكرة</th><td>${esc(b.tn)}</td><th>تاريخ المعاملة</th><td>${esc(b.td)}</td></tr>
+  <tr><th>رقم الصك</th><td>${esc(b.sn)}</td><th>تاريخ الصك</th><td>${esc(b.sd)}</td></tr><tr><th>نوع الصك</th><td colspan="3">${esc(b.st)}</td></tr></table>
+  <div class="bl"><b>المطلوب البحث عنه:</b>${RQ.map(r=>`<span>${cb((b.req||[]).includes(r))}${r}</span>`).join('')}${b.reqo?`<span>(${esc(b.reqo)})</span>`:''}</div>
+  <div class="bh">٢ - القائم بالبحث</div>
+  ${(d.ps||[]).map(p=>`<div class="sr"><span>الاسم: ${V(p.n,200)}</span><span>المرتبة: ${V(p.r,40)}</span><span>القسم: ${V(p.q,150)}</span></div>`).join('')}
+  <div class="sr"><span>اسم الرئيس المباشر: ${V(b.mgr,200)}</span></div>
+  <div class="bh">٣ - الجهات والإدارات والأقسام التي دخلت في نطاق البحث</div>${paras(b.scope)}
+  <div class="bh">٤ - الإجراءات التي تم اتخاذها ونتائج كل إجراء</div>${paras(b.steps)}
+  <div class="bh">٥ - النتيجة النهائية للبحث</div>
+  <div class="bl"><b>النتيجة:</b><span>${cb(b.res==='nf')}تعذّر العثور على المطلوب</span><span>${cb(b.res==='f')}تم العثور على المطلوب</span></div>
+  <div style="text-align:center;font-weight:800;font-size:15px;margin:4px 0">${basl}</div><div class="bx">${paras(b.basis)}</div>
+  <div class="bh">٦ - الإقرار والتوقيع</div>
+  <div class="bx"><div class="bxh">إقرار ومسؤولية نظامية</div><div class="tx">${DECL}</div></div>
+  <div style="margin-top:6px">${(d.ps||[]).map((p,j)=>`<div class="sg"><span>الاسم: ${V(p.n,190)}</span><span>المرتبة: ${V(p.r,40)}</span><span>التوقيع: ${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:V('',150)}</span></div>`).join('')}</div>
+  <div class="bh" style="margin-top:10px">مصادقة أمين المحكمة</div>
+  <div class="sr"><span>الاسم: ${V(b.amin,190)}</span><span>التوقيع: ${V('',150)}</span><span>التاريخ: ${V(b.adt,120)}</span></div>
+  <div class="pgn">صفحة 1 من 1</div>`}
+let EMPS=[];
+const BF={b_tn:'tn',b_td:'td',b_sn:'sn',b_sd:'sd',b_st:'st',b_reqo:'reqo',b_mgr:'mgr',b_scope:'scope',b_steps:'steps',b_basis:'basis',b_amin:'amin',b_adt:'adt'};
+Object.entries(BF).forEach(([id,k])=>$(id).addEventListener('input',()=>{CUR.d.b[k]=$(id).value;dirty();draw()}));
+$('eno2').addEventListener('input',()=>{CUR.no=$('eno2').value;$('eno').value=CUR.no;dirty()});
+$('b_req').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;CUR.d.b.req=[...$('b_req').querySelectorAll('input:checked')].map(i=>i.value);dirty();draw()});
+document.querySelectorAll('input[name=bres]').forEach(r=>r.addEventListener('change',()=>{CUR.d.b.res=r.value;basL();dirty();draw()}));
+const basL=()=>$('b_basl').textContent=CUR.d.b.res==='f'?'أساس الإفادة بالعثور على المطلوب':'أساس الإفادة بعدم العثور على المطلوب';
+function fillB(){const b=CUR.d.b;Object.entries(BF).forEach(([id,k])=>$(id).value=b[k]||'');$('eno2').value=CUR.no||'';
+  $('b_req').querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=(b.req||[]).includes(i.value));
+  document.querySelectorAll('input[name=bres]').forEach(r=>r.checked=r.value===b.res);basL();drawBPts()}
+function drawBPts(){const ps=CUR.d.ps;$('bpadd').hidden=ps.length>=3;
+  $('bpts').innerHTML=ps.map((p,j)=>{const s=CUR.sg[j],l=(CUR.lk||[]).includes(j)&&!s;return `<div class="pty"><input data-bn="${j}" value="${esc(p.n)}" list="empl" placeholder="الاسم" style="flex:3;min-width:170px"><input data-br="${j}" value="${esc(p.r)}" placeholder="المرتبة" inputmode="numeric" style="flex:0 0 80px;min-width:70px"><input data-bq="${j}" value="${esc(p.q||'')}" placeholder="القسم" style="flex:2;min-width:130px">
+    <span class="st ${s?'ok2':l?'wt':''}">${s?'✓ موقّع':l?'⏳ رابط مُرسل':'غير موقّع'}</span>
+    <button class="btn gh" data-pl="${j}" type="button"${s?' hidden':''}>🔗 رابط توقيع</button><button class="btn gh" data-ps="${j}" type="button">✍️</button><button class="btn gh" data-px="${j}" type="button" title="حذف">✕</button></div>`}).join('')}
+$('bpts').addEventListener('input',e=>{const t=e.target,p=CUR.d.ps;
+  if(t.dataset.bn!=null){const j=+t.dataset.bn;p[j].n=t.value;const em=EMPS.find(x=>x.n===t.value.trim());if(em&&!p[j].q){p[j].q=em.d;const q=$('bpts').querySelector(`[data-bq="${j}"]`);if(q)q.value=em.d}}
+  else if(t.dataset.br!=null)p[+t.dataset.br].r=t.value;else if(t.dataset.bq!=null)p[+t.dataset.bq].q=t.value;dirty();draw()});
+$('bpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();$('pts').dispatchEvent(new CustomEvent('pcl',{detail:b}))});
+$('bpadd').addEventListener('click',()=>{if(CUR.d.ps.length>=3)return;CUR.d.ps.push({r:'',n:'',q:''});CUR.src.push(-1);drawBPts();dirty();draw()});
+$('newb').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}CUR=blankB();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();$('b_tn').focus()});
+
 /* ---------- signature pad ---------- */
 const sc=$('sigc'),sx=sc.getContext('2d');let drawing=false,inked=false,SJ=-1;
 function sigReset(){const r=sc.getBoundingClientRect(),d=devicePixelRatio||1;sc.width=r.width*d;sc.height=r.height*d;sx.setTransform(d,0,0,d,0,0);sx.lineWidth=2.4;sx.lineCap='round';sx.lineJoin='round';sx.strokeStyle='#122a66';inked=false}
@@ -271,10 +368,10 @@ const pt=e=>{const r=sc.getBoundingClientRect();return[e.clientX-r.left,e.client
 sc.addEventListener('pointerdown',e=>{drawing=true;sc.setPointerCapture(e.pointerId);const[x,y]=pt(e);sx.beginPath();sx.moveTo(x,y)});
 sc.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);sx.lineTo(x,y);sx.stroke();inked=true});
 ['pointerup','pointercancel'].forEach(k=>sc.addEventListener(k,()=>drawing=false));
-function openSig(j){SJ=j;const p=CUR.d.ps[j]||{};$('sdh').textContent='توقيع: '+(p.r||'');$('srm').hidden=SID||!CUR.sg[j];$('smy').hidden=!!SID||!ls.get('ist-mysig');$('sdlg').classList.add('on');requestAnimationFrame(sigReset)}
+function openSig(j){SJ=j;const p=CUR.d.ps[j]||{};$('sdh').textContent='توقيع: '+((CUR.d.k==='b'?p.n:p.r)||'');$('srm').hidden=SID||!CUR.sg[j];$('smy').hidden=!!SID||!ls.get('ist-mysig');$('sdlg').classList.add('on');requestAnimationFrame(sigReset)}
 $('sclr').addEventListener('click',sigReset);$('scan').addEventListener('click',()=>$('sdlg').classList.remove('on'));
-$('srm').addEventListener('click',()=>{CUR.sg[SJ]='';$('sdlg').classList.remove('on');drawPts();dirty();draw();toast('أُزيل التوقيع، احفظ المحضر')});
-async function applySig(u){if(SID){await pubSign(u);return}CUR.sg[SJ]=u;$('sdlg').classList.remove('on');drawPts();dirty();draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)}
+$('srm').addEventListener('click',()=>{CUR.sg[SJ]='';$('sdlg').classList.remove('on');redrawP();dirty();draw();toast('أُزيل التوقيع، احفظ المحضر')});
+async function applySig(u){if(SID){await pubSign(u);return}CUR.sg[SJ]=u;$('sdlg').classList.remove('on');redrawP();dirty();draw();toast('اضغط «حفظ» لحفظ التوقيع مع المحضر',4000)}
 $('smy').addEventListener('click',()=>{const u=ls.get('ist-mysig');if(u&&u.length<45000)applySig(u);else toast('لا يوجد توقيع محفوظ على هذا الجهاز')});
 $('sok').addEventListener('click',async()=>{if(!inked){toast('لم يُرسم توقيع');return}
   const d=sx.getImageData(0,0,sc.width,sc.height).data;let x0=sc.width,y0=sc.height,x1=0,y1=0;
@@ -285,7 +382,7 @@ $('sok').addEventListener('click',async()=>{if(!inked){toast('لم يُرسم ت
 /* ---------- export ---------- */
 async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){}
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;background:#fff';
-  let cl;if(html){cl=document.createElement('div');cl.className='sh om';cl.innerHTML=html}else{cl=$('sheet').cloneNode(true);cl.removeAttribute('id');cl.style.zoom=''}box.appendChild(cl);document.body.appendChild(box);
+  let cl;if(html){cl=document.createElement('div');cl.className=SHC();cl.innerHTML=html}else{cl=$('sheet').cloneNode(true);cl.removeAttribute('id');cl.style.zoom=''}box.appendChild(cl);document.body.appendChild(box);
   const PRE=new Map();for(const im of cl.querySelectorAll('img')){try{if(im.decode)await im.decode()}catch(e){}const src=im.getAttribute('src');if(src&&!PRE.has(src)){const o=new Image();await new Promise(res=>{o.onload=o.onerror=res;o.src=src});PRE.set(src,o)}}
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const B=cl.getBoundingClientRect(),cv=document.createElement('canvas');cv.width=Math.round(B.width*SC);cv.height=Math.round(B.height*SC);
@@ -316,7 +413,7 @@ function makePdf(imgs){const enc=new TextEncoder(),ch=[],off=[];let n=0;const pu
 async function deliver(blob,fn,type){const f=new File([blob],fn,{type});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
-const fname=()=>`${(CUR.ti||'محضر').replace(/[\\/:*?"<>|]/g,' ')}${CUR.no?' - '+CUR.no:''}`;
+const fname=()=>`${(CUR.ti||'محضر').replace(/[\\/:*?"<>|]/g,' ')}${CUR.d.k==='b'&&CUR.d.b.tn?' '+CUR.d.b.tn:''}${CUR.no?' - '+CUR.no:''}`;
 async function doPdf(b){if(!CUR||b.disabled)return;b.disabled=true;try{const cv=await sheetCanvas(2,sheetHTML(CUR)),u=cv.toDataURL('image/jpeg',0.88),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)d[k]=bin.charCodeAt(k);
   await deliver(makePdf([{w:cv.width,h:cv.height,data:d}]),fname()+'.pdf','application/pdf')}catch(e){toast('تعذّر إنشاء الملف')}finally{b.disabled=false}}
 $('pdf').addEventListener('click',()=>doPdf($('pdf')));$('sgpdf').addEventListener('click',()=>doPdf($('sgpdf')));
@@ -335,13 +432,13 @@ $('sgo').addEventListener('click',()=>openSig(PJ));
 (async()=>{
   if(SID){$('back').hidden=true;$('pgt').textContent='توقيع محضر';$('pgs').textContent='المحكمة العامة بالمجمعة';
     const r=await gs({a:'os_get'}).catch(()=>({}));if(!r.it){$('gatep').textContent=errT(r);$('gate').querySelector('h2').textContent='تعذّر فتح المحضر';$('gate').hidden=false;return}
-    CUR=r.it;PJ=r.j;const p=CUR.d.ps[PJ]||{};$('sgh').textContent=`توقيع: ${p.r||''}`;$('sgn').textContent='اطّلع على المحضر أدناه، ثم وقّع في خانتك. لا يمكن تعديل المحضر من هذا الرابط.';
+    CUR=r.it;PJ=r.j;const p=CUR.d.ps[PJ]||{};$('sgh').textContent=`توقيع: ${(CUR.d.k==='b'?p.n:p.r)||''}`;$('sgn').textContent='اطّلع على المحضر أدناه، ثم وقّع في خانتك. لا يمكن تعديل المحضر من هذا الرابط.';
     $('sgnl').hidden=!!p.n;$('sgc').hidden=false;$('pvc').hidden=false;draw();return}
   if(!AK){$('gate').hidden=false;return}$('lc').hidden=false;let r={};
   for(let n=1;n<=3;n++){$('lst').innerHTML=`<p class="note">جارٍ التحميل…${n>1?` (المحاولة ${n} من 3)`:''}</p>`;r=await gs({a:'ad_om'},n<3?20000:35000).catch(()=>({}));if(r.items||r.err==='auth')break;await new Promise(z=>setTimeout(z,1500*n))}
   if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
   if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p><button class="btn" onclick="location.reload()">↻ إعادة المحاولة</button>`;return}
-  ITEMS=r.items;drawList()})();
+  ITEMS=r.items;EMPS=r.emps||[];$('empl').innerHTML=EMPS.map(e=>`<option value="${esc(e.n)}">${esc(e.d)}</option>`).join('');drawList()})();
 </script>
 </body>
 </html>
