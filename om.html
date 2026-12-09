@@ -114,6 +114,8 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .sh.bs th{background:#ececec;color:#111;border:1.3px solid #222}.sh.bs td{border:1.3px solid #222;color:#111}
 .sh.bs .pgn{text-align:center;font-size:12px;margin-top:auto;padding-top:4px}
 .dtw{display:flex;gap:4px;align-items:center}.dtw input.dtp{flex:1;min-width:0}.dtw .btn{min-height:34px;padding:2px 8px;font-size:.8rem;white-space:nowrap}
+.sh .wmk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:84px;font-weight:800;color:rgba(178,53,46,.16);transform:rotate(-32deg);white-space:nowrap;z-index:5}
+@media print{.sh .wmk{display:flex}}
 </style>
 </head>
 <body>
@@ -348,7 +350,7 @@ function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"$
   <div style="margin-top:6px">${(d.ps||[]).map((p,j)=>p.a?'':`<div class="sg"><span>الاسم: ${V(p.n,190)}</span><span>المرتبة: ${V(p.r,40)}</span><span>التوقيع: ${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:V('',150)}</span></div>`).join('')}</div>
   <div class="bh" style="margin-top:10px">مصادقة أمين المحكمة</div>
   <div class="sg"><span>الاسم: ${V(am.n,190)}</span><span>التوقيع: ${ai>=0&&sg[ai]?`<img src="${sg[ai]}" alt="توقيع">`:V('',150)}</span><span>التاريخ: ${b.adt?esc(b.adt):'....................'}</span></div>
-  <div class="pgn">صفحة 1 من 1</div>`}
+  <div class="pgn">صفحة 1 من 1</div>${(ED||SID)&&!(ai>=0&&sg[ai])?'<div class="wmk">مسودة — غير معتمد</div>':''}`}
 let EMPS=[];
 const BF={b_tn:'tn',b_td:'td',b_sn:'sn',b_sd:'sd',b_st:'st',b_reqo:'reqo',b_mgr:'mgr',b_scope:'scope',b_steps:'steps',b_basis:'basis',b_adt:'adt'};
 Object.entries(BF).forEach(([id,k])=>$(id).addEventListener('input',()=>{CUR.d.b[k]=$(id).value;dirty();draw()}));
@@ -433,11 +435,13 @@ async function deliver(blob,fn,type){const f=new File([blob],fn,{type});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
 const fname=()=>`${(CUR.ti||'محضر').replace(/[\\/:*?"<>|]/g,' ')}${CUR.d.k==='b'&&CUR.d.b.tn?' '+CUR.d.b.tn:''}${CUR.no?' - '+CUR.no:''}`;
-async function doPdf(b){if(!CUR||b.disabled)return;b.disabled=true;try{const cv=await sheetCanvas(2,sheetHTML(CUR)),u=cv.toDataURL('image/jpeg',0.88),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)d[k]=bin.charCodeAt(k);
+const lockExp=()=>CUR&&CUR.d.k==='b'&&(ED||SID)&&(()=>{const ai=CUR.d.ps.findIndex(p=>p.a);return !(ai>=0&&CUR.sg[ai])})();
+const expMsg=()=>toast('ما يمكن الطباعة أو الحفظ قبل توقيع أمين المحكمة',4000);
+async function doPdf(b){if(!CUR||b.disabled)return;if(lockExp()){expMsg();return}b.disabled=true;try{const cv=await sheetCanvas(2,sheetHTML(CUR)),u=cv.toDataURL('image/jpeg',0.88),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)d[k]=bin.charCodeAt(k);
   await deliver(makePdf([{w:cv.width,h:cv.height,data:d}]),fname()+'.pdf','application/pdf')}catch(e){toast('تعذّر إنشاء الملف')}finally{b.disabled=false}}
 $('pdf').addEventListener('click',()=>doPdf($('pdf')));$('sgpdf').addEventListener('click',()=>doPdf($('sgpdf')));
-$('png').addEventListener('click',async()=>{const b=$('png');if(!CUR||b.disabled)return;b.disabled=true;try{const cv=await sheetCanvas(2.5,sheetHTML(CUR)),blob=await new Promise(r=>cv.toBlob(r,'image/png'));await deliver(blob,fname()+'.png','image/png')}catch(e){toast('تعذّر إنشاء الصورة')}finally{b.disabled=false}});
-$('prt').addEventListener('click',()=>{if(!CUR)return;const t=document.title;document.title=fname();addEventListener('afterprint',()=>{document.title=t;fit()},{once:true});$('sheet').style.zoom='';window.print()});
+$('png').addEventListener('click',async()=>{const b=$('png');if(!CUR||b.disabled)return;if(lockExp()){expMsg();return}b.disabled=true;try{const cv=await sheetCanvas(2.5,sheetHTML(CUR)),blob=await new Promise(r=>cv.toBlob(r,'image/png'));await deliver(blob,fname()+'.png','image/png')}catch(e){toast('تعذّر إنشاء الصورة')}finally{b.disabled=false}});
+$('prt').addEventListener('click',()=>{if(!CUR)return;if(lockExp()){expMsg();return}const t=document.title;document.title=fname();addEventListener('afterprint',()=>{document.title=t;fit()},{once:true});$('sheet').style.zoom='';window.print()});
 
 /* ---------- public signing (link) ---------- */
 let PJ=-1;
