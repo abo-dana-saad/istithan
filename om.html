@@ -131,7 +131,8 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
     <textarea class="ta" id="enotes" maxlength="1500" style="min-height:60px"></textarea>
     <label class="row" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="enl" style="min-height:0;width:18px;height:18px"> إظهار «ملاحظات إضافية» بأسطر منقّطة إذا كانت فارغة (للكتابة باليد)</label></div>
   <div class="sec"><h3>الأطراف الموقّعة</h3><div id="pts"></div><button class="btn gh" id="padd" type="button">+ طرف</button>
-    <div class="row" style="margin-top:10px;gap:10px"><span style="font-weight:600;color:var(--mut);font-size:.85rem">موضع التوقيعات:</span><button class="btn gh" id="pgu" type="button" title="رفع">▲ رفع</button><input type="range" id="epg" min="0" max="400" step="10" style="flex:1;min-width:120px;min-height:0;padding:0;border:0"><button class="btn gh" id="pgd" type="button" title="إنزال">▼ إنزال</button><label class="row" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="epgb" style="min-height:0;width:18px;height:18px"> أسفل الصفحة</label></div></div>
+    <div class="row" style="margin-top:10px;gap:10px"><span style="font-weight:600;color:var(--mut);font-size:.85rem">موضع التوقيعات:</span><button class="btn gh" id="pgu" type="button" title="رفع">▲ رفع</button><input type="range" id="epg" min="0" max="400" step="10" style="flex:1;min-width:120px;min-height:0;padding:0;border:0"><button class="btn gh" id="pgd" type="button" title="إنزال">▼ إنزال</button><label class="row" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="epgb" style="min-height:0;width:18px;height:18px"> أسفل الصفحة</label></div>
+    <div class="row" style="margin-top:6px;gap:10px"><span style="font-weight:600;color:var(--mut);font-size:.85rem">يمين / يسار:</span><button class="btn gh" id="pxr" type="button">▶ يمين</button><input type="range" id="epx" min="-300" max="300" step="10" style="flex:1;min-width:120px;min-height:0;padding:0;border:0;direction:ltr"><button class="btn gh" id="pxl" type="button">◀ يسار</button><button class="btn gh" id="pxc" type="button">توسيط</button></div></div>
   <p class="ovf" id="ovf" hidden>المحتوى أطول من صفحة واحدة، اختصر النص أو قلّل أسطر الجدول.</p>
   <p class="bad" id="emsg"></p>
   <div class="row"><button class="btn" id="save">💾 حفظ</button><button class="btn gh" id="pdf">📄 PDF</button><button class="btn gh" id="png">🖼 صورة</button><button class="btn gh" id="prt">🖨 طباعة</button><button class="btn gh" id="dup">⧉ نسخ كمحضر جديد</button><button class="btn dn" id="del" style="margin-inline-start:auto">🗑 حذف</button></div>
@@ -170,7 +171,7 @@ const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الات
 let ITEMS=[],CUR=null,ORIG=null,DIRTY=false;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const blank=()=>({id:'',no:'',ti:'',src:[-1],d:{dt:todayF(),att:'',sub:'',body:'الحمد لله وحده والصلاة والسلام على من لا نبي بعده، وبعد:\n',cols:[],rows:[],after:'وبذلك تم تحرير هذا المحضر بعد قراءته والموافقة على محتواه، والله الموفق.',notes:'',nl:false,pg:40,ps:[{r:'ممثل المحكمة العامة بالمجمعة',n:''}]},sg:['','',''],lk:[]});
-const contentKey=x=>JSON.stringify({ti:x.ti,d:{...x.d,pg:undefined}});
+const contentKey=x=>JSON.stringify({ti:x.ti,d:{...x.d,pg:undefined,px:undefined}});
 
 /* ---------- sheet ---------- */
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\^\^(.+?)\^\^/g,'<span class="ink">$1</span>');
@@ -178,7 +179,7 @@ const paras=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=
 function sheetHTML(x){const d=x.d,L=(k,v)=>`<div>${k}<span class="vv">${esc(v||'')}</span></div>`,sg=x.sg||[];
   const tbl=d.cols&&d.cols.length?`<table class="om"><thead><tr>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${(d.rows.length?d.rows:[d.cols.map(()=>'')]).map(r=>`<tr>${r.map(v=>`<td class="ink">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
   const nt=d.notes?`<div class="nt"><div class="nh">ملاحظات إضافية:</div>${paras(d.notes)}</div>`:d.nl?`<div class="nt"><div class="nh">ملاحظات إضافية:</div><div class="dl"></div><div class="dl"></div></div>`:'';
-  const pg=d.pg==null?40:+d.pg,ps=(d.ps||[]).length?`<div class="ps" style="margin-top:${pg<0?'auto':pg+'px'}">${d.ps.map((p,j)=>`<div><div class="pr">${esc(p.r)}</div><div class="pl">الاسم:<span class="vv">${esc(p.n)}</span></div><div class="pl">التوقيع:<span class="vv">${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:''}</span></div></div>`).join('')}</div>`:'';
+  const pg=d.pg==null?40:+d.pg,px=+d.px||0,ps=(d.ps||[]).length?`<div class="ps" style="margin-top:${pg<0?'auto':pg+'px'};position:relative;left:${px}px">${d.ps.map((p,j)=>`<div><div class="pr">${esc(p.r)}</div><div class="pl">الاسم:<span class="vv">${esc(p.n)}</span></div><div class="pl">التوقيع:<span class="vv">${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:''}</span></div></div>`).join('')}</div>`:'';
   return `<div class="hd"><div class="hr"><div class="k1">المملكة العربية السعودية</div><div class="k2">وزارة العدل</div></div>
   <div class="hc"><div class="bsm">بسم الله الرحمن الرحيم</div><img src="${LOGO}" alt="شعار وزارة العدل"></div>
   <div class="hl">${L('الرقم',x.no||'')}${L('التاريخ',d.dt)}${L('المرفقات',d.att)}${L('الموضوع :',d.sub)}</div></div>
@@ -200,11 +201,17 @@ $('new').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('
 /* ---------- editor ---------- */
 const FLD={eno:['no'],eti:['ti'],edt:['d','dt'],eatt:['d','att'],esub:['d','sub'],ebody:['d','body'],eafter:['d','after'],enotes:['d','notes']};
 const getF=p=>p.length>1?CUR[p[0]][p[1]]:CUR[p[0]],setF=(p,v)=>{if(p.length>1)CUR[p[0]][p[1]]=v;else CUR[p[0]]=v};
-function dirty(){DIRTY=contentKey(CUR)!==contentKey(ORIG)||CUR.d.pg!==ORIG.d.pg||JSON.stringify(CUR.src)!==JSON.stringify(ORIG.src)||CUR.no!==ORIG.no||CUR.sg.some((v,i)=>v!==ORIG.sg[i]);$('dirty').hidden=!DIRTY}
+function dirty(){DIRTY=contentKey(CUR)!==contentKey(ORIG)||CUR.d.pg!==ORIG.d.pg||(+CUR.d.px||0)!==(+ORIG.d.px||0)||JSON.stringify(CUR.src)!==JSON.stringify(ORIG.src)||CUR.no!==ORIG.no||CUR.sg.some((v,i)=>v!==ORIG.sg[i]);$('dirty').hidden=!DIRTY}
 function fillEd(){$('eh').textContent=CUR.id?`محضر رقم ${CUR.no}`:'محضر جديد';Object.entries(FLD).forEach(([k,p])=>$(k).value=getF(p)||'');$('enl').checked=!!CUR.d.nl;pgUI();$('etab').checked=!!CUR.d.cols.length;$('del').hidden=!CUR.id;$('dup').hidden=!CUR.id;$('emsg').textContent='';drawTab();drawPts();dirty()}
 Object.entries(FLD).forEach(([k,p])=>$(k).addEventListener('input',()=>{setF(p,$(k).value);dirty();draw()}));
 $('enl').addEventListener('change',()=>{CUR.d.nl=$('enl').checked;dirty();draw()});
-function pgUI(){const g=CUR.d.pg==null?40:+CUR.d.pg;$('epgb').checked=g<0;$('epg').disabled=$('pgu').disabled=$('pgd').disabled=g<0;$('epg').value=g<0?400:g}
+function pxUI(){$('epx').value=+CUR.d.px||0}
+const setPx=v=>{CUR.d.px=Math.max(-300,Math.min(300,v));pxUI();dirty();draw()};
+$('epx').addEventListener('input',()=>setPx(+$('epx').value));
+$('pxr').addEventListener('click',()=>setPx((+CUR.d.px||0)+10));
+$('pxl').addEventListener('click',()=>setPx((+CUR.d.px||0)-10));
+$('pxc').addEventListener('click',()=>setPx(0));
+function pgUI(){pxUI();const g=CUR.d.pg==null?40:+CUR.d.pg;$('epgb').checked=g<0;$('epg').disabled=$('pgu').disabled=$('pgd').disabled=g<0;$('epg').value=g<0?400:g}
 const setPg=v=>{CUR.d.pg=v;pgUI();dirty();draw()};
 $('epg').addEventListener('input',()=>setPg(+$('epg').value));
 $('pgu').addEventListener('click',()=>setPg(Math.max(0,(+CUR.d.pg||0)-10)));
