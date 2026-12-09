@@ -341,7 +341,7 @@ function sheetB(x){const d=x.d,b=d.b||{},sg=x.sg||[],V=(v,w)=>`<span class="vv"$
   <div class="bx"><div class="bxh">إقرار ومسؤولية نظامية</div><div class="tx">${DECL}</div></div>
   <div style="margin-top:6px">${(d.ps||[]).map((p,j)=>p.a?'':`<div class="sg"><span>الاسم: ${V(p.n,190)}</span><span>المرتبة: ${V(p.r,40)}</span><span>التوقيع: ${sg[j]?`<img src="${sg[j]}" alt="توقيع">`:V('',150)}</span></div>`).join('')}</div>
   <div class="bh" style="margin-top:10px">مصادقة أمين المحكمة</div>
-  <div class="sg"><span>الاسم: ${V(am.n,190)}</span><span>التوقيع: ${ai>=0&&sg[ai]?`<img src="${sg[ai]}" alt="توقيع">`:V('',150)}</span><span>التاريخ: ${V(b.adt,120)}</span></div>
+  <div class="sg"><span>الاسم: ${V(am.n,190)}</span><span>التوقيع: ${ai>=0&&sg[ai]?`<img src="${sg[ai]}" alt="توقيع">`:V('',150)}</span><span>التاريخ: ..........${b.adt?' '+esc(b.adt):'..........'}</span></div>
   <div class="pgn">صفحة 1 من 1</div>`}
 let EMPS=[];
 const BF={b_tn:'tn',b_td:'td',b_sn:'sn',b_sd:'sd',b_st:'st',b_reqo:'reqo',b_mgr:'mgr',b_scope:'scope',b_steps:'steps',b_basis:'basis',b_adt:'adt'};
