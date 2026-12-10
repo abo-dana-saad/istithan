@@ -206,7 +206,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
     <label class="f" style="margin-top:8px">تكملة بعد «عليه فقد تم نقل العهد التالية…» (اختياري)<textarea class="ta" id="t_x2" maxlength="800" style="min-height:50px"></textarea></label></div>
   <div class="sec"><h3>الأصناف</h3><div class="tg2" id="t_rows" style="grid-template-columns:110px minmax(180px,3fr) 70px minmax(110px,1.3fr)"></div>
     <div class="row" style="margin-top:6px"><button class="btn gh" id="t_adr" type="button">+ صنف</button><button class="btn gh" id="t_dlr" type="button">− آخر صنف</button></div></div>
-  <div class="sec"><h3>المسلِّم والمستلم وصاحب الصلاحية</h3><p class="note" style="margin:0 0 6px">اختر الأسماء من موظفي راصد (تطلع جهة العمل والوظيفة تلقائيًا). كل واحد يوقّع برابط على جواله أو هنا. رقم الهوية ما يتخزّن، يُكتب باليد بعد الطباعة إذا لزم.</p>
+  <div class="sec"><h3>المسلِّم والمستلم وصاحب الصلاحية</h3><p class="note" style="margin:0 0 6px">اختر الأسماء من موظفي راصد (تطلع جهة العمل والوظيفة تلقائيًا). كل واحد يوقّع برابط على جواله أو هنا. رقم الهوية يطلع في الطباعة والـPDF من جهازك بس، وما يتخزّن ولا يشوفه أحد من الروابط، ويختفي إذا حدّثت الصفحة. والفاضي يطلع نقط للكتابة باليد.</p>
     <div id="tpts"></div></div>
   <div class="sec"><h3>لجنة الجرد (عند الاقتضاء)</h3><p class="note" style="margin:0 0 6px">اختياري: أسماء الأعضاء تنطبع، وتوقيعهم باليد. الفاضي يطلع نقط.</p><div class="grid">
     <input id="t_c0" maxlength="80" list="empl" placeholder="عضو 1"><input id="t_c1" maxlength="80" list="empl" placeholder="عضو 2"><input id="t_c2" maxlength="80" list="empl" placeholder="عضو 3"></div></div>
@@ -281,7 +281,7 @@ function drawList(){const q=$('fq').value.trim(),L=ITEMS.filter(x=>!q||x.ti.incl
   $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><span class="no">${esc(x.no)}</span><span>${x.d.k==='b'?'🔎 ':x.d.k==='t'?'📦 ':''}${esc(x.ti)}${x.d.k==='b'&&x.d.b&&x.d.b.tn?' — '+esc(x.d.b.tn):''}${x.d.k==='t'&&x.d.ps&&x.d.ps[1]&&x.d.ps[1].n?' — '+esc(x.d.ps[1].n):''}</span><small>${esc(x.d.dt||'')} ${stOf(x)}</small></button>`).join(''):`<p class="note">${q?'لا نتائج':(ED?'لا توجد محاضر بحث بعد. اضغط «+ محضر بحث».':'لا توجد محاضر بعد. اضغط «+ محضر جديد».')}</p>`}
 $('fq').addEventListener('input',drawList);
 $('lst').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}
-  b.disabled=true;const r=await gs({a:'ad_om_get',id:b.dataset.id}).catch(()=>({}));b.disabled=false;if(!r.it){toast(errT(r));return}openIt(r.it)});
+  TID=['',''];b.disabled=true;const r=await gs({a:'ad_om_get',id:b.dataset.id}).catch(()=>({}));b.disabled=false;if(!r.it){toast(errT(r));return}openIt(r.it)});
 function openIt(x,ns){CUR=clone(x);CUR.sg=(CUR.sg||[]).concat(['','','','','']).slice(0,5);CUR.src=CUR.d.ps.map((_,k)=>k);ensureAmin();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();if(!ns)$('ec').scrollIntoView({behavior:'smooth',block:'start'})}
 $('new').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}CUR=blank();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();$('eti').focus()});
 
@@ -352,7 +352,7 @@ $('save').addEventListener('click',async()=>{const x=CUR;$('emsg').textContent='
 $('del').addEventListener('click',async()=>{if(!CUR.id)return;if(!confirmTwice('del')){toast('اضغط «حذف» مرة أخرى لحذف المحضر نهائيًا');return}
   const b=$('del');b.disabled=true;const r=await gs({a:'ad_om_del',id:CUR.id}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
   ITEMS=ITEMS.filter(i=>i.id!==CUR.id);CUR=null;DIRTY=false;$('ec').hidden=$('pvc').hidden=true;drawList();toast('حُذف المحضر')});
-$('dup').addEventListener('click',()=>{if(!CUR)return;const c=clone(CUR);c.id='';c.no='';c.sg=['','','','',''];c.lk=[];c.src=c.d.ps.map(()=>-1);c.d.dt=todayF();CUR=c;ORIG=blank();DIRTY=true;fillEd();$('eh').textContent='محضر جديد (نسخة)';draw();drawList();toast('نسخة جديدة — عدّل ما تريد ثم احفظ')});
+$('dup').addEventListener('click',()=>{if(!CUR)return;const c=clone(CUR);TID=['',''];c.id='';c.no='';c.sg=['','','','',''];c.lk=[];c.src=c.d.ps.map(()=>-1);c.d.dt=todayF();CUR=c;ORIG=blank();DIRTY=true;fillEd();$('eh').textContent='محضر جديد (نسخة)';draw();drawList();toast('نسخة جديدة — عدّل ما تريد ثم احفظ')});
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 
 
@@ -414,7 +414,7 @@ $('newb').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast(
 
 /* ---------- custody transfer (محضر نقل عهدة) ---------- */
 const pName=p=>CUR.d.k==='b'?(p.a?'أمين المحكمة '+(p.n||''):p.n):CUR.d.k==='t'?[p.r,p.n].filter(Boolean).join(' — '):p.r;
-const tAll=x=>[0,1,2].every(j=>(x.sg||[])[j]);
+let TID=['',''];const tAll=x=>[0,1,2].every(j=>(x.sg||[])[j]);
 const blankT=()=>({id:'',no:'',ti:'محضر نقل عهدة',src:[-1,-1,-1],d:{k:'t',dt:todayF(),att:'',sub:'',body:'',cols:[],rows:[],after:'',notes:'',nl:false,pg:0,px:0,
   t:{hd:'',ba:'',bn:'',bd:'',bq:'',x1:'',x2:'',rows:[['','','',''],['','','','']],ph:[{m:'',t:''},{m:'',t:''}],cm:['','','']},ps:[{r:'المسلِّم',n:'',q:'',j:''},{r:'المستلم',n:'',q:'',j:''},{r:'صاحب الصلاحية',n:'',q:'',j:''}]},sg:['','','','',''],lk:[]});
 function sheetT(x){const d=x.d,t=d.t||{},sg=x.sg||[],ps=d.ps||[],P=j=>ps[j]||{},ph=t.ph||[{},{}],cm=t.cm||[],
@@ -422,7 +422,7 @@ function sheetT(x){const d=x.d,t=d.t||{},sg=x.sg||[],ps=d.ps||[],P=j=>ps[j]||{},
   HD=v=>v?`<b>${esc(v)}</b>`:'&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;١٤هـ',DL='<div class="tl"><span class="dd">'+'.'.repeat(118)+'</span></div>',
   X=v=>v?String(v).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<div class="tl">${fmt(l)}</div>`).join(''):DL+DL,
   rw=(t.rows||[]).filter(r=>r.some(v=>String(v).trim())),
-  pr=(j,lb)=>`<div class="tr2"><span>اسم ${lb}: ${D(P(j).n,40)}</span><span>رقم الهوية الوطنية: <span class="dd">${'.'.repeat(24)}</span></span><span>توقيعه: ${S(j,20)}</span></div>
+  pr=(j,lb)=>`<div class="tr2"><span>اسم ${lb}: ${D(P(j).n,40)}</span><span>رقم الهوية الوطنية: ${D(SID||ED?'':TID[j],24)}</span><span>توقيعه: ${S(j,20)}</span></div>
   <div class="tr2"><span>جهة العمل: ${D(P(j).q,40)}</span><span>رقم الهاتف / جوال: ${D((ph[j]||{}).m,22)}</span><span>ثابت: ${D((ph[j]||{}).t,18)}</span></div>`;
   return `<div class="tob"></div><div class="thd"><div class="thr"><div>المملكة العربية السعودية</div><div>وزارة العدل</div><div>[ ٢٧٧ ]</div></div><div class="thc"><img src="${LOGO}" alt="شعار وزارة العدل"></div><div class="thl"></div></div>
   <div class="ttt">( محضر نقل عهدة بتاريخ ${HD(t.hd)} )</div>
@@ -443,14 +443,14 @@ function drawTRows(){const R=CUR.d.t.rows;$('t_rows').innerHTML=['رقم الص�
 $('t_rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.tr==null)return;CUR.d.t.rows[+t.dataset.tr][+t.dataset.tc]=t.value;dirty();draw()});
 $('t_adr').addEventListener('click',()=>{const R=CUR.d.t.rows;if(R.length>=12){toast('الحد 12 صنف');return}R.push(['','','','']);drawTRows();dirty();draw()});
 $('t_dlr').addEventListener('click',()=>{const R=CUR.d.t.rows;if(R.length<=1)return;R.pop();drawTRows();dirty();draw()});
-function drawTPts(){const ps=CUR.d.ps,ph=CUR.d.t.ph;$('tpts').innerHTML=ps.slice(0,3).map((p,j)=>`<div class="pty"><b style="flex:0 0 100%;font-size:.9rem">${esc(p.r)}</b><input data-tn="${j}" value="${esc(p.n)}" list="empl" placeholder="الاسم" style="flex:3;min-width:170px">${j<2?`<input data-tq="${j}" value="${esc(p.q||'')}" placeholder="جهة العمل" style="flex:2;min-width:130px"><input data-tm="${j}" value="${esc(ph[j].m||'')}" placeholder="جوال" inputmode="tel" style="flex:1;min-width:110px"><input data-tt="${j}" value="${esc(ph[j].t||'')}" placeholder="ثابت" inputmode="tel" style="flex:1;min-width:100px">`:`<input data-tj="${j}" value="${esc(p.j||'')}" placeholder="الوظيفة" style="flex:2;min-width:130px">`}
+function drawTPts(){const ps=CUR.d.ps,ph=CUR.d.t.ph;$('tpts').innerHTML=ps.slice(0,3).map((p,j)=>`<div class="pty"><b style="flex:0 0 100%;font-size:.9rem">${esc(p.r)}</b><input data-tn="${j}" value="${esc(p.n)}" list="empl" placeholder="الاسم" style="flex:3;min-width:170px">${j<2?`<input data-tq="${j}" value="${esc(p.q||'')}" placeholder="جهة العمل" style="flex:2;min-width:130px"><input data-ti="${j}" value="${esc(TID[j])}" placeholder="رقم الهوية (للطباعة فقط)" inputmode="numeric" maxlength="10" autocomplete="off" style="flex:1;min-width:130px"><input data-tm="${j}" value="${esc(ph[j].m||'')}" placeholder="جوال" inputmode="tel" style="flex:1;min-width:110px"><input data-tt="${j}" value="${esc(ph[j].t||'')}" placeholder="ثابت" inputmode="tel" style="flex:1;min-width:100px">`:`<input data-tj="${j}" value="${esc(p.j||'')}" placeholder="الوظيفة" style="flex:2;min-width:130px">`}
   ${stB(j)}</div>`).join('')}
 $('tpts').addEventListener('input',e=>{const t=e.target,p=CUR.d.ps,ph=CUR.d.t.ph,ds=t.dataset;
   if(ds.tn!=null){const j=+ds.tn;p[j].n=t.value;const em=EMPS.find(x=>x.n===t.value.trim());if(em){if(j<2&&!p[j].q&&em.d){p[j].q=em.d;const q=document.querySelector(`[data-tq="${j}"]`);if(q)q.value=em.d}if(j===2&&!p[j].j&&em.j){p[j].j=em.j;const q=document.querySelector(`[data-tj="${j}"]`);if(q)q.value=em.j}}}
-  else if(ds.tq!=null)p[+ds.tq].q=t.value;else if(ds.tj!=null)p[+ds.tj].j=t.value;else if(ds.tm!=null)ph[+ds.tm].m=t.value;else if(ds.tt!=null)ph[+ds.tt].t=t.value;else return;dirty();draw()});
+  else if(ds.ti!=null){TID[+ds.ti]=t.value;draw();return}else if(ds.tq!=null)p[+ds.tq].q=t.value;else if(ds.tj!=null)p[+ds.tj].j=t.value;else if(ds.tm!=null)ph[+ds.tm].m=t.value;else if(ds.tt!=null)ph[+ds.tt].t=t.value;else return;dirty();draw()});
 $('tpts').addEventListener('click',bClick);
 function fillT(){const t=CUR.d.t;Object.entries(TF).forEach(([id,k])=>$(id).value=t[k]||'');[0,1,2].forEach(k=>$('t_c'+k).value=(t.cm||[])[k]||'');drawTRows();drawTPts()}
-$('newt').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}CUR=blankT();ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();$('t_hd').focus()});
+$('newt').addEventListener('click',()=>{if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}CUR=blankT();TID=['',''];ORIG=clone(CUR);DIRTY=false;fillEd();$('ec').hidden=false;$('pvc').hidden=false;draw();drawList();$('t_hd').focus()});
 /* ---------- editor link (admin) ---------- */
 let KMODE='';
 $('edl').addEventListener('click',async()=>{const b=$('edl');b.disabled=true;const r=await gs({a:'ad_om_ek'}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}
