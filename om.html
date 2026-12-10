@@ -125,6 +125,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .sh.tf table.ti{margin:0;font-size:14.5px;height:100%;width:100%}.sh.tf table.ti th{background:#ececec;color:#111;border:1.3px solid #222;border-top:0;padding:5px 4px}.sh.tf table.ti td{border:1.3px solid #222;border-top:0;border-bottom:0;color:#111;padding:3px 6px;font-weight:600}
 .sh.tf table.ti th:first-child,.sh.tf table.ti td:first-child{border-right:0}.sh.tf table.ti th:last-child,.sh.tf table.ti td:last-child{border-left:0}
 .sh.tf tr.tdr td{height:30px}.sh.tf tr.tfl td{height:auto}
+.sh.tf .tft{display:flex;gap:16px;font-size:13px;margin-top:7px;align-items:center;padding:0 4px}.sh.tf .tcb{display:inline-block;width:11px;height:11px;border:1.2px solid #111;vertical-align:middle;margin-inline-end:5px}
 .sh.tf .tsc{border-top:1.3px solid #222;padding:6px 12px}.sh.tf .tfr>.tsc:first-child{border-top:0;padding:8px 14px}
 .sh.tf .tr2{display:flex;gap:14px;align-items:flex-end;font-size:14.5px;line-height:1.9;min-height:34px}.sh.tf .tr2>span{white-space:nowrap}
 .sh.tf .tsg{height:30px;width:auto;max-width:150px;vertical-align:bottom}
@@ -433,6 +434,7 @@ function sheetT(x){const d=x.d,t=d.t||{},sg=x.sg||[],ps=d.ps||[],P=j=>ps[j]||{},
   <div class="tsc"><div class="tl"><b>تم استلام العهدة بعد معاينتها والتأكد منها،</b></div>${pr(0,'المسلِّم')}${pr(1,'المستلم')}</div>
   <div class="tsc"><div class="tl"><b>لجنة الجرد ( عند الاقتضاء )</b></div><div class="tcm">${[0,1,2].map(k=>`<div><div><b>عضو</b></div><div>${D(cm[k],26)}</div><div>التوقيع: <span class="dd">${'.'.repeat(16)}</span></div></div>`).join('')}</div></div>
   <div class="tsc"><div class="tl"><b>اعتماد صاحب الصلاحية في الجهة:</b></div><div class="tr2"><span>الاسم: ${D(P(2).n,34)}</span><span>الوظيفة: ${D(P(2).j,26)}</span><span>التوقيع: ${S(2,22)}</span></div></div></div>
+  <div class="tft"><span>طبع في 1432هـ</span><span><span class="tcb"></span>الأصل لإدارة مراقبة المخزون</span><span><span class="tcb"></span>صورة للمسلم</span><span><span class="tcb"></span>صورة للمستلم</span><span style="margin-inline-start:auto">نموذج (015 – 09 – 1)</span></div>
   ${(ED||SID)&&!tAll(x)?'<div class="wmk">مسودة — غير معتمد</div>':''}`}
 const TF={t_hd:'hd',t_ba:'ba',t_bn:'bn',t_bd:'bd',t_bq:'bq',t_x1:'x1',t_x2:'x2'};
 Object.entries(TF).forEach(([id,k])=>$(id).addEventListener('input',()=>{CUR.d.t[k]=$(id).value;dirty();draw()}));
