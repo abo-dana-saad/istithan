@@ -114,7 +114,7 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .sh.bs th{background:#ececec;color:#111;border:1.3px solid #222}.sh.bs td{border:1.3px solid #222;color:#111}
 .sh.bs .pgn{text-align:center;font-size:12px;margin-top:auto;padding-top:4px}
 .dtw{display:flex;gap:4px;align-items:center}.dtw input.dtp{flex:1;min-width:0}.dtw .btn{min-height:34px;padding:2px 8px;font-size:.8rem;white-space:nowrap}
-.sh.tf{padding:30px 46px 18px;font-size:15px}.sh.tf>*{flex-shrink:0}
+.sh.tf{padding:34px 48px 34px;font-size:15px}.sh.tf>*{flex-shrink:0}.sh.tf .tob{position:absolute;top:16px;bottom:16px;left:24px;right:24px;border:2.2px solid #111;pointer-events:none}
 .sh.tf .thd{display:flex;justify-content:space-between;align-items:center}.sh.tf .thr{width:220px;text-align:center;font-weight:800;font-size:16px;line-height:1.55}.sh.tf .thc{text-align:center;width:160px}.sh.tf .thc img{width:84px;height:auto}.sh.tf .thl{width:220px}
 .sh.tf .ttt{text-align:center;font-weight:800;font-size:19px;margin:10px 0 10px}
 .sh.tf .tbx{border:1.3px solid #222;padding:6px 12px}
@@ -423,7 +423,7 @@ function sheetT(x){const d=x.d,t=d.t||{},sg=x.sg||[],ps=d.ps||[],P=j=>ps[j]||{},
   rw=(t.rows||[]).filter(r=>r.some(v=>String(v).trim())),
   pr=(j,lb)=>`<div class="tr2"><span>اسم ${lb}: ${D(P(j).n,40)}</span><span>رقم الهوية الوطنية: <span class="dd">${'.'.repeat(24)}</span></span><span>توقيعه: ${S(j,20)}</span></div>
   <div class="tr2"><span>جهة العمل: ${D(P(j).q,40)}</span><span>رقم الهاتف / جوال: ${D((ph[j]||{}).m,22)}</span><span>ثابت: ${D((ph[j]||{}).t,18)}</span></div>`;
-  return `<div class="thd"><div class="thr"><div>المملكة العربية السعودية</div><div>وزارة العدل</div><div>[ ٢٧٧ ]</div></div><div class="thc"><img src="${LOGO}" alt="شعار وزارة العدل"></div><div class="thl"></div></div>
+  return `<div class="tob"></div><div class="thd"><div class="thr"><div>المملكة العربية السعودية</div><div>وزارة العدل</div><div>[ ٢٧٧ ]</div></div><div class="thc"><img src="${LOGO}" alt="شعار وزارة العدل"></div><div class="thl"></div></div>
   <div class="ttt">( محضر نقل عهدة بتاريخ ${HD(t.hd)} )</div>
   <div class="tfr"><div class="tsc"><div class="tl">الحمد لله وحده، والصلاة والسلام على من لا نبي بعده،</div>
   <div class="tl">بناءً على ${D(t.ba,30)} رقم ${D(t.bn,20)} وتاريخ ${HD(t.bd)} القاضي ${D(t.bq,30)}</div>${X(t.x1)}
