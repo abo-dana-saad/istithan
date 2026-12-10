@@ -332,7 +332,7 @@ async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){
     if(el.tagName==='IMG'){const im=PRE.get(el.getAttribute('src'));try{c.drawImage(im&&im.naturalWidth?im:el,x,y,r.width,r.height)}catch(e){}return}
     for(const n of el.childNodes){if(n.nodeType===1){walk(n);continue}if(n.nodeType!==3)continue;const t=n.textContent.replace(/\s+/g,' ').trim();if(!t)continue;
       const raw=n.textContent,G=new Map(),re=/\S+/g;let mm;
-      while((mm=re.exec(raw))){const rg=document.createRange();rg.setStart(n,mm.index);rg.setEnd(n,mm.index+mm[0].length);const q=[...rg.getClientRects()].filter(z=>z.width>0)[0];if(!q)continue;
+      while((mm=re.exec(raw))){const rg=document.createRange();rg.setStart(n,mm.index);rg.setEnd(n,mm.index+mm[0].length);const qs=[...rg.getClientRects()].filter(z=>z.width>0);if(!qs.length)continue;const q={right:Math.max(...qs.map(z=>z.right)),top:Math.min(...qs.map(z=>z.top)),bottom:Math.max(...qs.map(z=>z.bottom))};
         const k=Math.round((q.top+q.bottom)/2/4);let g=G.get(k);if(!g){g={w:[],r:-1e9,tp:1e9,bt:-1e9};G.set(k,g)}g.w.push(mm[0]);g.r=Math.max(g.r,q.right);g.tp=Math.min(g.tp,q.top);g.bt=Math.max(g.bt,q.bottom)}
       c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';
       for(const g of G.values())c.fillText(g.w.join(' '),g.r-B.left,(g.tp+g.bt)/2-B.top)}};
