@@ -63,6 +63,9 @@ details>summary{cursor:pointer;font-weight:700;color:var(--pri)}
 .pg table{border-collapse:collapse;width:100%;font-size:14px}.pg th,.pg td{border:1px solid #b9c3c7;padding:6px 8px;vertical-align:top;text-align:right}.pg th{background:#e9eef0}
 .pg .pf{margin-top:auto;font-size:12px;color:#777;text-align:center;padding-top:8px;flex-shrink:0}
 .pg .pro,.pg .con{font-size:13px}
+.vi{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}.vi textarea{width:100%;margin-top:6px;min-height:60px}
+.tal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.tal span{background:#e7efe9;color:var(--acc);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.88rem}
+.vt td{font-size:.86rem}.vt .cm{white-space:pre-wrap}
 .org{direction:rtl;color:#222;background:#fff;border-radius:10px;padding:6px 4px}
 .org .ohd{display:flex;align-items:center;gap:12px;padding:4px 2px 8px}
 .org .ohd img{height:64px;width:auto}
@@ -115,6 +118,15 @@ details>summary{cursor:pointer;font-weight:700;color:var(--pri)}
     <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">الخيارات (<span id="cnt">0</span> من 4)</h2>
       <div class="row"><button class="btn" id="new">+ خيار جديد</button><button class="btn gh" id="cmpb">⚖ مقارنة</button><button class="btn gh" id="pdfb">📄 PDF للمجلس</button></div></div>
       <div class="scs" id="scs" style="margin-top:12px"></div></div>
+    <div class="card" id="cad" hidden><h2>رابط المجلس</h2><div id="cadl"></div>
+      <h2 style="margin-top:14px">آراء المجلس (<span id="nv">0</span>)</h2><div id="cadv"></div></div>
+    <div class="card" id="vote" hidden><h2>رأيك في الخيارات</h2>
+      <label class="f">اسمك<input id="vnm" maxlength="80" placeholder="الاسم كما تريده أن يظهر"></label>
+      <p class="note">اختر الخيار الذي تفضّله، واكتب ملاحظتك على أي خيار (اختياري).</p>
+      <div id="vis"></div>
+      <label class="f" style="margin-top:6px">ملاحظات عامة (اختياري)<textarea id="vg" maxlength="2000"></textarea></label>
+      <p class="note" id="vmsg" style="color:var(--ex)"></p>
+      <div class="row"><button class="btn" id="vok">إرسال رأيي</button><span class="note" id="vst" style="margin:0"></span></div></div>
     <div class="card"><details><summary>الهيكل الحالي (الأساس)</summary><div class="orgv" style="margin-top:10px"><div class="org" id="borg"></div></div></details></div>
   </div>
   <div id="ved" hidden>
@@ -130,6 +142,12 @@ details>summary{cursor:pointer;font-weight:700;color:var(--pri)}
     <div class="card"><h2>ملخص وتوصية</h2><textarea id="rec" maxlength="3000" placeholder="ملخص الخيار وتوصيتك للمجلس (اختياري)"></textarea></div>
     <div class="card"><div class="row"><button class="btn ac" id="apply">✔ اعتماد هذا الخيار وتطبيقه على الهيكل</button><button class="btn dg" id="del">حذف الخيار</button></div>
       <p class="note">«اعتماد» يغيّر الهيكل الفعلي في راصد بحسب مراحل هذا الخيار، ويطلب تأكيدًا قبل التنفيذ.</p></div>
+  </div>
+  <div id="vrd" hidden>
+    <div class="card"><div class="row" style="justify-content:space-between"><button class="btn gh" id="back3">→ الخيارات</button><button class="btn" id="gov">إبداء رأيي ↓</button></div><h2 id="rti" style="margin:10px 0 0"></h2></div>
+    <div class="card"><h2>المراحل (<span id="rns">0</span>)</h2><div id="rst"></div></div>
+    <div class="card"><h2>الهيكل بعد هذا الخيار (المتغيّر مظلّل)</h2><div class="orgv"><div class="org" id="rorg"></div></div></div>
+    <div class="card" id="rrc" hidden><h2>ملخص وتوصية</h2><p id="rrt" style="white-space:pre-wrap;margin:0"></p></div>
   </div>
   <div id="vcmp" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">مقارنة الخيارات</h2><button class="btn gh" id="back2">→ الخيارات</button></div><div class="cmpw" id="cmpt" style="margin-top:10px"></div></div></div>
 </main>
@@ -153,12 +171,13 @@ details>summary{cursor:pointer;font-weight:700;color:var(--pri)}
 <div class="toast" id="toast" hidden></div>
 <script>
 const GS='https://script.google.com/macros/s/AKfycbxoo__CllJUWA1jQWMDRCIjAwuF2PU_gqyWW7Krmn5Cw-5ZFyO71ShZGVu6yu6zh_QFuQ/exec',AKK='istithan-ak',AK=(()=>{try{return localStorage.getItem(AKK)}catch(e){return null}})();
+const CK=(location.hash.match(/[#&]c=([A-Za-z0-9]{10,40})/)||[])[1]||'',CTK=(()=>{if(!CK)return '';try{let t=localStorage.getItem('rs-ctk');if(!t){t=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%56]).join('');localStorage.setItem('rs-ctk',t)}return t}catch(e){return Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>'abcdefghijkmnpqrstuvwxyz'[b%24]).join('')}})();
 const LOGO='data:image/webp;base64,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';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tT;function toast(t,ms=3000){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,ms)}
-async function gs(o,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify({...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-const errT=r=>({auth:'لا توجد صلاحية، افتح راصد من رابط الإدارة',max:'الحد 4 خيارات',nf:'الخيار غير موجود، حدّث الصفحة'})[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
+async function gs(o,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(CK?{...o,ck:CK,tk:CTK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const errT=r=>({nm:'هذا الاسم مسجّل من جهاز آخر — اكتب اسمك بصيغة مختلفة أو افتح من جهازك الأول',auth:CK?'الرابط غير صالح أو أُوقف':'لا توجد صلاحية، افتح راصد من رابط الإدارة',max:'الحد 4 خيارات',nf:'الخيار غير موجود، حدّث الصفحة'})[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 const ORG={pres:'رئيس المحكمة',off:'مكتب رئيس المحكمة',dw:'الدوائر القضائية',perf:'قسم مراقبة الأداء والعمليات',exe:'إدارة التنفيذ القضائي',
   ast:'مساعد رئيس المحكمة',asto:'مكتب مساعد رئيس المحكمة',tech:'المكتب الفني',jud:'قسم شؤون القضاة',am:'أمانة المحكمة',tns:'المكتب التنسيقي',
   svc:'إدارة الخدمات المشتركة',com:'قسم الاتصالات الإدارية',mnt:'قسم الخدمات والصيانة',hr:'قسم الموارد البشرية',
@@ -171,7 +190,7 @@ const ORG_JOBS=['مدير الإدارة','رئيس القسم','مدير الم
 const orgLead=j=>/^(مدير|رئيس|الأمين$|مساعد الأمين)/.test(String(j||'').trim());
 const orgShort=n=>{const t=String(n).trim().split(/\s+/).filter(w=>w!=='بن'&&w!=='ابن');return t.length>3?[t[0],t[1],t[t.length-1]].join(' '):t.join(' ')};
 
-let BASE=[],EMPS=[],ITEMS=[],CUR=null,SVT=0;
+let BASE=[],EMPS=[],ITEMS=[],CUR=null,SVT=0,VOTES=[],RSCK='',MINE=null;
 const clone=o=>JSON.parse(JSON.stringify(o));
 function applySteps(base,steps){const rows=base.map(r=>({...r})),chg=new Set();
   (steps||[]).forEach(s=>{const i=rows.findIndex(r=>r.n===s.n);chg.add(s.n);if(s.rm){if(i>=0)rows.splice(i,1);return}if(i>=0){rows[i].u=s.u;rows[i].j=s.j}else rows.push({n:s.n,u:s.u,j:s.j})});return{rows,chg}}
@@ -206,12 +225,42 @@ function orgHTML(rows,chg,clk,nohd){const M={},U=[];Object.keys(ORG).forEach(k=>
   <div class="o3w"><i class="ln"></i>${dep('svc')}${dep('isn',1)}${dep('cla')}</div>
   ${U.length?`<div class="oun"><b>خارج الوحدات المعروفة (${U.length})</b><div class="och">${U.map(x=>nm(x)).join('')}</div></div>`:''}`}
 const unitOpts=sel=>ORG_GRP.map(([g,ks])=>`<optgroup label="${esc(g)}">${ks.map(k=>`<option${ORG[k]===sel?' selected':''}>${esc(ORG[k])}</option>`).join('')}</optgroup>`).join('');
-function show(v){['vlist','ved','vcmp'].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
+function show(v){['vlist','ved','vcmp','vrd'].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
 /* ---------- list ---------- */
 function drawList(){$('cnt').textContent=ITEMS.length;$('new').disabled=ITEMS.length>=4;
   $('scs').innerHTML=ITEMS.map((it,i)=>`<button class="sc" data-it="${i}"><span class="k">الخيار ${i+1}</span><b>${esc(it.ti||'بدون اسم')}</b><small>${it.d.steps.length} مرحلة${it.at?' · آخر تعديل '+new Date(it.at).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn'):''}</small></button>`).join('')||'<p class="note">لا توجد خيارات بعد — ابدأ بـ«+ خيار جديد».</p>';
-  $('borg').innerHTML=orgHTML(BASE,null,false);show('vlist')}
-$('scs').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)openEd(ITEMS[+b.dataset.it])});
+  $('borg').innerHTML=orgHTML(BASE,null,false);if(CK)drawVote();else drawCad();show('vlist')}
+$('scs').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)(CK?openRd:openEd)(ITEMS[+b.dataset.it])});
+/* ---------- council (read-only) ---------- */
+const itNo=id=>ITEMS.findIndex(x=>x.id===id)+1;
+function openRd(it){const S=it.d.steps,{rows,chg}=applySteps(BASE,S);$('rti').textContent=`الخيار ${itNo(it.id)}: ${it.ti}`;$('rns').textContent=S.length;
+  $('rst').innerHTML=S.map((s,i)=>`<div class="st"><div class="h"><span class="no">${i+1}</span><span class="d">${esc(desc(s))}</span></div>
+    ${s.pro||s.con?`<div class="pc">${s.pro?`<div class="pro"><b>الإيجابيات</b>${esc(s.pro)}</div>`:'<div></div>'}${s.con?`<div class="con"><b>السلبيات</b>${esc(s.con)}</div>`:'<div></div>'}</div>`:''}${(t=>t?`<div class="wkl">📂 ${esc(t)}</div>`:'')(wkT(s,S))}${s.note?`<p class="note">ملاحظة: ${esc(s.note)}</p>`:''}</div>`).join('')||'<p class="note">لا توجد مراحل.</p>';
+  $('rorg').innerHTML=orgHTML(rows,chg,false);$('rrc').hidden=!it.d.rec;$('rrt').textContent=it.d.rec||'';show('vrd')}
+$('back3').addEventListener('click',drawList);$('gov').addEventListener('click',()=>{drawList();setTimeout(()=>$('vote').scrollIntoView({behavior:'smooth'}),50)});
+function drawVote(){$('vote').hidden=false;const m=MINE||{n:'',p:'',c:{}},keep={};document.querySelectorAll('[data-vc]').forEach(t=>keep[t.dataset.vc]=t.value);const pk=(document.querySelector('input[name=vp]:checked')||{}).value;
+  let nm='';try{nm=localStorage.getItem('rs-cnm')||''}catch(e){}if(!$('vnm').value)$('vnm').value=m.n||nm;
+  const p=pk!=null?pk:m.p;$('vis').innerHTML=ITEMS.map((it,i)=>`<div class="vi"><label class="row"><input type="radio" name="vp" value="${esc(it.id)}"${p===it.id?' checked':''} style="min-height:0"> <b>أفضّل الخيار ${i+1}: ${esc(it.ti)}</b></label><textarea data-vc="${esc(it.id)}" maxlength="1500" placeholder="ملاحظتك على الخيار ${i+1} (اختياري)">${esc(keep[it.id]!=null?keep[it.id]:(m.c[it.id]||''))}</textarea></div>`).join('')+
+    `<label class="row" style="font-size:.9rem"><input type="radio" name="vp" value=""${!p?' checked':''} style="min-height:0"> لا أفضّل خيارًا محددًا</label>`;
+  if(!$('vg').value)$('vg').value=m.c.g||'';$('vst').textContent=MINE?'سبق أن أرسلت رأيك — تقدر تعدّله وترسله من جديد':''}
+$('vok').addEventListener('click',async()=>{const nm=$('vnm').value.replace(/\s+/g,' ').trim();if(nm.length<3){$('vmsg').textContent='اكتب اسمك';return}$('vmsg').textContent='';
+  const c={g:$('vg').value.trim()};document.querySelectorAll('[data-vc]').forEach(t=>{if(t.value.trim())c[t.dataset.vc]=t.value.trim()});const p=(document.querySelector('input[name=vp]:checked')||{}).value||'';
+  const b=$('vok');b.disabled=true;const r=await gs({a:'cl_rs_vote',nm,p,c}).catch(()=>({}));b.disabled=false;if(!r.ok){$('vmsg').textContent=errT(r);return}
+  try{localStorage.setItem('rs-cnm',nm)}catch(e){}MINE={n:nm,p,c};$('vst').textContent='✓ وصل رأيك، وتقدر تعدّله لاحقًا من نفس الجهاز';toast('✓ وصل رأيك، شكرًا')});
+/* ---------- admin: council link + votes ---------- */
+const ckUrl=k=>location.origin+location.pathname+'#c='+k;
+function drawCad(){$('cad').hidden=false;$('nv').textContent=VOTES.length;
+  $('cadl').innerHTML=RSCK?`<p class="note" style="margin-top:0">أرسل هذا الرابط لأعضاء المجلس: يشوفون الخيارات والمقارنة ويختارون ويعلّقون بأسمائهم، ولا يقدرون يعدّلون شيئًا.</p><input id="ckl" readonly value="${esc(ckUrl(RSCK))}" style="width:100%;direction:ltr"><div class="row" style="margin-top:8px"><button class="btn" id="ckc">📋 نسخ الرابط</button><button class="btn gh" id="ckr">رابط جديد</button><button class="btn dg" id="cko">إيقاف الرابط</button></div>`
+    :`<p class="note" style="margin-top:0">لا يوجد رابط مفعّل.</p><button class="btn" id="ckn">إنشاء رابط المجلس</button>`;
+  const nm=id=>{const i=itNo(id);return i?`الخيار ${i}`:'—'},tal=ITEMS.map((it,i)=>`<span>الخيار ${i+1}: ${VOTES.filter(v=>v.p===it.id).length}</span>`).join('')+`<span style="background:#eef2f3;color:var(--tx)">بدون تفضيل: ${VOTES.filter(v=>!itNo(v.p)).length}</span>`;
+  $('cadv').innerHTML=VOTES.length?`<div class="tal">${tal}</div><div class="cmpw"><table class="cmp vt"><thead><tr><th>الاسم</th><th>يفضّل</th><th>الملاحظات</th><th>الوقت</th><th></th></tr></thead><tbody>${VOTES.map((v,k)=>`<tr><td>${esc(v.n)}</td><td>${nm(v.p)}</td><td class="cm">${[...ITEMS.map((it,i)=>v.c[it.id]?`<b>الخيار ${i+1}:</b> ${esc(v.c[it.id])}`:''),v.c.g?`<b>عام:</b> ${esc(v.c.g)}`:''].filter(Boolean).join('<br>')||'—'}</td><td>${esc(v.at)}</td><td><button class="btn dg" data-vd="${k}" style="min-height:30px;padding:2px 10px">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد آراء بعد.</p>'}
+document.addEventListener('click',async e=>{const t=e.target.closest('#ckn,#ckr,#cko,#ckc,[data-vd]');if(!t)return;
+  if(t.id==='ckc'){try{await navigator.clipboard.writeText(ckUrl(RSCK));toast('نُسخ الرابط ✓')}catch(x){$('ckl').select();toast('انسخ الرابط من الخانة')}return}
+  if((t.id==='ckr'||t.id==='cko'||t.dataset.vd!=null)&&!t.dataset.c){t.dataset.c=1;t.textContent=t.id==='ckr'?'تأكيد: الرابط القديم يتوقف':t.id==='cko'?'تأكيد الإيقاف':'تأكيد الحذف';return}
+  t.disabled=true;let r;
+  if(t.dataset.vd!=null){const v=VOTES[+t.dataset.vd];r=await gs({a:'ad_rs_vdel',n:v.n}).catch(()=>({}));if(r.ok){VOTES=VOTES.filter(x=>x!==v);toast('حُذف الرأي')}}
+  else{r=await gs({a:'ad_rs_ck',off:t.id==='cko'?1:0,renew:t.id==='ckr'?1:0}).catch(()=>({}));if(r.ok){RSCK=r.k||'';toast(RSCK?(t.id==='ckr'?'أُنشئ رابط جديد ✓ والقديم توقف':'أُنشئ الرابط ✓'):'أُوقف الرابط')}}
+  if(!r.ok){t.disabled=false;toast(errT(r));return}drawCad()});
 $('new').addEventListener('click',async()=>{if(ITEMS.length>=4){toast('الحد 4 خيارات');return}const b=$('new');b.disabled=true;
   const r=await gs({a:'ad_rs_save',it:{ti:`الخيار ${ITEMS.length+1}`,d:{steps:[],rec:''}}}).catch(()=>({}));b.disabled=false;
   if(!r.ok){toast(errT(r));return}ITEMS.push(r.it);openEd(r.it)});
@@ -283,6 +332,7 @@ function cmpHTML(){const it=ITEMS;return `<table class="cmp"><thead><tr><th styl
   <tr><th>الإيجابيات</th>${it.map(x=>`<td><div class="pro">${x.d.steps.flatMap(s=>lines(s.pro)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
   <tr><th>السلبيات</th>${it.map(x=>`<td><div class="con">${x.d.steps.flatMap(s=>lines(s.con)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
   <tr><th>الملاحظات</th>${it.map(x=>`<td>${x.d.steps.map((s,k)=>s.note?`${k+1}. ${esc(orgShort(s.n))}: ${esc(s.note)}`:'').filter(Boolean).join('<br>')||'—'}</td>`).join('')}</tr>
+  ${!CK&&VOTES.length?`<tr><th>تصويت المجلس</th>${it.map(x=>{const vs=VOTES.filter(v=>v.p===x.id);return `<td><b>${vs.length}</b>${vs.length?' — '+vs.map(v=>esc(v.n)).join('، '):''}</td>`}).join('')}</tr>`:''}
   <tr><th>الملخص والتوصية</th>${it.map(x=>`<td style="white-space:pre-wrap">${esc(x.d.rec||'—')}</td>`).join('')}</tr></tbody></table>`}
 $('cmpb').addEventListener('click',()=>{if(!ITEMS.length){toast('لا توجد خيارات');return}$('cmpt').innerHTML=cmpHTML();show('vcmp')});
 $('back2').addEventListener('click',drawList);
@@ -338,8 +388,11 @@ $('pdfb').addEventListener('click',async()=>{if(!ITEMS.length){toast('لا تو�
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('تم ✓')}
   catch(e){toast('تعذّر إنشاء الملف')}finally{b.disabled=false}});
 /* ---------- start ---------- */
-(async()=>{if(!AK){$('noauth').hidden=false;return}
-  for(let t=0;t<3;t++){try{const r=await gs({a:'ad_rs'});if(r.err){$('noauth').hidden=false;return}BASE=r.org||[];EMPS=r.emps||[];ITEMS=r.items||[];drawList();return}catch(e){await new Promise(x=>setTimeout(x,1200))}}
+(async()=>{if(CK){$('new').hidden=true;document.querySelector('.hero .pill').hidden=true;document.querySelector('.hero p').textContent='اطّلع على الخيارات وقارن بينها، ثم أرسل رأيك';$('cnt').parentElement.innerHTML='الخيارات (<span id="cnt">0</span>)';
+    for(let t=0;t<3;t++){try{const r=await gs({a:'cl_rs'});if(r.err){$('noauth').hidden=false;$('noauth').innerHTML='<h2>الرابط غير صالح</h2><p class="note">قد يكون الرابط أُوقف أو تغيّر. اطلب الرابط الجديد.</p>';return}BASE=r.org||[];ITEMS=r.items||[];MINE=r.mine;drawList();return}catch(e){await new Promise(x=>setTimeout(x,1200))}}
+    toast('تعذّر التحميل، تأكد من الاتصال',6000);return}
+  if(!AK){$('noauth').hidden=false;return}
+  for(let t=0;t<3;t++){try{const r=await gs({a:'ad_rs'});if(r.err){$('noauth').hidden=false;return}BASE=r.org||[];EMPS=r.emps||[];ITEMS=r.items||[];VOTES=r.votes||[];RSCK=r.ck||'';drawList();return}catch(e){await new Promise(x=>setTimeout(x,1200))}}
   toast('تعذّر التحميل، تأكد من الاتصال',6000)})();
 </script>
 </body>
