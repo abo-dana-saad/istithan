@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c4a52">
+<meta name="robots" content="noindex">
+<title>خيارات إعادة الهيكلة</title>
+<link rel="icon" href="icon-rased-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f5;--card:#fff;--tx:#14232a;--mut:#5a6b70;--bd:#dbe3e6;--pri:#3c4a52;--acc:#197860;--ex:#b2352e;--ok:#1b7a4c;--sh:0 1px 2px rgba(16,30,60,.06),0 6px 20px rgba(16,30,60,.06)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
+button,input,select,textarea{font:inherit}
+.hero{background:var(--pri);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 46px}
+.hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hin h1{margin:0;font-size:1.3rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
+.pill{margin-inline-start:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;text-decoration:none}
+main{max-width:1100px;margin:-30px auto 0;padding:0 12px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:1.05rem;margin:0 0 10px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--pri);color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+.btn.gh{background:#fff;color:var(--pri);border:1px solid var(--bd)}.btn.ac{background:var(--acc)}.btn.dg{background:#fff;color:var(--ex);border:1px solid #f0c9c5}
+.btn:disabled{opacity:.5;cursor:default}
+.note{color:var(--mut);font-size:.88rem;margin:6px 0}
+input,select,textarea{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:#fff;color:var(--tx);min-height:40px;max-width:100%}
+textarea{width:100%;min-height:70px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--mut);font-weight:600}
+.scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sc{border:1px solid var(--bd);border-radius:14px;padding:12px;background:#fff;cursor:pointer;text-align:right}
+.sc b{display:block;font-size:1rem;color:var(--pri)}.sc small{color:var(--mut)}
+.sc .k{display:inline-block;background:#e7efe9;color:var(--acc);border-radius:999px;padding:0 10px;font-size:.8rem;font-weight:700;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.88rem}
+.chip.ld{background:#3c5a18;color:#fff;border-color:#3c5a18}.chip.cg{box-shadow:0 0 0 2px #ffbd04}
+.st{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.st .h{display:flex;gap:8px;align-items:flex-start}.st .no{min-width:28px;height:28px;border-radius:14px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.st .d{flex:1;font-weight:600}.st .pc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pro,.con{border-radius:10px;padding:6px 10px;font-size:.86rem;white-space:pre-wrap}.pro{background:#e6f4ea;color:#1b5e33}.con{background:#fbe9e7;color:#8a2a22}
+.pro b,.con b{display:block;font-size:.8rem}
+.dlg{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:16px;overflow:auto}
+.dlg.on{display:flex}.dlg .card{width:min(640px,100%);margin-top:20px}
+.pcg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.pcg,.st .pc{grid-template-columns:1fr}}
+.warn{background:#fff6df;border:1px solid #f0d48f;border-radius:10px;padding:8px 10px;font-size:.86rem;margin-top:8px}
+.cmp{width:100%;border-collapse:collapse;font-size:.88rem}.cmp th,.cmp td{border:1px solid var(--bd);padding:6px 8px;vertical-align:top;text-align:right}.cmp th{background:#eef2f3}
+.cmpw{overflow:auto}
+details>summary{cursor:pointer;font-weight:700;color:var(--pri)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14232a;color:#fff;padding:10px 16px;border-radius:12px;z-index:90;font-size:.92rem;max-width:92vw}
+.orgv{overflow:auto}
+.org .oe.oc{box-shadow:0 0 0 2px #ffbd04;background:#fff3c4}.org .os .oe.oc{background:#ffbd04;color:#222;padding:0 6px;border-radius:999px}
+.pg{background:#fff;color:#111;direction:rtl;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;box-sizing:border-box;display:flex;flex-direction:column}
+.pg.l{width:1123px;height:794px;padding:34px 40px}.pg.p{width:794px;height:1123px;padding:40px 44px}
+.pg .ph{display:flex;align-items:center;gap:14px;border-bottom:4px solid #ffbd04;padding-bottom:10px;margin-bottom:14px;flex-shrink:0}
+.pg .ph img{height:60px;width:auto}.pg .ph b{display:block;font-size:20px;color:#197860}.pg .ph span{font-size:15px;color:#595959;font-weight:600}
+.pg .pt{font-size:22px;font-weight:700;color:#3c4a52;margin:0 0 10px}
+.pg .ci{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}.pg .ci img{max-width:100%;max-height:100%}
+.pg table{border-collapse:collapse;width:100%;font-size:14px}.pg th,.pg td{border:1px solid #b9c3c7;padding:6px 8px;vertical-align:top;text-align:right}.pg th{background:#e9eef0}
+.pg .pf{margin-top:auto;font-size:12px;color:#777;text-align:center;padding-top:8px;flex-shrink:0}
+.pg .pro,.pg .con{font-size:13px}
+.org{direction:rtl;color:#222;background:#fff;border-radius:10px;padding:6px 4px}
+.org .ohd{display:flex;align-items:center;gap:12px;padding:4px 2px 8px}
+.org .ohd img{height:64px;width:auto}
+.org .ohd b{display:block;font-size:1.25rem;color:#197860}
+.org .ohd span{font-size:.9rem;color:#595959;font-weight:600}
+.org .ogold{height:5px;background:#ffbd04;border-radius:3px;margin:0 0 12px}
+.org .ob{position:relative;border-radius:5px;padding:6px 8px;color:#fff;text-align:center}
+.org .ot{font-weight:600;font-size:.86rem}
+.org .os{font-size:.74rem;margin-top:2px}
+.org .pr{background:#00b050;min-width:200px}.org .pr .ot{font-size:1rem}
+.org .gr{background:#595959}
+.org .ol{background:#3c5a18}
+.org .off{background:#cbcbcb}
+.org .och{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px}
+.org .oe{font:inherit;border:0;cursor:pointer;background:#fff;color:#222;border-radius:999px;padding:0 8px;font-size:.72rem;line-height:1.7;min-height:0}
+.org .os .oe{background:none;color:#fff;padding:0;font-weight:600;font-size:.74rem}
+.org .oe:hover{box-shadow:0 0 0 2px #ffbd04}
+.org .orow{display:flex;gap:8px;justify-content:center;align-items:flex-start}
+.org .ln{position:absolute;background:#8a8a8a;display:block}
+.org .ovl{width:2px;height:14px;background:#8a8a8a;margin:0 auto}
+.org .otw{position:relative;display:flex;gap:24px;align-items:flex-start}
+.org .otw>.ln{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
+.org .otw>.ocol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.org .otw .sr{left:-12px;top:50%;width:12px;height:2px;margin-top:-1px}
+.org .otw .sl{right:-12px;top:50%;width:12px;height:2px;margin-top:-1px}
+.org .otw .orow{gap:12px}
+.org .otw .orow>.ob{flex:1}
+.org .amr{display:flex;justify-content:center}.org .amr>.ob{width:62%}
+.org .o3w{position:relative;padding-top:16px;display:flex;gap:10px;align-items:flex-start}
+.org .o3w>.ln{top:0;height:2px;right:calc((100% - 20px)/7);left:calc((100% - 20px)/7)}
+.org .odp{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+.org .odp.wd{flex:1.5}
+.org .odp>.ln{top:-16px;height:16px;left:50%;width:2px;margin-left:-1px}
+.org .osec{display:flex;flex-direction:column;gap:6px;padding-right:14px;margin-top:6px}
+.org .osec .ln.v{right:-9px;top:-6px;width:2px;height:calc(100% + 6px)}
+.org .osec .ob:last-child .ln.v{height:22px}
+.org .osec .ln.h{right:-9px;top:14px;width:9px;height:2px}
+.org .oun{margin-top:12px;border:1.5px dashed #b2352e;border-radius:8px;padding:8px;color:#b2352e;font-size:.8rem;text-align:center}
+.org .oun .oe{background:#fbe9e7;color:#b2352e}
+.orgx .org{padding:0}.orgx .ot,.orgx .os,.orgx .oe{white-space:nowrap}
+@media(max-width:700px){.orgv .otw,.orgv .o3w{flex-direction:column;align-items:stretch;padding-top:0;gap:8px}.orgv .otw>.ln,.orgv .o3w>.ln,.orgv .odp>.ln,.orgv .otw .sr,.orgv .otw .sl{display:none}.orgv .amr>.ob{width:100%}.orgv .ohd img{height:50px}.orgv .ohd b{font-size:1.05rem}}
+
+</style>
+</head>
+<body>
+<header class="hero"><div class="hin"><div><h1>خيارات إعادة الهيكلة</h1><p>جرّب التغييرات على نسخة من الهيكل — الهيكل الفعلي لا يتغيّر إلا باعتمادك</p></div><a class="pill" href="./">↩ راصد</a></div></header>
+<main>
+  <div id="noauth" class="card" hidden><h2>لا توجد صلاحية</h2><p class="note">افتح راصد من رابط الإدارة على هذا الجهاز أولًا، ثم ارجع لهذه الصفحة.</p></div>
+  <div id="vlist" hidden>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">الخيارات (<span id="cnt">0</span> من 4)</h2>
+      <div class="row"><button class="btn" id="new">+ خيار جديد</button><button class="btn gh" id="cmpb">⚖ مقارنة</button><button class="btn gh" id="pdfb">📄 PDF للمجلس</button></div></div>
+      <div class="scs" id="scs" style="margin-top:12px"></div></div>
+    <div class="card"><details><summary>الهيكل الحالي (الأساس)</summary><div class="orgv" style="margin-top:10px"><div class="org" id="borg"></div></div></details></div>
+  </div>
+  <div id="ved" hidden>
+    <div class="card"><div class="row" style="justify-content:space-between"><button class="btn gh" id="back">→ الخيارات</button><span class="note" id="svst" style="margin:0"></span></div>
+      <label class="f" style="margin-top:10px">اسم الخيار<input id="ti" maxlength="120" placeholder="مثال: الخيار الأول — دمج قسمي ..."></label></div>
+    <div class="card"><h2>إضافة تغيير</h2>
+      <label class="f">اختر الإدارة أو القسم<select id="un"></select></label>
+      <div class="chips" id="ppl"></div>
+      <div class="row" style="margin-top:10px"><button class="btn gh" id="addp" hidden>+ إضافة شخص لهذه الوحدة</button></div>
+      <p class="note">اضغط اسمًا لتسجيل تغيير عليه (تكليف، نقل، إعفاء، تغيير وظيفة…) مع إيجابياته وسلبياته. كل تغيير يُحفظ مرحلةً مرقّمة.</p></div>
+    <div class="card"><h2>المراحل (<span id="nst">0</span>)</h2><div id="sts"></div></div>
+    <div class="card"><details id="dorg"><summary>الهيكل بعد هذا الخيار (المتغيّر مظلّل)</summary><div class="orgv" style="margin-top:10px"><div class="org" id="sorg"></div></div></details></div>
+    <div class="card"><h2>ملخص وتوصية</h2><textarea id="rec" maxlength="3000" placeholder="ملخص الخيار وتوصيتك للمجلس (اختياري)"></textarea></div>
+    <div class="card"><div class="row"><button class="btn ac" id="apply">✔ اعتماد هذا الخيار وتطبيقه على الهيكل</button><button class="btn dg" id="del">حذف الخيار</button></div>
+      <p class="note">«اعتماد» يغيّر الهيكل الفعلي في راصد بحسب مراحل هذا الخيار، ويطلب تأكيدًا قبل التنفيذ.</p></div>
+  </div>
+  <div id="vcmp" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">مقارنة الخيارات</h2><button class="btn gh" id="back2">→ الخيارات</button></div><div class="cmpw" id="cmpt" style="margin-top:10px"></div></div></div>
+</main>
+<div class="dlg" id="sdlg" role="dialog" aria-modal="true" aria-labelledby="sdt"><div class="card">
+  <h2 id="sdt">تغيير</h2><p class="note" id="sdc" style="margin-top:0"></p>
+  <label class="f" id="snw">الاسم<input id="sn" list="snl" maxlength="80" placeholder="اختر من الموظفين"></label><datalist id="snl"></datalist>
+  <div class="pcg" style="margin-top:8px"><label class="f">إلى الوحدة<select id="su"></select></label>
+    <label class="f">الوظيفة<select id="sj"></select></label></div>
+  <label class="f" id="sow" hidden style="margin-top:8px">اكتب الوظيفة<input id="so" maxlength="40"></label>
+  <label class="row" style="margin-top:8px;font-size:.9rem"><input type="checkbox" id="srm" style="min-height:0"> إخراجه من الهيكل</label>
+  <div id="swn" class="warn" hidden></div>
+  <div class="pcg" style="margin-top:10px"><label class="f" style="color:#1b5e33">الإيجابيات<textarea id="spr" maxlength="1500" placeholder="كل نقطة في سطر"></textarea></label>
+    <label class="f" style="color:#8a2a22">السلبيات<textarea id="scn" maxlength="1500" placeholder="كل نقطة في سطر"></textarea></label></div>
+  <label class="f" style="margin-top:8px">ملاحظة (اختياري)<input id="snt" maxlength="800"></label>
+  <p class="note" id="smsg" style="color:var(--ex)"></p>
+  <div class="row"><button class="btn" id="sok">حفظ المرحلة</button><button class="btn gh" id="sno">إلغاء</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const GS='https://script.google.com/macros/s/AKfycbxoo__CllJUWA1jQWMDRCIjAwuF2PU_gqyWW7Krmn5Cw-5ZFyO71ShZGVu6yu6zh_QFuQ/exec',AKK='istithan-ak',AK=(()=>{try{return localStorage.getItem(AKK)}catch(e){return null}})();
+const LOGO='data:image/webp;base64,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';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tT;function toast(t,ms=3000){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,ms)}
+async function gs(o,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify({...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const errT=r=>({auth:'لا توجد صلاحية، افتح راصد من رابط الإدارة',max:'الحد 4 خيارات',nf:'الخيار غير موجود، حدّث الصفحة'})[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
+const ORG={pres:'رئيس المحكمة',off:'مكتب رئيس المحكمة',dw:'الدوائر القضائية',perf:'قسم مراقبة الأداء والعمليات',exe:'إدارة التنفيذ القضائي',
+  ast:'مساعد رئيس المحكمة',asto:'مكتب مساعد رئيس المحكمة',tech:'المكتب الفني',jud:'قسم شؤون القضاة',am:'أمانة المحكمة',tns:'المكتب التنسيقي',
+  svc:'إدارة الخدمات المشتركة',com:'قسم الاتصالات الإدارية',mnt:'قسم الخدمات والصيانة',hr:'قسم الموارد البشرية',
+  isn:'إدارة الإسناد القضائي',exp:'قسم الخبراء',res:'قسم الباحثين',bai:'قسم محضري الخصوم',sec:'قسم أمانة السر',ses:'قسم الجلسات',
+  cla:'إدارة الدعاوى والأحكام',ben:'قسم خدمات المستفيدين',dlv:'قسم تسليم الأحكام',doc:'قسم الوثائق والمحفوظات',cls:'قسم الدعاوى'};
+const ORG_K=Object.fromEntries(Object.entries(ORG).map(([k,v])=>[v,k]));
+const ORG_KIDS={svc:['com','mnt','hr'],isn:['exp','res','bai','sec','ses'],cla:['ben','dlv','doc','cls'],am:['tns']};
+const ORG_GRP=[['رئاسة المحكمة',['pres','off','dw','perf','exe','ast','asto','tech','jud']],['أمانة المحكمة',['am','tns']],['إدارة الخدمات المشتركة',['svc','com','mnt','hr']],['إدارة الإسناد القضائي',['isn','exp','res','bai','sec','ses']],['إدارة الدعاوى والأحكام',['cla','ben','dlv','doc','cls']]];
+const ORG_JOBS=['مدير الإدارة','رئيس القسم','مدير المكتب','الأمين','مساعد الأمين','مراسل','سائق','معقب','استقبال'];
+const orgLead=j=>/^(مدير|رئيس|الأمين$|مساعد الأمين)/.test(String(j||'').trim());
+const orgShort=n=>{const t=String(n).trim().split(/\s+/).filter(w=>w!=='بن'&&w!=='ابن');return t.length>3?[t[0],t[1],t[t.length-1]].join(' '):t.join(' ')};
+
+let BASE=[],EMPS=[],ITEMS=[],CUR=null,SVT=0;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function applySteps(base,steps){const rows=base.map(r=>({...r})),chg=new Set();
+  (steps||[]).forEach(s=>{const i=rows.findIndex(r=>r.n===s.n);chg.add(s.n);if(s.rm){if(i>=0)rows.splice(i,1);return}if(i>=0){rows[i].u=s.u;rows[i].j=s.j}else rows.push({n:s.n,u:s.u,j:s.j})});return{rows,chg}}
+const unitOf=(rows,n)=>{const r=rows.find(x=>x.n===n);return r?{u:r.u,j:r.j}:{u:'',j:''}};
+function desc(s){const N=s.n,J=s.j||'',FJ=s.fj||'';
+  if(s.rm)return `إخراج ${N} من الهيكل${s.fu?` (كان في ${s.fu}${FJ?' — '+FJ:''})`:''}`;
+  if(!s.fu)return `إضافة ${N} إلى ${s.u}${J?' بوظيفة '+J:''}`;
+  const mv=s.fu!==s.u,jc=FJ!==J;
+  if(mv&&orgLead(J))return `تكليف ${N} ${J} في ${s.u} (منقول من ${s.fu}${FJ?' — '+FJ:''})`;
+  if(mv)return `نقل ${N} من ${s.fu} إلى ${s.u}${jc?(J?' بوظيفة '+J:' بدون وظيفة'):''}`;
+  if(jc&&orgLead(J))return `تكليف ${N} ${J} في ${s.u}${FJ?' (كان: '+FJ+')':''}`;
+  if(jc&&orgLead(FJ))return `إعفاء ${N} من ${FJ} في ${s.u}${J?' ليصبح '+J:''}`;
+  if(jc)return `تغيير وظيفة ${N} في ${s.u} إلى ${J||'بدون وظيفة'}`;
+  return `${N} — بلا تغيير في ${s.u}`}
+function orgHTML(rows,chg,clk,nohd){const M={},U=[];Object.keys(ORG).forEach(k=>M[k]={h:[],e:[]});
+  rows.forEach((r,i)=>{const k=ORG_K[r.u];if(!k){U.push({i,r});return}(orgLead(r.j)?M[k].h:M[k].e).push({i,r})});
+  const cnt=k=>M[k].h.length+M[k].e.length,on=k=>k==='pres'||cnt(k)>0||(ORG_KIDS[k]||[]).some(c=>cnt(c)>0);
+  const nm=(x,lead)=>`<span class="oe${chg&&chg.has(x.r.n)?' oc':''}"${clk?` data-pn="${esc(x.r.n)}" role="button" tabindex="0"`:''} title="${esc(x.r.n)}">${esc(orgShort(x.r.n))}${!lead&&x.r.j?` (${esc(x.r.j)})`:''}</span>`;
+  const box=(k,cls,ln='')=>`<div class="ob ${on(k)?cls:'off'}">${ln}<div class="ot">${esc(ORG[k])}</div>${M[k].h.map(x=>`<div class="os">${esc(x.r.j)}: ${nm(x,1)}</div>`).join('')}${M[k].e.length?`<div class="och">${M[k].e.map(x=>nm(x)).join('')}</div>`:''}</div>`;
+  const R='<i class="ln sr"></i>',Lf='<i class="ln sl"></i>',T='<i class="ln v"></i><i class="ln h"></i>';
+  const dep=(k,w)=>`<div class="odp${w?' wd':''}"><i class="ln"></i>${box(k,'ol')}<div class="osec">${ORG_KIDS[k].map(c=>box(c,'gr',T)).join('')}</div></div>`;
+  return `${nohd?'':`<div class="ohd"><img src="${LOGO}" alt="شعار وزارة العدل"><div><b>المحكمة العامة بالمجمعة</b><span>الهيكل التنظيمي</span></div></div><div class="ogold"></div>`}
+  <div class="orow">${box('pres','pr')}</div><div class="ovl"></div>
+  <div class="otw"><i class="ln"></i><div class="ocol">${box('off','gr',R)}${box('dw','gr',R)}${box('perf','gr',R)}${box('exe','gr',R)}</div>
+    <div class="ocol"><div class="orow">${box('ast','gr',Lf)}${box('asto','gr',Lf)}</div>${box('tech','gr',Lf)}${box('jud','gr',Lf)}</div></div>
+  <div class="ovl"></div><div class="amr">${box('am','ol')}</div>
+  <div class="otw"><i class="ln"></i><div class="ocol"></div><div class="ocol" style="align-items:flex-start;padding:8px 0 2px">${box('tns','gr',Lf)}</div></div>
+  <div class="o3w"><i class="ln"></i>${dep('svc')}${dep('isn',1)}${dep('cla')}</div>
+  ${U.length?`<div class="oun"><b>خارج الوحدات المعروفة (${U.length})</b><div class="och">${U.map(x=>nm(x)).join('')}</div></div>`:''}`}
+const unitOpts=sel=>ORG_GRP.map(([g,ks])=>`<optgroup label="${esc(g)}">${ks.map(k=>`<option${ORG[k]===sel?' selected':''}>${esc(ORG[k])}</option>`).join('')}</optgroup>`).join('');
+function show(v){['vlist','ved','vcmp'].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
+/* ---------- list ---------- */
+function drawList(){$('cnt').textContent=ITEMS.length;$('new').disabled=ITEMS.length>=4;
+  $('scs').innerHTML=ITEMS.map((it,i)=>`<button class="sc" data-it="${i}"><span class="k">الخيار ${i+1}</span><b>${esc(it.ti||'بدون اسم')}</b><small>${it.d.steps.length} مرحلة${it.at?' · آخر تعديل '+new Date(it.at).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn'):''}</small></button>`).join('')||'<p class="note">لا توجد خيارات بعد — ابدأ بـ«+ خيار جديد».</p>';
+  $('borg').innerHTML=orgHTML(BASE,null,false);show('vlist')}
+$('scs').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)openEd(ITEMS[+b.dataset.it])});
+$('new').addEventListener('click',async()=>{if(ITEMS.length>=4){toast('الحد 4 خيارات');return}const b=$('new');b.disabled=true;
+  const r=await gs({a:'ad_rs_save',it:{ti:`الخيار ${ITEMS.length+1}`,d:{steps:[],rec:''}}}).catch(()=>({}));b.disabled=false;
+  if(!r.ok){toast(errT(r));return}ITEMS.push(r.it);openEd(r.it)});
+/* ---------- editor ---------- */
+const cur=()=>applySteps(BASE,CUR.d.steps);
+function openEd(it){CUR=clone(it);$('ti').value=CUR.ti;$('rec').value=CUR.d.rec||'';$('un').innerHTML='<option value="">— اختر —</option>'+unitOpts('');$('ppl').innerHTML='';$('addp').hidden=true;
+  $('del').textContent='حذف الخيار';delete $('del').dataset.c;$('apply').textContent='✔ اعتماد هذا الخيار وتطبيقه على الهيكل';delete $('apply').dataset.c;$('svst').textContent='';drawEd();show('ved')}
+function drawEd(){const {rows,chg}=cur();$('nst').textContent=CUR.d.steps.length;
+  $('sts').innerHTML=CUR.d.steps.map((s,i)=>{const L=t=>esc(t||'').trim();return `<div class="st"><div class="h"><span class="no">${i+1}</span><span class="d">${esc(desc(s))}</span><button class="btn gh" data-se="${i}" style="min-height:32px;padding:2px 10px">✎</button><button class="btn dg" data-sd="${i}" style="min-height:32px;padding:2px 10px">حذف</button></div>
+    ${s.pro||s.con?`<div class="pc">${s.pro?`<div class="pro"><b>الإيجابيات</b>${L(s.pro)}</div>`:'<div></div>'}${s.con?`<div class="con"><b>السلبيات</b>${L(s.con)}</div>`:'<div></div>'}</div>`:''}${s.note?`<p class="note">ملاحظة: ${esc(s.note)}</p>`:''}</div>`}).join('')||'<p class="note">لا توجد مراحل بعد.</p>';
+  if($('dorg').open)$('sorg').innerHTML=orgHTML(rows,chg,true);drawPpl()}
+$('dorg').addEventListener('toggle',()=>{if($('dorg').open){const {rows,chg}=cur();$('sorg').innerHTML=orgHTML(rows,chg,true)}});
+function drawPpl(){const u=$('un').value;$('addp').hidden=!u;if(!u){$('ppl').innerHTML='';return}const {rows,chg}=cur(),P=rows.filter(r=>r.u===u).sort((a,b)=>orgLead(b.j)-orgLead(a.j));
+  $('ppl').innerHTML=P.map(r=>`<button class="chip${orgLead(r.j)?' ld':''}${chg.has(r.n)?' cg':''}" data-pn="${esc(r.n)}">${esc(orgShort(r.n))}${r.j?' — '+esc(r.j):''}</button>`).join('')||'<span class="note">لا يوجد أحد في هذه الوحدة حاليًا في هذا الخيار.</span>'}
+$('un').addEventListener('change',drawPpl);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(b&&!$('ved').hidden)openStep(-1,b.dataset.pn)});
+$('addp').addEventListener('click',()=>openStep(-1,'',$('un').value));
+function saveSoon(){clearTimeout(SVT);$('svst').textContent='…';SVT=setTimeout(saveNow,900)}
+async function saveNow(){clearTimeout(SVT);if(!CUR)return;const it={id:CUR.id,ti:$('ti').value.trim()||'بدون اسم',d:{steps:CUR.d.steps,rec:$('rec').value}};
+  const r=await gs({a:'ad_rs_save',it}).catch(()=>({}));if(!r.ok){$('svst').textContent='⚠ لم يُحفظ';toast(errT(r));return false}
+  CUR.ti=r.it.ti;CUR.at=r.it.at;const i=ITEMS.findIndex(x=>x.id===CUR.id);if(i>=0)ITEMS[i]=clone(r.it);$('svst').textContent='✓ محفوظ';return true}
+$('ti').addEventListener('input',saveSoon);$('rec').addEventListener('input',saveSoon);
+document.addEventListener('click',async e=>{const ed=e.target.closest('[data-se]'),dl=e.target.closest('[data-sd]');
+  if(ed){const s=CUR.d.steps[+ed.dataset.se];openStep(+ed.dataset.se,s.n);return}
+  if(dl){if(!dl.dataset.c){dl.dataset.c=1;dl.textContent='تأكيد';return}CUR.d.steps.splice(+dl.dataset.sd,1);drawEd();saveNow();toast('حُذفت المرحلة')}});
+/* step dialog */
+let SI=-1,SBASE=null;
+function jobOpts(sel){const jl=[...new Set([...ORG_JOBS,...BASE.map(x=>x.j).filter(Boolean)])],op=a=>a.map(j=>`<option value="${esc(j)}"${j===sel?' selected':''}>${esc(j)}</option>`).join('');
+  const other=sel&&!jl.includes(sel);return `<option value=""${sel?'':' selected'}>موظف (بدون وظيفة)</option><optgroup label="القيادة">${op(jl.filter(orgLead))}</optgroup><optgroup label="وظائف أخرى">${op(jl.filter(j=>!orgLead(j)))}</optgroup><option value="__o"${other?' selected':''}>أخرى… اكتبها</option>`}
+function openStep(i,n,u0){SI=i;const steps=i>=0?CUR.d.steps.slice(0,i):CUR.d.steps,{rows}=applySteps(BASE,steps),s=i>=0?CUR.d.steps[i]:null,now=n?unitOf(rows,n):{u:'',j:''};SBASE={rows,now};
+  $('sdt').textContent=i>=0?`تعديل المرحلة ${i+1}`:'مرحلة جديدة';$('snw').hidden=!!n;$('sn').value=n||'';
+  $('snl').innerHTML=[...new Set([...EMPS.map(e=>e.n),...BASE.map(r=>r.n)])].map(x=>`<option value="${esc(x)}">`).join('');
+  $('sdc').textContent=n?`${n} — الوضع الحالي في هذا الخيار: ${now.u?now.u+(now.j?' — '+now.j:''):'خارج الهيكل'}`:'إضافة شخص إلى الهيكل';
+  const tu=s?s.u:(u0||now.u),tj=s?s.j:now.j;$('su').innerHTML=unitOpts(tu);if(!tu)$('su').selectedIndex=-1;$('sj').innerHTML=jobOpts(tj);$('sow').hidden=$('sj').value!=='__o';$('so').value=$('sj').value==='__o'?tj:'';
+  $('srm').checked=!!(s&&s.rm);$('spr').value=s?s.pro:'';$('scn').value=s?s.con:'';$('snt').value=s?s.note:'';$('smsg').textContent='';chkLead();$('sdlg').classList.add('on')}
+const stJ=()=>$('sj').value==='__o'?$('so').value.replace(/\s+/g,' ').trim():$('sj').value;
+function chkLead(){const j=stJ(),u=$('su').value,n=$('sn').value.trim(),w=$('swn');if($('srm').checked||!orgLead(j)||!u){w.hidden=true;return}
+  const ex=SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n);w.hidden=!ex.length;w.innerHTML=ex.length?`يوجد حاليًا ${esc(j)} في ${esc(u)}: <b>${ex.map(r=>esc(r.n)).join('، ')}</b>.<br><label class="row" style="margin-top:6px"><input type="checkbox" id="sxr" checked style="min-height:0"> أضف مرحلة بإعفائه من القيادة (يبقى في الوحدة بدون وظيفة)</label>`:''}
+['su','sj','srm'].forEach(id=>$(id).addEventListener('change',()=>{$('sow').hidden=$('sj').value!=='__o';chkLead()}));$('sn').addEventListener('input',chkLead);
+$('sno').addEventListener('click',()=>$('sdlg').classList.remove('on'));
+$('sok').addEventListener('click',async()=>{const n=$('sn').value.replace(/\s+/g,' ').trim(),rm=$('srm').checked,u=$('su').value,j=stJ();
+  if(!n){$('smsg').textContent='اختر الاسم';return}if(!rm&&!u){$('smsg').textContent='اختر الوحدة';return}if($('sj').value==='__o'&&!j){$('smsg').textContent='اكتب الوظيفة';return}
+  const now=SBASE.now.u||SBASE.now.j?SBASE.now:unitOf(SBASE.rows,n);
+  if(!rm&&now.u===u&&now.j===j){$('smsg').textContent='لا يوجد تغيير عن الوضع الحالي';return}
+  const st={n,fu:now.u,fj:now.j,u:rm?'':u,j:rm?'':j,rm,pro:$('spr').value.trim(),con:$('scn').value.trim(),note:$('snt').value.trim()};
+  const xr=$('sxr')&&!$('swn').hidden&&$('sxr').checked?SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n):[];
+  if(SI>=0)CUR.d.steps[SI]=st;else{xr.forEach(r=>CUR.d.steps.push({n:r.n,fu:r.u,fj:r.j,u:r.u,j:'',rm:false,pro:'',con:'',note:`ترتّب على تكليف ${n}`}));CUR.d.steps.push(st)}
+  $('sdlg').classList.remove('on');drawEd();const ok=await saveNow();if(ok)toast(SI>=0?'عُدّلت المرحلة ✓':`أُضيفت ${xr.length+1>1?(xr.length+1)+' مراحل':'المرحلة'} ✓`)});
+$('back').addEventListener('click',async()=>{if(SVT)await saveNow();drawList()});
+$('del').addEventListener('click',async()=>{const b=$('del');if(!b.dataset.c){b.dataset.c=1;b.textContent='اضغط مرة أخرى لحذف الخيار نهائيًا';return}
+  b.disabled=true;const r=await gs({a:'ad_rs_del',id:CUR.id}).catch(()=>({}));b.disabled=false;if(!r.ok){toast(errT(r));return}ITEMS=ITEMS.filter(x=>x.id!==CUR.id);CUR=null;drawList();toast('حُذف الخيار')});
+$('apply').addEventListener('click',async()=>{const b=$('apply');if(!CUR.d.steps.length){toast('لا توجد مراحل لتطبيقها');return}
+  if(!b.dataset.c){b.dataset.c=1;b.textContent=`تأكيد: تغيير الهيكل الفعلي في راصد بـ ${CUR.d.steps.length} مرحلة`;return}
+  b.disabled=true;const {rows}=cur();const r=await gs({a:'ad_org_set',rows}).catch(()=>({}));b.disabled=false;delete b.dataset.c;b.textContent='✔ اعتماد هذا الخيار وتطبيقه على الهيكل';
+  if(!r.ok){toast(errT(r));return}BASE=rows;toast('✓ طُبّق الخيار على الهيكل الفعلي في راصد',6000);drawEd()});
+/* ---------- compare ---------- */
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function cmpHTML(){const it=ITEMS;return `<table class="cmp"><thead><tr><th style="width:120px"></th>${it.map((x,i)=>`<th>الخيار ${i+1}<br>${esc(x.ti)}</th>`).join('')}</tr></thead><tbody>
+  <tr><th>عدد المراحل</th>${it.map(x=>`<td>${x.d.steps.length}</td>`).join('')}</tr>
+  <tr><th>التغييرات</th>${it.map(x=>`<td>${x.d.steps.map((s,k)=>`${k+1}. ${esc(desc(s))}`).join('<br>')||'—'}</td>`).join('')}</tr>
+  <tr><th>الإيجابيات</th>${it.map(x=>`<td><div class="pro">${x.d.steps.flatMap(s=>lines(s.pro)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
+  <tr><th>السلبيات</th>${it.map(x=>`<td><div class="con">${x.d.steps.flatMap(s=>lines(s.con)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
+  <tr><th>الملخص والتوصية</th>${it.map(x=>`<td style="white-space:pre-wrap">${esc(x.d.rec||'—')}</td>`).join('')}</tr></tbody></table>`}
+$('cmpb').addEventListener('click',()=>{if(!ITEMS.length){toast('لا توجد خيارات');return}$('cmpt').innerHTML=cmpHTML();show('vcmp')});
+$('back2').addEventListener('click',drawList);
+/* ---------- PDF ---------- */
+async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){}
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;background:#fff';
+  let cl;if(html){cl=document.createElement('div');cl.className='cs';cl.innerHTML=html}else{cl=$('sheet').cloneNode(true);cl.removeAttribute('id');cl.style.zoom=''}box.appendChild(cl);document.body.appendChild(box);
+  const PRE=new Map();for(const im of cl.querySelectorAll('img')){try{if(im.decode)await im.decode()}catch(e){}const src=im.getAttribute('src');if(src&&!PRE.has(src)){const o=new Image();await new Promise(res=>{o.onload=o.onerror=res;o.src=src});PRE.set(src,o)}}
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const B=cl.getBoundingClientRect(),cv=document.createElement('canvas');cv.width=Math.round(B.width*SC);cv.height=Math.round(B.height*SC);
+  const c=cv.getContext('2d');c.scale(SC,SC);c.fillStyle='#fff';c.fillRect(0,0,B.width,B.height);
+  const clear=v=>!v||v==='transparent'||/rgba\([^)]*,\s*0\)$/.test(v);
+  const walk=el=>{const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const r=el.getBoundingClientRect(),x=r.left-B.left,y=r.top-B.top,rad=parseFloat(cs.borderTopLeftRadius)||0;
+    if(el!==cl&&!clear(cs.backgroundColor)){c.fillStyle=cs.backgroundColor;c.beginPath();if(rad&&c.roundRect)c.roundRect(x,y,r.width,r.height,rad);else c.rect(x,y,r.width,r.height);c.fill()}
+    const S=['Top','Right','Bottom','Left'],w=S.map(k=>cs['border'+k+'Style']==='none'?0:parseFloat(cs['border'+k+'Width'])||0);
+    if(rad&&w.every(v=>v>0&&v===w[0])){c.strokeStyle=cs.borderTopColor;c.lineWidth=w[0];c.beginPath();if(c.roundRect)c.roundRect(x+w[0]/2,y+w[0]/2,r.width-w[0],r.height-w[0],rad);else c.rect(x,y,r.width,r.height);c.stroke()}
+    else S.forEach((k,i)=>{if(!w[i])return;c.fillStyle=cs['border'+k+'Color'];if(i===0)c.fillRect(x,y,r.width,w[i]);if(i===1)c.fillRect(x+r.width-w[i],y,w[i],r.height);if(i===2)c.fillRect(x,y+r.height-w[i],r.width,w[i]);if(i===3)c.fillRect(x,y,w[i],r.height)});
+    if(el.tagName==='IMG'){const im=PRE.get(el.getAttribute('src'));try{c.drawImage(im&&im.naturalWidth?im:el,x,y,r.width,r.height)}catch(e){}return}
+    for(const n of el.childNodes){if(n.nodeType===1){walk(n);continue}if(n.nodeType!==3)continue;const t=n.textContent.replace(/\s+/g,' ').trim();if(!t)continue;
+      const raw=n.textContent,G=new Map(),re=/\S+/g;let mm;
+      while((mm=re.exec(raw))){const rg=document.createRange();rg.setStart(n,mm.index);rg.setEnd(n,mm.index+mm[0].length);const qs=[...rg.getClientRects()].filter(z=>z.width>0);if(!qs.length)continue;const q={right:Math.max(...qs.map(z=>z.right)),top:Math.min(...qs.map(z=>z.top)),bottom:Math.max(...qs.map(z=>z.bottom))};
+        const k=Math.round((q.top+q.bottom)/2/4);let g=G.get(k);if(!g){g={w:[],r:-1e9,tp:1e9,bt:-1e9};G.set(k,g)}g.w.push(mm[0]);g.r=Math.max(g.r,q.right);g.tp=Math.min(g.tp,q.top);g.bt=Math.max(g.bt,q.bottom)}
+      c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';
+      for(const g of G.values())c.fillText(g.w.join(' '),g.r-B.left,(g.tp+g.bt)/2-B.top)}};
+  walk(cl);box.remove();return cv}
+function makePdf2(imgs){const enc=new TextEncoder(),ch=[],off=[];let n=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;ch.push(b);n+=b.length};
+  const N=imgs.length,obj=(id,f)=>{off[id]=n;put(`${id} 0 obj\n`);f();put('\nendobj\n')};put('%PDF-1.4\n');
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>put(`<< /Type /Pages /Kids [${imgs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${N} >>`));
+  imgs.forEach((im,i)=>{const p=3+i*3,L=im.w>im.h,W=L?841.89:595.28,H=L?595.28:841.89,cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`);put(im.data);put('\nendstream')})});
+  const x=n,T=3+N*3;let t=`xref\n0 ${T}\n0000000000 65535 f \n`;for(let i=1;i<T;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  put(t+`trailer\n<< /Size ${T} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);return new Blob(ch,{type:'application/pdf'})}
+
+async function chartImg(rows,chg){const h=`<div class="orgx" style="width:1500px;padding:20px 24px;background:#fff"><div class="org">${orgHTML(rows,chg,false,true)}</div></div>`;const cv=await sheetCanvas(1.4,h);return cv.toDataURL('image/jpeg',0.9)}
+const dts=()=>new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn')+'هـ';
+const PH=t=>`<div class="ph"><img src="${LOGO}" alt=""><div><b>المحكمة العامة بالمجمعة</b><span>${esc(t)}</span></div></div>`;
+async function buildPages(){const P=[],N=ITEMS.length,ft=k=>`<div class="pf">خيارات إعادة الهيكلة — للعرض على المجلس · ${dts()} · صفحة ${k}</div>`;let k=1;
+  P.push(`<div class="pg l">${PH('خيارات إعادة الهيكلة — للعرض على المجلس')}<div class="pt">الهيكل الحالي</div><div class="ci"><img src="${await chartImg(BASE,null)}" alt=""></div>${ft(k++)}</div>`);
+  P.push(`<div class="pg p">${PH('ملخص الخيارات')}<div class="pt">ملخص الخيارات (${N})</div><table><thead><tr><th style="width:70px">الخيار</th><th>الاسم</th><th style="width:70px">المراحل</th><th>الملخص والتوصية</th></tr></thead><tbody>${ITEMS.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ti)}</td><td>${x.d.steps.length}</td><td style="white-space:pre-wrap">${esc((x.d.rec||'').slice(0,600))}</td></tr>`).join('')}</tbody></table>${ft(k++)}</div>`);
+  for(let i=0;i<N;i++){const x=ITEMS[i],S=x.d.steps,per=5;
+    for(let a=0;a<Math.max(1,S.length);a+=per){const part=S.slice(a,a+per);
+      P.push(`<div class="pg p">${PH(`الخيار ${i+1}: ${x.ti}`)}<div class="pt">الخيار ${i+1}: ${esc(x.ti)}${S.length>per?` (${Math.floor(a/per)+1}/${Math.ceil(S.length/per)})`:''}</div>
+      <table><thead><tr><th style="width:34px">#</th><th style="width:34%">المرحلة</th><th>الإيجابيات</th><th>السلبيات</th></tr></thead><tbody>${part.map((s,j)=>`<tr><td>${a+j+1}</td><td>${esc(desc(s))}${s.note?`<br><span style="color:#666;font-size:12px">${esc(s.note)}</span>`:''}</td><td><div class="pro">${lines(s.pro).map(esc).join('<br>')||'—'}</div></td><td><div class="con">${lines(s.con).map(esc).join('<br>')||'—'}</div></td></tr>`).join('')||'<tr><td colspan="4">لا توجد مراحل</td></tr>'}</tbody></table>
+      ${a+per>=S.length&&x.d.rec?`<div style="margin-top:12px"><b>الملخص والتوصية:</b><div style="white-space:pre-wrap;font-size:14px">${esc(x.d.rec)}</div></div>`:''}${ft(k++)}</div>`)}
+    const {rows,chg}=applySteps(BASE,S);P.push(`<div class="pg l">${PH(`الخيار ${i+1}: ${x.ti}`)}<div class="pt">الهيكل بعد الخيار ${i+1} — الأسماء المتغيّرة مظلّلة</div><div class="ci"><img src="${await chartImg(rows,chg)}" alt=""></div>${ft(k++)}</div>`)}
+  return P}
+$('pdfb').addEventListener('click',async()=>{if(!ITEMS.length){toast('لا توجد خيارات');return}const b=$('pdfb');b.disabled=true;toast('جارٍ إنشاء الملف…',60000);
+  try{const pages=await buildPages(),imgs=[];for(const h of pages){const cv=await sheetCanvas(1.6,h),u=cv.toDataURL('image/jpeg',0.9),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let q=0;q<bin.length;q++)d[q]=bin.charCodeAt(q);imgs.push({w:cv.width,h:cv.height,data:d})}
+    const blob=makePdf2(imgs),name='خيارات إعادة الهيكلة.pdf',f=new File([blob],name,{type:'application/pdf'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});toast('تم ✓');return}catch(e){if(e&&e.name==='AbortError'){toast('أُلغي');return}}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('تم ✓')}
+  catch(e){toast('تعذّر إنشاء الملف')}finally{b.disabled=false}});
+/* ---------- start ---------- */
+(async()=>{if(!AK){$('noauth').hidden=false;return}
+  for(let t=0;t<3;t++){try{const r=await gs({a:'ad_rs'});if(r.err){$('noauth').hidden=false;return}BASE=r.org||[];EMPS=r.emps||[];ITEMS=r.items||[];drawList();return}catch(e){await new Promise(x=>setTimeout(x,1200))}}
+  toast('تعذّر التحميل، تأكد من الاتصال',6000)})();
+</script>
+</body>
+</html>
