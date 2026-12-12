@@ -282,6 +282,7 @@ function cmpHTML(){const it=ITEMS;return `<table class="cmp"><thead><tr><th styl
   <tr><th>نقل الأعمال</th>${it.map(x=>`<td>${x.d.steps.map((s,k)=>{const t=wkT(s,x.d.steps);return t?`${k+1}. ${esc(orgShort(s.n))}: ${esc(t)}`:''}).filter(Boolean).join('<br>')||'—'}</td>`).join('')}</tr>
   <tr><th>الإيجابيات</th>${it.map(x=>`<td><div class="pro">${x.d.steps.flatMap(s=>lines(s.pro)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
   <tr><th>السلبيات</th>${it.map(x=>`<td><div class="con">${x.d.steps.flatMap(s=>lines(s.con)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
+  <tr><th>الملاحظات</th>${it.map(x=>`<td>${x.d.steps.map((s,k)=>s.note?`${k+1}. ${esc(orgShort(s.n))}: ${esc(s.note)}`:'').filter(Boolean).join('<br>')||'—'}</td>`).join('')}</tr>
   <tr><th>الملخص والتوصية</th>${it.map(x=>`<td style="white-space:pre-wrap">${esc(x.d.rec||'—')}</td>`).join('')}</tr></tbody></table>`}
 $('cmpb').addEventListener('click',()=>{if(!ITEMS.length){toast('لا توجد خيارات');return}$('cmpt').innerHTML=cmpHTML();show('vcmp')});
 $('back2').addEventListener('click',drawList);
