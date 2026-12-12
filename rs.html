@@ -142,7 +142,7 @@ details>summary{cursor:pointer;font-weight:700;color:var(--pri)}
   <label class="row" style="margin-top:8px;font-size:.9rem"><input type="checkbox" id="srm" style="min-height:0"> إخراجه من الهيكل</label>
   <div id="swn" class="warn" hidden></div>
   <div id="swk" class="wk" hidden><b>أعماله السابقة — من سيقوم بها؟</b>
-    <div class="row" style="margin-top:6px;gap:14px"><label class="row" style="font-size:.9rem"><input type="radio" name="swm" value="" checked style="min-height:0"> بدون نقل (يغطيها أي أحد)</label><label class="row" style="font-size:.9rem"><input type="radio" name="swm" value="t" style="min-height:0"> تُنقل إلى شخص آخر</label></div>
+    <div class="row" style="margin-top:6px;gap:14px"><label class="row" style="font-size:.9rem"><input type="radio" name="swm" value="" checked style="min-height:0"> بدون نقل</label><label class="row" style="font-size:.9rem"><input type="radio" name="swm" value="t" style="min-height:0"> تُنقل إلى شخص آخر</label></div>
     <div id="swt" hidden style="margin-top:8px"><label class="f">تُنقل إلى<select id="swp"></select></label>
     <label class="f" style="margin-top:6px">ملاحظات النقل (الأعمال المنقولة، المدة…)<textarea id="swn2" maxlength="800" placeholder="مثال: ملفات الحجز والتنفيذ، ويبقى معه الإشراف"></textarea></label></div></div>
   <div class="pcg" style="margin-top:10px"><label class="f" style="color:#1b5e33">الإيجابيات<textarea id="spr" maxlength="1500" placeholder="كل نقطة في سطر"></textarea></label>
@@ -177,7 +177,7 @@ function applySteps(base,steps){const rows=base.map(r=>({...r})),chg=new Set();
   (steps||[]).forEach(s=>{const i=rows.findIndex(r=>r.n===s.n);chg.add(s.n);if(s.rm){if(i>=0)rows.splice(i,1);return}if(i>=0){rows[i].u=s.u;rows[i].j=s.j}else rows.push({n:s.n,u:s.u,j:s.j})});return{rows,chg}}
 const unitOf=(rows,n)=>{const r=rows.find(x=>x.n===n);return r?{u:r.u,j:r.j}:{u:'',j:''}};
 const isIn=s=>!!(s&&s.fu&&!s.rm&&(s.u!==s.fu||(orgLead(s.j)&&!orgLead(s.fj)))),isOut=s=>!!(s&&s.fu&&!s.rm&&s.u===s.fu&&orgLead(s.fj)&&!orgLead(s.j));
-function wkT(s,steps){if(isIn(s))return s.wk&&s.wk.to?`تُنقل أعماله السابقة${s.fu!==s.u?' في '+s.fu:''} إلى ${s.wk.to}${s.wk.nt?' — '+s.wk.nt:''}`:'أعماله السابقة بدون نقل (يغطيها أي أحد)';
+function wkT(s,steps){if(isIn(s))return s.wk&&s.wk.to?`تُنقل أعماله السابقة${s.fu!==s.u?' في '+s.fu:''} إلى ${s.wk.to}${s.wk.nt?' — '+s.wk.nt:''}`:'أعماله السابقة بدون نقل';
   if(isOut(s)){const {rows}=applySteps(BASE,steps||[]),nw=rows.filter(r=>r.u===s.fu&&r.j===s.fj&&r.n!==s.n).map(r=>r.n);return nw.length?`يحل محله ${s.fj}: ${nw.join('، ')}`:`منصب ${s.fj} في ${s.fu} شاغر في هذا الخيار`}
   return ''}
 function desc(s){const N=s.n,J=s.j||'',FJ=s.fj||'';
