@@ -46,6 +46,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--
 .dlg.on{display:flex}.dlg .card{width:min(640px,100%);margin-top:20px}
 .pcg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:640px){.pcg,.st .pc{grid-template-columns:1fr}}
+.wk{background:#eef4fb;border:1px solid #c9daee;border-radius:10px;padding:8px 10px;margin-top:8px}.wkl{background:#eef4fb;color:#1f4b78;border-radius:10px;padding:6px 10px;font-size:.86rem;margin-top:6px;white-space:pre-wrap}
 .warn{background:#fff6df;border:1px solid #f0d48f;border-radius:10px;padding:8px 10px;font-size:.86rem;margin-top:8px}
 .cmp{width:100%;border-collapse:collapse;font-size:.88rem}.cmp th,.cmp td{border:1px solid var(--bd);padding:6px 8px;vertical-align:top;text-align:right}.cmp th{background:#eef2f3}
 .cmpw{overflow:auto}
@@ -140,6 +141,10 @@ details>summary{cursor:pointer;font-weight:700;color:var(--pri)}
   <label class="f" id="sow" hidden style="margin-top:8px">اكتب الوظيفة<input id="so" maxlength="40"></label>
   <label class="row" style="margin-top:8px;font-size:.9rem"><input type="checkbox" id="srm" style="min-height:0"> إخراجه من الهيكل</label>
   <div id="swn" class="warn" hidden></div>
+  <div id="swk" class="wk" hidden><b>أعماله ومهامه الحالية</b>
+    <div class="row" style="margin-top:6px;gap:14px"><label class="row" style="font-size:.9rem"><input type="radio" name="swm" value="" checked style="min-height:0"> تبقى معه</label><label class="row" style="font-size:.9rem"><input type="radio" name="swm" value="t" style="min-height:0"> تُنقل إلى شخص آخر</label></div>
+    <div id="swt" hidden style="margin-top:8px"><label class="f">تُنقل إلى<select id="swp"></select></label>
+    <label class="f" style="margin-top:6px">ملاحظات النقل (الأعمال المنقولة، المدة…)<textarea id="swn2" maxlength="800" placeholder="مثال: ملفات الحجز والتنفيذ، ويبقى معه الإشراف"></textarea></label></div></div>
   <div class="pcg" style="margin-top:10px"><label class="f" style="color:#1b5e33">الإيجابيات<textarea id="spr" maxlength="1500" placeholder="كل نقطة في سطر"></textarea></label>
     <label class="f" style="color:#8a2a22">السلبيات<textarea id="scn" maxlength="1500" placeholder="كل نقطة في سطر"></textarea></label></div>
   <label class="f" style="margin-top:8px">ملاحظة (اختياري)<input id="snt" maxlength="800"></label>
@@ -171,6 +176,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function applySteps(base,steps){const rows=base.map(r=>({...r})),chg=new Set();
   (steps||[]).forEach(s=>{const i=rows.findIndex(r=>r.n===s.n);chg.add(s.n);if(s.rm){if(i>=0)rows.splice(i,1);return}if(i>=0){rows[i].u=s.u;rows[i].j=s.j}else rows.push({n:s.n,u:s.u,j:s.j})});return{rows,chg}}
 const unitOf=(rows,n)=>{const r=rows.find(x=>x.n===n);return r?{u:r.u,j:r.j}:{u:'',j:''}};
+const wkT=s=>s.wk&&s.wk.to?`تُنقل أعماله إلى ${s.wk.to}${s.wk.nt?' — '+s.wk.nt:''}`:(s.fu?'تبقى أعماله معه':'');
 function desc(s){const N=s.n,J=s.j||'',FJ=s.fj||'';
   if(s.rm)return `إخراج ${N} من الهيكل${s.fu?` (كان في ${s.fu}${FJ?' — '+FJ:''})`:''}`;
   if(!s.fu)return `إضافة ${N} إلى ${s.u}${J?' بوظيفة '+J:''}`;
@@ -212,7 +218,7 @@ function openEd(it){CUR=clone(it);$('ti').value=CUR.ti;$('rec').value=CUR.d.rec|
   $('del').textContent='حذف الخيار';delete $('del').dataset.c;$('apply').textContent='✔ اعتماد هذا الخيار وتطبيقه على الهيكل';delete $('apply').dataset.c;$('svst').textContent='';drawEd();show('ved')}
 function drawEd(){const {rows,chg}=cur();$('nst').textContent=CUR.d.steps.length;
   $('sts').innerHTML=CUR.d.steps.map((s,i)=>{const L=t=>esc(t||'').trim();return `<div class="st"><div class="h"><span class="no">${i+1}</span><span class="d">${esc(desc(s))}</span><button class="btn gh" data-se="${i}" style="min-height:32px;padding:2px 10px">✎</button><button class="btn dg" data-sd="${i}" style="min-height:32px;padding:2px 10px">حذف</button></div>
-    ${s.pro||s.con?`<div class="pc">${s.pro?`<div class="pro"><b>الإيجابيات</b>${L(s.pro)}</div>`:'<div></div>'}${s.con?`<div class="con"><b>السلبيات</b>${L(s.con)}</div>`:'<div></div>'}</div>`:''}${s.note?`<p class="note">ملاحظة: ${esc(s.note)}</p>`:''}</div>`}).join('')||'<p class="note">لا توجد مراحل بعد.</p>';
+    ${s.pro||s.con?`<div class="pc">${s.pro?`<div class="pro"><b>الإيجابيات</b>${L(s.pro)}</div>`:'<div></div>'}${s.con?`<div class="con"><b>السلبيات</b>${L(s.con)}</div>`:'<div></div>'}</div>`:''}${s.wk&&s.wk.to?`<div class="wkl">📂 ${esc(wkT(s))}</div>`:(s.fu?`<p class="note" style="margin:4px 0 0">📂 تبقى أعماله معه</p>`:'')}${s.note?`<p class="note">ملاحظة: ${esc(s.note)}</p>`:''}</div>`}).join('')||'<p class="note">لا توجد مراحل بعد.</p>';
   if($('dorg').open)$('sorg').innerHTML=orgHTML(rows,chg,true);drawPpl()}
 $('dorg').addEventListener('toggle',()=>{if($('dorg').open){const {rows,chg}=cur();$('sorg').innerHTML=orgHTML(rows,chg,true)}});
 function drawPpl(){const u=$('un').value;$('addp').hidden=!u;if(!u){$('ppl').innerHTML='';return}const {rows,chg}=cur(),P=rows.filter(r=>r.u===u).sort((a,b)=>orgLead(b.j)-orgLead(a.j));
@@ -237,9 +243,15 @@ function openStep(i,n,u0){SI=i;const steps=i>=0?CUR.d.steps.slice(0,i):CUR.d.ste
   $('snl').innerHTML=[...new Set([...EMPS.map(e=>e.n),...BASE.map(r=>r.n)])].map(x=>`<option value="${esc(x)}">`).join('');
   $('sdc').textContent=n?`${n} — الوضع الحالي في هذا الخيار: ${now.u?now.u+(now.j?' — '+now.j:''):'خارج الهيكل'}`:'إضافة شخص إلى الهيكل';
   const tu=s?s.u:(u0||now.u),tj=s?s.j:now.j;$('su').innerHTML=unitOpts(tu);if(!tu)$('su').selectedIndex=-1;$('sj').innerHTML=jobOpts(tj);$('sow').hidden=$('sj').value!=='__o';$('so').value=$('sj').value==='__o'?tj:'';
-  $('srm').checked=!!(s&&s.rm);$('spr').value=s?s.pro:'';$('scn').value=s?s.con:'';$('snt').value=s?s.note:'';$('smsg').textContent='';chkLead();$('sdlg').classList.add('on')}
+  $('srm').checked=!!(s&&s.rm);$('spr').value=s?s.pro:'';$('scn').value=s?s.con:'';$('snt').value=s?s.note:'';$('smsg').textContent='';const wk=s&&s.wk;document.querySelector(`input[name=swm][value="${wk?'t':''}"]`).checked=true;$('swp').innerHTML='';$('swp').dataset.v=wk?wk.to:'';$('swn2').value=wk?wk.nt:'';chkLead();$('sdlg').classList.add('on')}
 const stJ=()=>$('sj').value==='__o'?$('so').value.replace(/\s+/g,' ').trim():$('sj').value;
-function chkLead(){const j=stJ(),u=$('su').value,n=$('sn').value.trim(),w=$('swn');if($('srm').checked||!orgLead(j)||!u){w.hidden=true;return}
+const wkM=()=>(document.querySelector('input[name=swm]:checked')||{}).value||'';
+function chkWk(){const n=$('sn').value.replace(/\s+/g,' ').trim(),now=SBASE.now.u?SBASE.now:unitOf(SBASE.rows,n),u=$('su').value,j=stJ(),rm=$('srm').checked;
+  const on=!!(n&&now.u&&(rm||u!==now.u||j!==now.j));$('swk').hidden=!on;$('swt').hidden=!on||wkM()!=='t';
+  if(on){const cur=$('swp').value||$('swp').dataset.v||'';const P=SBASE.rows.filter(r=>r.n!==n).sort((a,b)=>(a.u===now.u?0:1)-(b.u===now.u?0:1)||orgLead(b.j)-orgLead(a.j));
+    $('swp').innerHTML='<option value="">— اختر —</option>'+P.map(r=>`<option value="${esc(r.n)}"${r.n===cur?' selected':''}>${esc(r.n)} — ${esc(r.u)}${r.j?' ('+esc(r.j)+')':''}</option>`).join('')}}
+$('swp').addEventListener('change',()=>$('swp').dataset.v='');document.querySelectorAll('input[name=swm]').forEach(x=>x.addEventListener('change',chkWk));
+function chkLead(){chkWk();const j=stJ(),u=$('su').value,n=$('sn').value.trim(),w=$('swn');if($('srm').checked||!orgLead(j)||!u){w.hidden=true;return}
   const ex=SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n);w.hidden=!ex.length;w.innerHTML=ex.length?`يوجد حاليًا ${esc(j)} في ${esc(u)}: <b>${ex.map(r=>esc(r.n)).join('، ')}</b>.<br><label class="row" style="margin-top:6px"><input type="checkbox" id="sxr" checked style="min-height:0"> أضف مرحلة بإعفائه من القيادة (يبقى في الوحدة بدون وظيفة)</label>`:''}
 ['su','sj','srm'].forEach(id=>$(id).addEventListener('change',()=>{$('sow').hidden=$('sj').value!=='__o';chkLead()}));$('sn').addEventListener('input',chkLead);
 $('sno').addEventListener('click',()=>$('sdlg').classList.remove('on'));
@@ -247,7 +259,8 @@ $('sok').addEventListener('click',async()=>{const n=$('sn').value.replace(/\s+/g
   if(!n){$('smsg').textContent='اختر الاسم';return}if(!rm&&!u){$('smsg').textContent='اختر الوحدة';return}if($('sj').value==='__o'&&!j){$('smsg').textContent='اكتب الوظيفة';return}
   const now=SBASE.now.u||SBASE.now.j?SBASE.now:unitOf(SBASE.rows,n);
   if(!rm&&now.u===u&&now.j===j){$('smsg').textContent='لا يوجد تغيير عن الوضع الحالي';return}
-  const st={n,fu:now.u,fj:now.j,u:rm?'':u,j:rm?'':j,rm,pro:$('spr').value.trim(),con:$('scn').value.trim(),note:$('snt').value.trim()};
+  const wt=!$('swk').hidden&&wkM()==='t';if(wt&&!$('swp').value){$('smsg').textContent='اختر الشخص الذي تُنقل له الأعمال';return}
+  const st={n,fu:now.u,fj:now.j,u:rm?'':u,j:rm?'':j,rm,wk:wt?{to:$('swp').value,nt:$('swn2').value.trim()}:null,pro:$('spr').value.trim(),con:$('scn').value.trim(),note:$('snt').value.trim()};
   const xr=$('sxr')&&!$('swn').hidden&&$('sxr').checked?SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n):[];
   if(SI>=0)CUR.d.steps[SI]=st;else{xr.forEach(r=>CUR.d.steps.push({n:r.n,fu:r.u,fj:r.j,u:r.u,j:'',rm:false,pro:'',con:'',note:`ترتّب على تكليف ${n}`}));CUR.d.steps.push(st)}
   $('sdlg').classList.remove('on');drawEd();const ok=await saveNow();if(ok)toast(SI>=0?'عُدّلت المرحلة ✓':`أُضيفت ${xr.length+1>1?(xr.length+1)+' مراحل':'المرحلة'} ✓`)});
@@ -263,6 +276,7 @@ const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 function cmpHTML(){const it=ITEMS;return `<table class="cmp"><thead><tr><th style="width:120px"></th>${it.map((x,i)=>`<th>الخيار ${i+1}<br>${esc(x.ti)}</th>`).join('')}</tr></thead><tbody>
   <tr><th>عدد المراحل</th>${it.map(x=>`<td>${x.d.steps.length}</td>`).join('')}</tr>
   <tr><th>التغييرات</th>${it.map(x=>`<td>${x.d.steps.map((s,k)=>`${k+1}. ${esc(desc(s))}`).join('<br>')||'—'}</td>`).join('')}</tr>
+  <tr><th>نقل الأعمال</th>${it.map(x=>`<td>${x.d.steps.map((s,k)=>s.wk&&s.wk.to?`${k+1}. ${esc(s.n)}: ${esc(wkT(s).replace('تُنقل أعماله','تُنقل'))}`:'').filter(Boolean).join('<br>')||'تبقى الأعمال مع أصحابها'}</td>`).join('')}</tr>
   <tr><th>الإيجابيات</th>${it.map(x=>`<td><div class="pro">${x.d.steps.flatMap(s=>lines(s.pro)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
   <tr><th>السلبيات</th>${it.map(x=>`<td><div class="con">${x.d.steps.flatMap(s=>lines(s.con)).map(esc).join('\n')||'—'}</div></td>`).join('')}</tr>
   <tr><th>الملخص والتوصية</th>${it.map(x=>`<td style="white-space:pre-wrap">${esc(x.d.rec||'—')}</td>`).join('')}</tr></tbody></table>`}
@@ -309,7 +323,7 @@ async function buildPages(){const P=[],N=ITEMS.length,ft=k=>`<div class="pf">خ�
   for(let i=0;i<N;i++){const x=ITEMS[i],S=x.d.steps,per=5;
     for(let a=0;a<Math.max(1,S.length);a+=per){const part=S.slice(a,a+per);
       P.push(`<div class="pg p">${PH(`الخيار ${i+1}: ${x.ti}`)}<div class="pt">الخيار ${i+1}: ${esc(x.ti)}${S.length>per?` (${Math.floor(a/per)+1}/${Math.ceil(S.length/per)})`:''}</div>
-      <table><thead><tr><th style="width:34px">#</th><th style="width:34%">المرحلة</th><th>الإيجابيات</th><th>السلبيات</th></tr></thead><tbody>${part.map((s,j)=>`<tr><td>${a+j+1}</td><td>${esc(desc(s))}${s.note?`<br><span style="color:#666;font-size:12px">${esc(s.note)}</span>`:''}</td><td><div class="pro">${lines(s.pro).map(esc).join('<br>')||'—'}</div></td><td><div class="con">${lines(s.con).map(esc).join('<br>')||'—'}</div></td></tr>`).join('')||'<tr><td colspan="4">لا توجد مراحل</td></tr>'}</tbody></table>
+      <table><thead><tr><th style="width:34px">#</th><th style="width:34%">المرحلة</th><th>الإيجابيات</th><th>السلبيات</th></tr></thead><tbody>${part.map((s,j)=>`<tr><td>${a+j+1}</td><td>${esc(desc(s))}${s.fu?`<br><span style="color:#1f4b78;font-size:12px">📂 ${esc(wkT(s))}</span>`:''}${s.note?`<br><span style="color:#666;font-size:12px">${esc(s.note)}</span>`:''}</td><td><div class="pro">${lines(s.pro).map(esc).join('<br>')||'—'}</div></td><td><div class="con">${lines(s.con).map(esc).join('<br>')||'—'}</div></td></tr>`).join('')||'<tr><td colspan="4">لا توجد مراحل</td></tr>'}</tbody></table>
       ${a+per>=S.length&&x.d.rec?`<div style="margin-top:12px"><b>الملخص والتوصية:</b><div style="white-space:pre-wrap;font-size:14px">${esc(x.d.rec)}</div></div>`:''}${ft(k++)}</div>`)}
     const {rows,chg}=applySteps(BASE,S);P.push(`<div class="pg l">${PH(`الخيار ${i+1}: ${x.ti}`)}<div class="pt">الهيكل بعد الخيار ${i+1} — الأسماء المتغيّرة مظلّلة</div><div class="ci"><img src="${await chartImg(rows,chg)}" alt=""></div>${ft(k++)}</div>`)}
   return P}
