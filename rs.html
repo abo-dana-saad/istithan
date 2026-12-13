@@ -195,7 +195,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function applySteps(base,steps){const rows=base.map(r=>({...r})),chg=new Set();
   (steps||[]).forEach(s=>{const i=rows.findIndex(r=>r.n===s.n);chg.add(s.n);if(s.rm){if(i>=0)rows.splice(i,1);return}if(i>=0){rows[i].u=s.u;rows[i].j=s.j}else rows.push({n:s.n,u:s.u,j:s.j})});return{rows,chg}}
 const unitOf=(rows,n)=>{const r=rows.find(x=>x.n===n);return r?{u:r.u,j:r.j}:{u:'',j:''}};
-const isIn=s=>!!(s&&s.fu&&!s.rm&&(s.u!==s.fu||(orgLead(s.j)&&!orgLead(s.fj)))),isOut=s=>!!(s&&s.fu&&!s.rm&&s.u===s.fu&&orgLead(s.fj)&&!orgLead(s.j));
+const isOut=s=>!!(s&&s.fu&&orgLead(s.fj)&&(s.rm||!orgLead(s.j))),isIn=s=>!!(s&&s.fu&&!s.rm&&!isOut(s)&&(s.u!==s.fu||(orgLead(s.j)&&!orgLead(s.fj))));
 function wkT(s,steps){if(isIn(s))return s.wk&&s.wk.to?`تُنقل أعماله السابقة${s.fu!==s.u?' في '+s.fu:''} إلى ${s.wk.to}${s.wk.nt?' — '+s.wk.nt:''}`:'أعماله السابقة بدون نقل';
   if(isOut(s)){const {rows}=applySteps(BASE,steps||[]),nw=rows.filter(r=>r.u===s.fu&&r.j===s.fj&&r.n!==s.n).map(r=>r.n);return nw.length?`يحل محله ${s.fj}: ${nw.join('، ')}`:`منصب ${s.fj} في ${s.fu} شاغر في هذا الخيار`}
   return ''}
@@ -203,6 +203,7 @@ function desc(s){const N=s.n,J=s.j||'',FJ=s.fj||'';
   if(s.rm)return `إخراج ${N} من الهيكل${s.fu?` (كان في ${s.fu}${FJ?' — '+FJ:''})`:''}`;
   if(!s.fu)return `إضافة ${N} إلى ${s.u}${J?' بوظيفة '+J:''}`;
   const mv=s.fu!==s.u,jc=FJ!==J;
+  if(mv&&orgLead(FJ)&&!orgLead(J))return `إعفاء ${N} من ${FJ} في ${s.fu} ونقله إلى ${s.u}${J?' بوظيفة '+J:''}`;
   if(mv&&orgLead(J))return `تكليف ${N} ${J} في ${s.u} (منقول من ${s.fu}${FJ?' — '+FJ:''})`;
   if(mv)return `نقل ${N} من ${s.fu} إلى ${s.u}${jc?(J?' بوظيفة '+J:' بدون وظيفة'):''}`;
   if(jc&&orgLead(J))return `تكليف ${N} ${J} في ${s.u}${FJ?' (كان: '+FJ+')':''}`;
@@ -295,7 +296,7 @@ function openStep(i,n,u0){SI=i;const steps=i>=0?CUR.d.steps.slice(0,i):CUR.d.ste
   $('snl').innerHTML=[...new Set([...EMPS.map(e=>e.n),...BASE.map(r=>r.n)])].map(x=>`<option value="${esc(x)}">`).join('');
   $('sdc').textContent=n?`${n} — الوضع الحالي في هذا الخيار: ${now.u?now.u+(now.j?' — '+now.j:''):'خارج الهيكل'}`:'إضافة شخص إلى الهيكل';
   const tu=s?s.u:(u0||now.u),tj=s?s.j:now.j;$('su').innerHTML=unitOpts(tu);if(!tu)$('su').selectedIndex=-1;$('sj').innerHTML=jobOpts(tj);$('sow').hidden=$('sj').value!=='__o';$('so').value=$('sj').value==='__o'?tj:'';
-  $('srm').checked=!!(s&&s.rm);$('spr').value=s?s.pro:'';$('scn').value=s?s.con:'';$('snt').value=s?s.note:'';$('smsg').textContent='';const wk=s&&s.wk;document.querySelector(`input[name=swm][value="${wk?'t':''}"]`).checked=true;$('swp').innerHTML='';$('swp').dataset.v=wk?wk.to:'';$('swn2').value=wk?wk.nt:'';chkLead();$('sdlg').classList.add('on')}
+  $('srm').checked=!!(s&&s.rm);$('spr').value=s?s.pro:'';$('scn').value=s?s.con:'';$('snt').value=s?s.note:'';$('smsg').textContent='';delete $('swn').dataset.k;const wk=s&&s.wk;document.querySelector(`input[name=swm][value="${wk?'t':''}"]`).checked=true;$('swp').innerHTML='';$('swp').dataset.v=wk?wk.to:'';$('swn2').value=wk?wk.nt:'';chkLead();$('sdlg').classList.add('on')}
 const stJ=()=>$('sj').value==='__o'?$('so').value.replace(/\s+/g,' ').trim():$('sj').value;
 const wkM=()=>(document.querySelector('input[name=swm]:checked')||{}).value||'';
 function chkWk(){const n=$('sn').value.replace(/\s+/g,' ').trim(),now=SBASE.now.u?SBASE.now:unitOf(SBASE.rows,n),u=$('su').value,j=stJ(),rm=$('srm').checked;
@@ -304,7 +305,14 @@ function chkWk(){const n=$('sn').value.replace(/\s+/g,' ').trim(),now=SBASE.now.
     $('swp').innerHTML='<option value="">— اختر —</option>'+P.map(r=>`<option value="${esc(r.n)}"${r.n===cur?' selected':''}>${esc(r.n)} — ${esc(r.u)}${r.j?' ('+esc(r.j)+')':''}</option>`).join('')}}
 $('swp').addEventListener('change',()=>$('swp').dataset.v='');document.querySelectorAll('input[name=swm]').forEach(x=>x.addEventListener('change',chkWk));
 function chkLead(){chkWk();const j=stJ(),u=$('su').value,n=$('sn').value.trim(),w=$('swn');if($('srm').checked||!orgLead(j)||!u){w.hidden=true;return}
-  const ex=SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n);w.hidden=!ex.length;w.innerHTML=ex.length?`يوجد حاليًا ${esc(j)} في ${esc(u)}: <b>${ex.map(r=>esc(r.n)).join('، ')}</b>.<br><label class="row" style="margin-top:6px"><input type="checkbox" id="sxr" checked style="min-height:0"> أضف مرحلة بإعفائه من القيادة (يبقى في الوحدة بدون وظيفة)</label>`:''}
+  const ex=SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n);w.hidden=!ex.length;if(!ex.length){w.innerHTML='';return}
+  if(SI>=0){w.innerHTML=`يوجد حاليًا ${esc(j)} في ${esc(u)}: <b>${ex.map(r=>esc(r.n)).join('، ')}</b>. عدّل مرحلته من قائمة المراحل إن لزم.`;delete w.dataset.k;return}
+  const k=ex.map(r=>r.n).join('|');if(w.dataset.k===k&&$('sxu'))return;w.dataset.k=k;const R=(v,t,c)=>`<label class="row" style="font-size:.9rem"><input type="radio" name="sxm" value="${v}"${c?' checked':''} style="min-height:0"> ${t}</label>`;
+  w.innerHTML=`يوجد حاليًا ${esc(j)} في ${esc(u)}: <b>${ex.map(r=>esc(r.n)).join('، ')}</b>. أين يذهب؟<div style="display:grid;gap:4px;margin-top:6px">${R('s',`يبقى في ${esc(u)} بدون وظيفة قيادية`,1)}${R('m','يُنقل إلى:')}
+    <div id="sxw" class="pcg" hidden style="margin:2px 22px 4px 0"><label class="f">الوحدة<select id="sxu">${unitOpts('')}</select></label><label class="f">الوظيفة<select id="sxj"><option value="">موظف (بدون وظيفة)</option>${[...new Set([...ORG_JOBS,...BASE.map(x=>x.j).filter(Boolean)])].map(x=>`<option>${esc(x)}</option>`).join('')}</select></label></div>
+    ${R('o','إخراجه من الهيكل')}${R('n','بدون مرحلة (أحدده لاحقًا)')}</div>`;$('sxu').selectedIndex=-1;
+  w.querySelectorAll('input[name=sxm]').forEach(x=>x.addEventListener('change',()=>{$('sxw').hidden=sxM()!=='m'}))}
+const sxM=()=>(document.querySelector('input[name=sxm]:checked')||{}).value||'s';
 ['su','sj','srm'].forEach(id=>$(id).addEventListener('change',()=>{$('sow').hidden=$('sj').value!=='__o';chkLead()}));$('sn').addEventListener('input',chkLead);
 $('sno').addEventListener('click',()=>$('sdlg').classList.remove('on'));
 $('sok').addEventListener('click',async()=>{const n=$('sn').value.replace(/\s+/g,' ').trim(),rm=$('srm').checked,u=$('su').value,j=stJ();
@@ -313,8 +321,9 @@ $('sok').addEventListener('click',async()=>{const n=$('sn').value.replace(/\s+/g
   if(!rm&&now.u===u&&now.j===j){$('smsg').textContent='لا يوجد تغيير عن الوضع الحالي';return}
   const wt=!$('swk').hidden&&wkM()==='t';if(wt&&!$('swp').value){$('smsg').textContent='اختر الشخص الذي تُنقل له الأعمال';return}
   const st={n,fu:now.u,fj:now.j,u:rm?'':u,j:rm?'':j,rm,wk:wt?{to:$('swp').value,nt:$('swn2').value.trim()}:null,pro:$('spr').value.trim(),con:$('scn').value.trim(),note:$('snt').value.trim()};
-  const xr=$('sxr')&&!$('swn').hidden&&$('sxr').checked?SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n):[];
-  if(SI>=0)CUR.d.steps[SI]=st;else{xr.forEach(r=>CUR.d.steps.push({n:r.n,fu:r.u,fj:r.j,u:r.u,j:'',rm:false,pro:'',con:'',note:`ترتّب على تكليف ${n}`}));CUR.d.steps.push(st)}
+  const xm=$('swn').hidden||!$('sxu')?'n':sxM();if(xm==='m'&&!$('sxu').value){$('smsg').textContent='اختر الوحدة التي يُنقل إليها المدير الحالي';return}
+  const xr=xm!=='n'&&SI<0?SBASE.rows.filter(r=>r.u===u&&r.j===j&&r.n!==n):[];
+  if(SI>=0)CUR.d.steps[SI]=st;else{xr.forEach(r=>CUR.d.steps.push({n:r.n,fu:r.u,fj:r.j,u:xm==='o'?'':xm==='m'?$('sxu').value:r.u,j:xm==='m'?$('sxj').value:'',rm:xm==='o',pro:'',con:'',note:`ترتّب على تكليف ${n}`}));CUR.d.steps.push(st)}
   $('sdlg').classList.remove('on');drawEd();const ok=await saveNow();if(ok)toast(SI>=0?'عُدّلت المرحلة ✓':`أُضيفت ${xr.length+1>1?(xr.length+1)+' مراحل':'المرحلة'} ✓`)});
 $('back').addEventListener('click',async()=>{if(SVT)await saveNow();drawList()});
 $('del').addEventListener('click',async()=>{const b=$('del');if(!b.dataset.c){b.dataset.c=1;b.textContent='اضغط مرة أخرى لحذف الخيار نهائيًا';return}
