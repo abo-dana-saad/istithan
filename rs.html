@@ -198,7 +198,7 @@ const unitOf=(rows,n)=>{const r=rows.find(x=>x.n===n);return r?{u:r.u,j:r.j}:{u:
 const isOut=s=>!!(s&&s.fu&&orgLead(s.fj)&&(s.rm||!orgLead(s.j))),isIn=s=>!!(s&&s.fu&&!s.rm&&!isOut(s)&&(s.u!==s.fu||(orgLead(s.j)&&!orgLead(s.fj))));
 const nOf=s=>isOut(s)&&/^ترتّب على تكليف /.test(s.note||'')?'':(s.note||'');
 function wkT(s,steps){if(isIn(s))return s.wk&&s.wk.to?`تُنقل أعماله السابقة${s.fu!==s.u?' في '+s.fu:''} إلى ${s.wk.to}${s.wk.nt?' — '+s.wk.nt:''}`:'أعماله السابقة بدون نقل';
-  if(isOut(s)){const {rows}=applySteps(BASE,steps||[]),nw=rows.filter(r=>r.u===s.fu&&r.j===s.fj&&r.n!==s.n).map(r=>r.n);return nw.length?`يحل محله ${s.fj}: ${nw.join('، ')}`:`منصب ${s.fj} في ${s.fu} شاغر في هذا الخيار`}
+  if(isOut(s)){const {rows}=applySteps(BASE,steps||[]),nw=rows.filter(r=>r.u===s.fu&&r.j===s.fj&&r.n!==s.n).map(r=>r.n);return nw.length?'':`منصب ${s.fj} في ${s.fu} شاغر في هذا الخيار`}
   return ''}
 function desc(s){const N=s.n,J=s.j||'',FJ=s.fj||'';
   if(s.rm)return `إخراج ${N} من الهيكل${s.fu?` (كان في ${s.fu}${FJ?' — '+FJ:''})`:''}`;
