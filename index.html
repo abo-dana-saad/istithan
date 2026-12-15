@@ -150,18 +150,19 @@ body.repon{padding-bottom:0;background:#e9eef0}
 .esm{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}.esm span{border:1px solid var(--bd);border-radius:8px;background:var(--card);text-align:center;padding:2px}.esm span small{display:block;font-size:.62rem}.esm span.on b{color:var(--pri)}.esm span.ov{border-color:var(--ex)}.esm span.ov b{color:var(--ex)}
 .oqb{position:sticky;top:0;z-index:30;background:#3b4a50;color:#fff;text-align:center;font-size:.85rem;padding:6px 10px;font-weight:700}.oqb.q{background:var(--pe)}
 .chip.c-q{background:var(--peb);color:var(--pe)}
-.hmh{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:12px;margin-bottom:12px}.hmh img{height:62px}.hmh b{display:block;font-size:1.4rem;color:var(--pri)}.hmh small{color:var(--mut)}
-.hmt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:18px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-height:150px;justify-content:center;transition:transform .12s,box-shadow .12s;border-top:4px solid var(--pri)}
-.tile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,30,60,.12)}.tile:active{transform:scale(.98)}
-.tile .ti{font-size:2.1rem;line-height:1}.tile b{font-size:1.15rem;color:var(--pri)}.tile small{color:var(--mut);font-size:.82rem;line-height:1.5;min-height:2.4em}.tile small .bad-t{color:var(--ex);font-weight:700}
-.tile.soon{opacity:.55;cursor:default;border-top-color:var(--bd)}.tile.soon:hover{transform:none;box-shadow:var(--sh)}
-.hms{display:flex;gap:10px;justify-content:center;margin-top:14px}.hms .btn{flex:1;max-width:220px}
+.hmh{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);padding:8px 12px}.hmh img{height:44px}.hmh b{display:block;font-size:1.05rem;color:var(--pri)}.hmh small{color:var(--mut);font-size:.82rem}
+.hsec{margin:16px 4px 8px;font-size:.82rem;font-weight:700;color:var(--mut);letter-spacing:.2px}
+.hmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);padding:14px;display:flex;align-items:center;gap:12px;min-height:84px;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,30,60,.10)}.tile:active{transform:scale(.99)}
+.tile .tic{flex:0 0 auto;width:46px;height:46px;border-radius:12px;background:#eaf2f1;color:var(--pri);display:flex;align-items:center;justify-content:center}
+.tile .ttx{display:flex;flex-direction:column;min-width:0}.tile b{font-size:1rem;color:var(--tx)}.tile small{color:var(--mut);font-size:.78rem;line-height:1.5}.tile small .bad-t{color:var(--ex);font-weight:700}
+.tile.soon{opacity:.55;cursor:default}
 .bkbar[hidden]{display:none!important}body:not([data-sec]) #apnm{cursor:default}body[data-sec]:not(.sv) #apnm{cursor:pointer}@media(min-width:900px){body.tabson main{margin-top:0}}.bkbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 8px;box-shadow:var(--sh)}.bkbar b{color:var(--pri)}
-@media(min-width:900px){.hmt{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:180px}}
+@media(max-width:520px){.hmt{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{flex-direction:column;align-items:flex-start;gap:8px}.tile .tic{width:40px;height:40px}.hmt>.tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;min-height:70px}}
 body[data-sec=ist]{--th:#0d4a56;--pri:#1f7a8c;--pri2:#2a9aad}body[data-sec=ded]{--th:#5c1d27;--pri:#8e2f3c;--pri2:#a84454}body[data-sec=adm]{--th:#262f35;--pri:#3c4a52;--pri2:#56666f}
 #ecard,#rep{--th:#0a3440;--pri:#0f4c5c;--pri2:#1f7a8c}
-.tile{border-top:5px solid var(--tc,var(--pri))}.tile b{color:var(--tc,var(--pri))}.tile svg.ti{color:var(--tc,var(--pri))}
+
 .sg.s0{background:var(--t1)}.sg.s1{background:var(--t2)}.sg.s2{background:#9aa7ab}
 .brow .vl{font-size:.82rem;font-weight:700}.brow .vl small{display:block;font-weight:500;color:var(--mut);font-size:.7rem}
 .rlg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;margin:2px 0 8px}.rlg span{display:inline-flex;gap:5px;align-items:center}.rlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
@@ -306,14 +307,23 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 <!-- admin: home -->
 <section class="page" id="p-home" hidden>
   <div class="hmh"><img id="hlogo" alt=""><div><b>وزارة العدل</b><small>المحكمة العامة بالمجمعة</small></div></div>
+  <h3 class="hsec">اليومي</h3>
   <div class="hmt">
-    <button class="tile" data-go="req" style="--tc:#1f7a8c"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>الاستئذان</b><small id="hi-ist"></small></button>
-    <button class="tile" data-go="ded" style="--tc:#8e2f3c"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg><b>الحسم</b><small id="hi-ded"></small></button>
-    <a class="tile" href="mh.html" style="--tc:#174a85"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 12h6M9 16h3"/></svg><b>المحاضر</b><small id="hi-mh"></small></a>
-    <a class="tile" id="tcar" href="car.html" style="--tc:#145535"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2M9 17h6M3 11h15M10 11V6"/></svg><b>حركة السيارة</b><small id="hi-car"></small></a>
-    <a class="tile" href="jl.html" style="--tc:#6a4c93"><svg class="ti" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>الجلسات</b><small>إحصاء شهري</small></a>
+    <button class="tile" data-go="req"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ttx"><b>الاستئذان</b><small id="hi-ist"></small></span></button>
+    <button class="tile" data-go="ded"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg></span><span class="ttx"><b>الحسم</b><small id="hi-ded"></small></span></button>
   </div>
-  <div class="hms"><button class="btn gh" data-go="org">🏛 الهيكل</button><button class="btn gh" data-go="set">⚙ الإعدادات</button></div>
+  <h3 class="hsec">السجلات</h3>
+  <div class="hmt">
+    <a class="tile" href="mh.html"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 12h6M9 16h3"/></svg></span><span class="ttx"><b>المحاضر</b><small id="hi-mh"></small></span></a>
+    <a class="tile" id="tcar" href="car.html"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2M9 17h6M3 11h15M10 11V6"/></svg></span><span class="ttx"><b>حركة السيارة</b><small id="hi-car"></small></span></a>
+    <a class="tile" href="jl.html"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="ttx"><b>الجلسات</b><small>إحصاء شهري للجلسات</small></span></a>
+  </div>
+  <h3 class="hsec">الإدارة</h3>
+  <div class="hmt">
+    <button class="tile" data-go="org"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/></svg></span><span class="ttx"><b>الهيكل</b><small>الإدارات والأقسام والموظفين</small></span></button>
+    <a class="tile" href="rs.html"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg></span><span class="ttx"><b>خيارات إعادة الهيكلة</b><small>سيناريوهات ورابط المجلس</small></span></a>
+    <button class="tile" data-go="set"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><span class="ttx"><b>الإعدادات</b><small>الموظفين والروابط والحدود</small></span></button>
+  </div>
 </section>
 
 <!-- admin: requests -->
