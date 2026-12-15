@@ -123,6 +123,8 @@ function curMI(A){const c=calY(A);if(!c)return 0;const t=Date.now();const i=c.fi
 let ALL=[],JUD=[],EMPS=[],Y='',D=[],MI=0,PER='all',FJ='',SVT=0,DIRTY=false,EDI=-1;
 const yrs=()=>{const s=new Set(ALL.map(r=>r.y));for(let a=1447;a<=Math.max(1447,curFY());a++)s.add(a+'/'+(a+1));return[...s].sort()};
 function setY(y){Y=y;D=ALL.filter(r=>r.y===y).map(r=>({n:r.n,j:r.j,m:r.m.slice()}));
+  if(!D.length){const A=yA(y),pv=ALL.filter(r=>yA(r.y)<A).map(r=>r.y).sort().pop();if(pv){D=ALL.filter(r=>r.y===pv).map(r=>({n:r.n,j:r.j,m:Array(12).fill('')}));ALL=ALL.concat(D.map(x=>({...x,y,m:x.m.slice()})));
+    gs({a:'ad_jl_save',y,rows:D}).then(r=>{$('svst').textContent=r.ok?'✓ محفوظ':'⚠ لم يُحفظ'}).catch(()=>{$('svst').textContent='⚠ لم يُحفظ'});toast(`نُقل موظفو سنة ${pv} إلى ${y} ✓ — عدّل إن احتجت`,5000)}}
   const c=calY(yA(y));$('ygr').textContent=c?`ميلادي: ${gd(c[0][0])} – ${gd(c[11][1])}`:'';MI=yA(y)===curFY()?curMI(yA(y)):0;draw()}
 const jList=()=>{const s=[...JUD];D.forEach(r=>{if(r.j&&!s.includes(r.j))s.push(r.j)});return s};
 const val=(r,i)=>{const v=r.m[i];return v===''||v==null?0:+v};
@@ -174,10 +176,9 @@ $('jl').addEventListener('click',e=>{const u=e.target.closest('[data-ju]'),r=e.t
   if(r){const j=JT[+r.dataset.jr];if(D.some(x=>x.j===j)){toast('لا يمكن الحذف: يوجد موظفون تحت هذا القاضي في هذه السنة');return}JT.splice(+r.dataset.jr,1);drawJ()}});
 $('jo').addEventListener('click',async()=>{const r=await gs({a:'ad_jl_j',list:JT}).catch(()=>({}));if(!r.ok){toast('تعذّر الحفظ');return}JUD=r.judges;$('djd').classList.remove('on');draw();toast('حُفظ ✓')});
 /* ---------- new year ---------- */
-$('ny').addEventListener('click',async()=>{const ys=yrs(),last=ys[ys.length-1],A=yA(last)+1,ny=A+'/'+(A+1);
+$('ny').addEventListener('click',async()=>{const dy=[...new Set(ALL.map(r=>r.y))].sort(),last=dy[dy.length-1],A=yA(last)+1,ny=A+'/'+(A+1);
   if(!confirm(`بدء سنة ${ny} (رجب ${A} – جمادى الثانية ${A+1})؟\nسيُنسخ موظفو سنة ${last} وقضاتهم بأرقام فارغة، وتبقى السنوات السابقة محفوظة.`))return;
-  if(DIRTY)await saveNow();const src=ALL.filter(r=>r.y===last);D=src.map(r=>({n:r.n,j:r.j,m:Array(12).fill('')}));Y=ny;
-  const r=await gs({a:'ad_jl_save',y:ny,rows:D}).catch(()=>({}));if(!r.ok){toast('تعذّر');return}ALL=ALL.concat(D.map(x=>({...x,y:ny,m:x.m.slice()})));setY(ny);toast(`بدأت سنة ${ny} ✓`)});
+  if(DIRTY)await saveNow();setY(ny)});
 /* ---------- stats ---------- */
 function pv(r){return PER==='all'?tot(r):val(r,+PER)}
 function drawSt(){const c=calY(yA(Y));
@@ -202,7 +203,7 @@ $('csv').addEventListener('click',()=>{const c=calY(yA(Y)),q=v=>'"'+String(v).re
 $('plogo').src=LOGO;
 (async()=>{if(!AK){$('noauth').hidden=false;return}
   for(let t=0;t<3;t++){try{const r=await gs({a:'ad_jl'});if(r.err){$('noauth').hidden=false;return}ALL=r.rows||[];JUD=r.judges||[];EMPS=r.emps||[];$('app').hidden=false;
-    const ys=yrs(),cy=curFY()+'/'+(curFY()+1);setY(ys.includes(cy)&&ALL.some(x=>x.y===cy)?cy:(ALL.length?ALL.map(x=>x.y).sort().pop():cy));return}catch(e){await new Promise(x=>setTimeout(x,1200))}}
+    const ys=yrs(),cy=curFY()+'/'+(curFY()+1);setY(cy);return}catch(e){await new Promise(x=>setTimeout(x,1200))}}
   toast('تعذّر التحميل، تأكد من الاتصال',6000)})();
 </script>
 </body>
