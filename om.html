@@ -243,6 +243,8 @@ const GS='https://script.google.com/macros/s/AKfycbxoo__CllJUWA1jQWMDRCIjAwuF2PU
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KM=location.hash.match(/^#k-([obt])$/),KF=KM?(KM[1]==='o'?'':KM[1]):null;
+addEventListener('hashchange',()=>{if(/^#k-/.test(location.hash))location.reload()});
 const SM=location.hash.match(/^#s-([a-f0-9]{6,40})-([a-f0-9]{24})$/)||[],SID=SM[1]||null,SK=SM[2]||null,EM=location.hash.match(/^#e-([a-f0-9]{24})$/),EK=EM?EM[1]:null,ED=!!EK&&!SID,AK=SID||ED?null:ls.get(AKK);
 const EMAP={ad_om:'oe_list',ad_om_get:'oe_get',ad_om_save:'oe_save',ad_om_tok:'oe_tok'};
 const p2=n=>String(n).padStart(2,'0');
@@ -278,7 +280,7 @@ addEventListener('resize',fit);
 
 /* ---------- list ---------- */
 const stOf=x=>{const n=(x.d.ps||[]).length,s=(x.hs||[]).slice(0,n).filter(Boolean).length;return !n?'':s===n?'<span class="ok2">✓ موقّع</span>':`<span class="wt">✍️ ${s}/${n}</span>`};
-function drawList(){const q=$('fq').value.trim(),L=ITEMS.filter(x=>!q||x.ti.includes(q)||String(x.no)===q||(x.d.b&&String(x.d.b.tn||'').includes(q))).sort((a,b)=>(parseInt(b.no)||0)-(parseInt(a.no)||0)||b.at.localeCompare(a.at));
+function drawList(){const q=$('fq').value.trim(),L=ITEMS.filter(x=>(KF===null||(x.d.k||'')===KF)).filter(x=>!q||x.ti.includes(q)||String(x.no)===q||(x.d.b&&String(x.d.b.tn||'').includes(q))).sort((a,b)=>(parseInt(b.no)||0)-(parseInt(a.no)||0)||b.at.localeCompare(a.at));
   $('lst').innerHTML=L.length?L.map(x=>`<button class="it${CUR&&CUR.id===x.id?' on':''}" data-id="${x.id}"><span class="no">${esc(x.no)}</span><span>${x.d.k==='b'?'🔎 ':x.d.k==='t'?'📦 ':''}${esc(x.ti)}${x.d.k==='b'&&x.d.b&&x.d.b.tn?' — '+esc(x.d.b.tn):''}${x.d.k==='t'&&x.d.ps&&x.d.ps[1]&&x.d.ps[1].n?' — '+esc(x.d.ps[1].n):''}</span><small>${esc(x.d.dt||'')} ${stOf(x)}</small></button>`).join(''):`<p class="note">${q?'لا نتائج':(ED?'لا توجد محاضر بحث بعد. اضغط «+ محضر بحث».':'لا توجد محاضر بعد. اضغط «+ محضر جديد».')}</p>`}
 $('fq').addEventListener('input',drawList);
 $('lst').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(DIRTY&&!confirmTwice('leave')){toast('توجد تغييرات غير محفوظة — اضغط مرة أخرى للتجاهل');return}
@@ -533,6 +535,7 @@ $('sgo').addEventListener('click',()=>openSig(PJ));
     CUR=r.it;PJ=r.j;const p=CUR.d.ps[PJ]||{};$('sgh').textContent=`توقيع: ${pName(p)||''}`;$('sgn').textContent='اطّلع على المحضر أدناه، ثم وقّع في خانتك. لا يمكن تعديل المحضر من هذا الرابط.';
     $('sgnl').hidden=!!p.n;$('sgc').hidden=false;$('pvc').hidden=false;draw();return}
   if(ED){$('back').hidden=true;$('pgt').textContent='محاضر البحث';$('pgs').textContent='المحكمة العامة بالمجمعة';$('new').hidden=true;$('newt').hidden=true;$('edl').hidden=true;$('del').style.display='none';$('lch').textContent='محاضر البحث'}
+  if(KF!==null&&!ED){const T={'':'المحاضر المفتوحة',b:'محاضر البحث',t:'محاضر نقل العهدة'}[KF];$('pgt').textContent=T;$('lch').textContent=T;$('new').hidden=KF!=='';$('newb').hidden=KF!=='b';$('edl').hidden=KF!=='b';$('newt').hidden=KF!=='t';$('back').textContent='→ أنواع المحاضر';$('back').href='mh.html'}
   if(!AK&&!ED){$('gate').hidden=false;return}$('lc').hidden=false;let r={};
   for(let n=1;n<=3;n++){$('lst').innerHTML=`<p class="note">جارٍ التحميل…${n>1?` (المحاولة ${n} من 3)`:''}</p>`;r=await gs({a:'ad_om'},n<3?20000:35000).catch(()=>({}));if(r.items||r.err==='auth')break;await new Promise(z=>setTimeout(z,1500*n))}
   if(r.err==='auth'){$('lc').hidden=true;if(ED)$('gatep').textContent=errT(r);$('gate').hidden=false;return}

@@ -43,6 +43,11 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 .note{color:var(--mut);font-size:.85rem;margin:6px 0}
 .bad{color:var(--ex);font-weight:600}
 .lst{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ht{display:flex;align-items:center;gap:12px;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;background:#fff;text-decoration:none;color:var(--tx);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.ht:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,30,60,.10);border-color:var(--pri)}
+.ht .hi{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;background:#e8f1ee}
+.ht b{display:block;font-size:1rem}.ht small{display:block;color:var(--mut);font-size:.8rem;line-height:1.5}
 .itw{display:flex;gap:8px;align-items:center}.itw .ck{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--pri)}
 .it{display:flex;gap:10px;align-items:center;border:1.5px solid var(--bd);border-radius:12px;padding:8px 12px;cursor:pointer;background:#fff;text-align:start;width:100%}
 .it:hover{border-color:var(--pri2)}.it.on{border-color:var(--pri);background:#eef6f7}
@@ -80,12 +85,13 @@ select,input{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;ba
 </style>
 </head>
 <body>
-<div class="hero"><div class="hin hcc"><div class="hct"><h1 id="pgt">المحاضر</h1><p>محاضر تعبئة المياه والصرف الصحي</p></div><div class="hb"><a class="pill" id="back" href="./">→ الرئيسية</a><button class="pill" id="hrf" onclick="location.reload()">↻ تحديث</button></div></div></div>
+<div class="hero"><div class="hin hcc"><div class="hct"><h1 id="pgt">المحاضر</h1><p id="pgsub">محاضر المحكمة العامة بالمجمعة</p></div><div class="hb"><a class="pill" id="back" href="./">→ الرئيسية</a><button class="pill" id="hrf" onclick="location.reload()">↻ تحديث</button></div></div></div>
 <main>
 <div class="card" id="gate" hidden><h2>لا توجد صلاحية</h2><p class="note">افتح راصد من رابط الإدارة على هذا الجهاز أولًا، ثم ارجع لهذه الصفحة.</p></div>
 
+<div class="card" id="hub" hidden><h2 style="margin:0 0 4px">أنواع المحاضر</h2><p class="note" style="margin:0 0 10px">اختر نوع المحضر لعرض محاضره السابقة وإنشاء محضر جديد.</p><div class="hgrid" id="hgrid"></div></div>
 <div class="card" id="lc" hidden>
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحاضر المحفوظة</h2><span class="row"><button class="btn gh" id="lnk" hidden>🔗 رابط التعبئة</button><a class="btn gh" id="omb" href="om.html" hidden style="text-decoration:none;display:inline-flex;align-items:center">📝 محضر مفتوح</a><button class="btn" id="new">+ محضر جديد</button></span></div>
+  <div class="row" style="justify-content:space-between"><span class="row" style="gap:8px"><button class="btn gh" id="tohub" hidden style="min-height:34px;padding:4px 10px">→ الأنواع</button><h2 style="margin:0" id="lch">المحاضر المحفوظة</h2></span><span class="row"><button class="btn gh" id="lnk" hidden>🔗 رابط التعبئة</button><a class="btn gh" id="omb" href="om.html" hidden style="text-decoration:none;display:inline-flex;align-items:center">📝 محضر مفتوح</a><button class="btn" id="new">+ محضر جديد</button></span></div>
   <div class="row" style="margin-top:10px"><select id="fy"></select><select id="fm"></select><select id="ft"><option value="">كل الأنواع</option><option value="w">مياه</option><option value="s">صرف صحي</option></select></div>
   <div class="row" style="margin-top:10px;gap:10px"><label class="row" style="gap:6px;font-weight:600;color:var(--mut)"><input type="checkbox" id="sela" style="min-height:0;width:18px;height:18px"> تحديد الكل</label><button class="btn" id="pdfb" hidden>📄 PDF للمحدد</button><button class="btn gh" id="selc" hidden>إلغاء التحديد</button></div>
   <div class="lst" id="lst"></div>
@@ -142,7 +148,7 @@ const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب را
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
 let ITEMS=[],CUR=null,DIRTY=false,LOCKED=false,MTE=false,PENDO=null;
-const blank=()=>{const t=today(),m=t.slice(0,7);return{id:'',t:'w',m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:TT.w,ph:PH.w,n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}],sig:''}};
+const blank=()=>{const t=today(),m=t.slice(0,7),tp=TF||'w';return{id:'',t:tp,m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:TT[tp],ph:PH[tp],n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}],sig:''}};
 
 /* ---------- list ---------- */
 function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITEMS.map(x=>EMO(x).slice(0,4))]);const cy=$('fy').value;
@@ -314,11 +320,26 @@ $('kdlg').addEventListener('click',async e=>{const b=e.target.closest('button');
   if((b.id==='knew'&&MKEY)||b.id==='koff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='تأكيد؟ الرابط الحالي سيتوقف';return}}
   b.disabled=true;const r=await gs({a:'ad_mh_key',off:b.id==='koff'?1:0}).catch(()=>({}));b.disabled=false;
   if(!r.ok){toast(errT(r));return}MKEY=r.key||'';drawK();toast(MKEY?'الرابط جاهز ✓':'أُوقف الرابط')});
+/* ---------- hub / router ---------- */
+let TF=null,OMI=null;const TFN={w:'محاضر المياه',s:'محاضر الصرف الصحي'};
+function hubTiles(){const ld=a=>a.length?'آخر محضر: '+esc(a[0]):'لا توجد محاضر بعد';
+  const mhs=t=>ITEMS.filter(x=>x.t===t).map(x=>mLab(EMO(x))).sort().reverse(),om=k=>OMI?OMI.filter(x=>(x.d.k||'')===k).sort((a,b)=>String(b.d.dt||'').localeCompare(String(a.d.dt||''))):null;
+  const T=[['#t-w','💧','محضر المياه',(()=>{const a=ITEMS.filter(x=>x.t==='w');return a.length?`${a.length} محضر · آخر: ${esc(mLab(a.map(EMO).sort().pop()))}`:'لا توجد محاضر بعد'})()],
+    ['#t-s','🚛','محضر الصرف الصحي',(()=>{const a=ITEMS.filter(x=>x.t==='s');return a.length?`${a.length} محضر · آخر: ${esc(mLab(a.map(EMO).sort().pop()))}`:'لا توجد محاضر بعد'})()],
+    ['om.html#k-o','📝','محضر مفتوح',(a=>a?(a.length?`${a.length} محضر · آخر: ${esc(a[0].d.dt||'')}`:'لا توجد محاضر بعد'):'محاضر رسمية تكتبها بنفسك')(om(''))],
+    ['om.html#k-b','🔎','محضر بحث',(a=>a?(a.length?`${a.length} محضر · آخر: ${esc(a[0].d.dt||'')}`:'لا توجد محاضر بعد'):'محاضر البحث عن المعاملات')(om('b'))],
+    ['om.html#k-t','📦','محضر نقل عهدة',(a=>a?(a.length?`${a.length} محضر · آخر: ${esc(a[0].d.dt||'')}`:'لا توجد محاضر بعد'):'تسليم واستلام العهد')(om('t'))]];
+  $('hgrid').innerHTML=T.map(([h,i,t,d])=>`<a class="ht" href="${h}"><span class="hi">${i}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}
+function route(){if(LK)return;const m=location.hash.match(/^#t-([ws])$/);TF=m?m[1]:null;
+  if(!TF){if(DIRTY&&!confirm('توجد تغييرات غير محفوظة. تجاهلها؟')){history.back();return}DIRTY=false;$('hub').hidden=false;$('lc').hidden=true;$('ec').hidden=true;$('pvc').hidden=true;$('pgt').textContent='المحاضر';$('back').textContent='→ الرئيسية';$('back').href='./';hubTiles();return}
+  $('hub').hidden=true;$('lc').hidden=false;$('tohub').hidden=false;$('lch').textContent=TFN[TF];$('pgt').textContent=TFN[TF];$('ft').value=TF;$('ft').hidden=true;$('omb').hidden=true;$('back').textContent='→ الأنواع';$('back').href='mh.html';drawList()}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{if(e.target.closest('#tohub')){location.hash=''}});
 /* ---------- start ---------- */
 (async()=>{if(LK){$('back').hidden=true;$('gate').querySelector('p').textContent=ERR.auth}if(!AK&&!LK){$('gate').hidden=false;return}$('lc').hidden=false;let r={};
   for(let n=1;n<=3;n++){$('lst').innerHTML=`<p class="note">جارٍ التحميل…${n>1?` (المحاولة ${n} من 3)`:''}</p>`;r=await gs({a:'ad_mh'},n<3?20000:35000).catch(()=>({}));if(r.items||r.err==='auth')break;await new Promise(z=>setTimeout(z,1500*n))}
   if(r.err==='auth'){$('lc').hidden=true;$('gate').hidden=false;return}
-  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p><button class="btn" onclick="location.reload()">↻ إعادة المحاولة</button>`;return}ITEMS=r.items;MKEY=r.key||'';if(!LK)$('omb').hidden=false;if(!LK&&!ls.get('ist-mysig'))gs({a:'ad_mysig'}).then(x=>{if(x&&x.sig){ls.set('ist-mysig',x.sig);ls.set('ist-mysig-sv','1')}}).catch(()=>{});else if(!LK&&!ls.get('ist-mysig-sv'))gs({a:'ad_mysig',set:ls.get('ist-mysig')}).then(x=>{if(x&&x.ok)ls.set('ist-mysig-sv','1')}).catch(()=>{});if(!LK)$('lnk').hidden=false;drawList()})();
+  if(!r.items){$('lst').innerHTML=`<p class="bad">${errT(r)}</p><button class="btn" onclick="location.reload()">↻ إعادة المحاولة</button>`;return}ITEMS=r.items;MKEY=r.key||'';if(!LK)$('omb').hidden=false;if(!LK&&!ls.get('ist-mysig'))gs({a:'ad_mysig'}).then(x=>{if(x&&x.sig){ls.set('ist-mysig',x.sig);ls.set('ist-mysig-sv','1')}}).catch(()=>{});else if(!LK&&!ls.get('ist-mysig-sv'))gs({a:'ad_mysig',set:ls.get('ist-mysig')}).then(x=>{if(x&&x.ok)ls.set('ist-mysig-sv','1')}).catch(()=>{});if(!LK)$('lnk').hidden=false;if(LK)drawList();else{route();gs({a:'ad_om'}).then(x=>{if(x&&x.items){OMI=x.items;if(!$('hub').hidden)hubTiles()}}).catch(()=>{})}})();
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 try{const B=location.origin+location.pathname.replace(/[^/]*$/,''),mf={name:'المحاضر',short_name:'المحاضر',id:location.pathname+(location.hash?'?l':''),start_url:location.href,scope:B,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f5f6',theme_color:'#0f5c4a',icons:[{src:B+'icon-mh-192.png',sizes:'192x192',type:'image/png'},{src:B+'icon-mh-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};$('mfl').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
 </script>
