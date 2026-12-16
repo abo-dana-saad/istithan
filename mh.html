@@ -148,7 +148,7 @@ const ERR={auth:LK?'الرابط موقوف أو غير صحيح، اطلب را
 const errT=r=>ERR[r&&r.err]||'تعذّر التنفيذ، تأكد من الاتصال';
 
 let ITEMS=[],CUR=null,DIRTY=false,LOCKED=false,MTE=false,PENDO=null;
-const blank=()=>{const t=today(),m=t.slice(0,7),tp=TF||'w';return{id:'',t:tp,m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:TT[tp],ph:PH[tp],n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}],sig:''}};
+const blank=()=>{const t=today(),m=t.slice(0,7),tp=(TF==='w'||TF==='s')?TF:($('ft').value||'w');return{id:'',t:tp,m,mt:`لشهر ${MNS[+m.slice(5)-1]} ${m.slice(0,4)}م`,b:ls.get('mh-b')||'المحكمة العامة بالمجمعة',tag:TT[tp],ph:PH[tp],n:ls.get('mh-n')||'',rows:[{d:t,c:ls.get('mh-c')||'32 طن',r:''}],sig:''}};
 
 /* ---------- list ---------- */
 function fillFilters(){const ys=new Set([String(new Date().getFullYear()),...ITEMS.map(x=>EMO(x).slice(0,4))]);const cy=$('fy').value;
@@ -321,18 +321,17 @@ $('kdlg').addEventListener('click',async e=>{const b=e.target.closest('button');
   b.disabled=true;const r=await gs({a:'ad_mh_key',off:b.id==='koff'?1:0}).catch(()=>({}));b.disabled=false;
   if(!r.ok){toast(errT(r));return}MKEY=r.key||'';drawK();toast(MKEY?'الرابط جاهز ✓':'أُوقف الرابط')});
 /* ---------- hub / router ---------- */
-let TF=null,OMI=null;const TFN={w:'محاضر المياه',s:'محاضر الصرف الصحي'};
+let TF=null,OMI=null;const TFN={ws:'محاضر المياه والصرف',w:'محاضر المياه',s:'محاضر الصرف الصحي'};
 function hubTiles(){const ld=a=>a.length?'آخر محضر: '+esc(a[0]):'لا توجد محاضر بعد';
   const mhs=t=>ITEMS.filter(x=>x.t===t).map(x=>mLab(EMO(x))).sort().reverse(),om=k=>OMI?OMI.filter(x=>(x.d.k||'')===k).sort((a,b)=>String(b.d.dt||'').localeCompare(String(a.d.dt||''))):null;
-  const T=[['#t-w','💧','محضر المياه',(()=>{const a=ITEMS.filter(x=>x.t==='w');return a.length?`${a.length} محضر · آخر: ${esc(mLab(a.map(EMO).sort().pop()))}`:'لا توجد محاضر بعد'})()],
-    ['#t-s','🚛','محضر الصرف الصحي',(()=>{const a=ITEMS.filter(x=>x.t==='s');return a.length?`${a.length} محضر · آخر: ${esc(mLab(a.map(EMO).sort().pop()))}`:'لا توجد محاضر بعد'})()],
+  const T=[['#t-ws','💧','محاضر المياه والصرف',(()=>{const a=ITEMS,w=a.filter(x=>x.t==='w').length;return a.length?`مياه ${w} · صرف ${a.length-w} · آخر: ${esc(mLab(a.map(EMO).sort().pop()))}`:'لا توجد محاضر بعد'})()],
     ['om.html#k-o','📝','محضر مفتوح',(a=>a?(a.length?`${a.length} محضر · آخر: ${esc(a[0].d.dt||'')}`:'لا توجد محاضر بعد'):'محاضر رسمية تكتبها بنفسك')(om(''))],
     ['om.html#k-b','🔎','محضر بحث',(a=>a?(a.length?`${a.length} محضر · آخر: ${esc(a[0].d.dt||'')}`:'لا توجد محاضر بعد'):'محاضر البحث عن المعاملات')(om('b'))],
     ['om.html#k-t','📦','محضر نقل عهدة',(a=>a?(a.length?`${a.length} محضر · آخر: ${esc(a[0].d.dt||'')}`:'لا توجد محاضر بعد'):'تسليم واستلام العهد')(om('t'))]];
   $('hgrid').innerHTML=T.map(([h,i,t,d])=>`<a class="ht" href="${h}"><span class="hi">${i}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}
-function route(){if(LK)return;const m=location.hash.match(/^#t-([ws])$/);TF=m?m[1]:null;
+function route(){if(LK)return;const m=location.hash.match(/^#t-(ws|w|s)$/);TF=m?m[1]:null;
   if(!TF){if(DIRTY&&!confirm('توجد تغييرات غير محفوظة. تجاهلها؟')){history.back();return}DIRTY=false;$('hub').hidden=false;$('lc').hidden=true;$('ec').hidden=true;$('pvc').hidden=true;$('pgt').textContent='المحاضر';$('back').textContent='→ الرئيسية';$('back').href='./';hubTiles();return}
-  $('hub').hidden=true;$('lc').hidden=false;$('tohub').hidden=false;$('lch').textContent=TFN[TF];$('pgt').textContent=TFN[TF];$('ft').value=TF;$('ft').hidden=true;$('omb').hidden=true;$('back').textContent='→ الأنواع';$('back').href='mh.html';drawList()}
+  $('hub').hidden=true;$('lc').hidden=false;$('tohub').hidden=false;$('lch').textContent=TFN[TF];$('pgt').textContent=TFN[TF];if(TF==='ws'){$('ft').hidden=false}else{$('ft').value=TF;$('ft').hidden=true}$('omb').hidden=true;$('back').textContent='→ الأنواع';$('back').href='mh.html';drawList()}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{if(e.target.closest('#tohub')){location.hash=''}});
 /* ---------- start ---------- */
