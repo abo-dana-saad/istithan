@@ -818,7 +818,10 @@ function drawRepK({allD,ec,f1,per,hd,kp}){
     `<div class="rch"><h3>١) جدول الإدارات</h3><div class="tw"><table class="rtb"><thead><tr><th>الإدارة</th><th>الموظفون</th><th>عليهم حسم</th><th class="ka">أيام الغياب المنفذ</th><th class="kh">الساعات المحسومة</th></tr></thead><tbody>
     ${R.map(x=>`<tr><td class="l"><b>${esc(x.d)}</b></td><td>${x.e||'—'}</td><td>${x.n||'—'}</td><td class="ka">${x.a||'—'}</td><td class="kh">${x.h||'—'}</td></tr>`).join('')}
     <tr class="tot"><td class="l">المجموع</td><td>${E}</td><td>${nE}</td><td class="ka"><b>${g.a}</b></td><td class="kh"><b>${g.h}</b></td></tr></tbody></table></div></div>
-    <div class="rch"><h3>٢) الحسم المنفذ حسب الإدارة</h3>${lgK}${R.map(x=>kbar(x.d,x.a,x.h,ma,mh)).join('')}</div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل في هذه الفترة.</p>')+ftK;return}
+    <div class="rch"><h3>٢) الحسم المنفذ حسب الإدارة</h3>${lgK}${R.map(x=>kbar(x.d,x.a,x.h,ma,mh)).join('')}</div>${(()=>{const dm={};(D.emps||[]).forEach(e=>dm[e.n]=e.d);const EM=[...new Set(KD.map(k=>k.n))].map(n=>{const x=KD.filter(k=>k.n===n),am=Array(12).fill(0),hm=Array(12).fill(0);x.forEach(k=>{const i=+k.d.slice(5,7)-1;k.k==='a'?am[i]++:hm[i]+=k.v});return{n,d:dm[n]||(x[0]&&x[0].dep)||'',am,hm,...ag(x)}}).sort((a,b)=>b.a-a.a||b.h-a.h||a.n.localeCompare(b.n,'ar'));
+      return`<div class="rch"><h3>٣) الموظفون${MS.length?' حسب الشهر':''}</h3><p>غ: أيام الغياب المنفذة · س: الساعات المنفذة.</p><div class="tw"><table class="rtb kmx"><thead><tr><th>م</th><th>الموظف</th>${MS.map(i=>`<th>${MON[i]}</th>`).join('')}<th class="ka">أيام الغياب</th><th class="kh">الساعات</th></tr></thead><tbody>
+      ${EM.map((x,j)=>`<tr><td>${j+1}</td><td class="l"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></td>${MS.map(i=>`<td>${cell(x.am[i],x.hm[i])}</td>`).join('')}<td class="ka"><b>${x.a||'—'}</b></td><td class="kh"><b>${x.h||'—'}</b></td></tr>`).join('')}
+      <tr class="tot"><td></td><td class="l">المجموع</td>${MS.map(i=>`<td>${cell(EM.reduce((s,x)=>s+x.am[i],0),EM.reduce((s,x)=>s+x.hm[i],0))}</td>`).join('')}<td class="ka"><b>${g.a}</b></td><td class="kh"><b>${g.h}</b></td></tr></tbody></table></div></div>`})()}`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل في هذه الفترة.</p>')+ftK;return}
   // department
   const KR=KD.filter(k=>k.dep===RD),names=[...new Set([...(D.emps||[]).filter(e=>e.a&&e.d===RD).map(e=>e.n),...KR.map(k=>k.n)])];
   const ALL=names.map(n=>{const x=KR.filter(k=>k.n===n),am=Array(12).fill(0),hm=Array(12).fill(0);x.forEach(k=>{const i=+k.d.slice(5,7)-1;k.k==='a'?am[i]++:hm[i]+=k.v});return{d:n,...ag(x),am,hm,ds:x.filter(k=>k.k==='a').map(k=>k.d).sort()}}).sort((a,b)=>b.a-a.a||b.h-a.h||a.d.localeCompare(b.d,'ar'));
@@ -847,7 +850,7 @@ function drawRepK({allD,ec,f1,per,hd,kp}){
    <div class="rch"><h3>٢) الحسم المنفذ ${SEL.size?'للموظفين المختارين':'لموظفي الإدارة'}</h3>${lgK}${EL.map(x=>kbar(x.d,x.a,x.h,Math.max(1,...EL.map(y=>y.a)),Math.max(1,...EL.map(y=>y.h)),' be')).join('')}</div>`:'<p class="note" style="text-align:center;padding:30px">لا يوجد حسم منفذ مسجّل لموظفي هذه الإدارة في هذه الفترة.</p>')+ftK;
 }
 /* report */
-let RD='',SEL=new Set(),SELD='',RMODE='t',RK=false,RTY='p';
+let RD='',SEL=new Set(),SELD='',RMODE='t',RK=false,RTY='p',KONLY=false;
 function openRep(){MPO='';RD=$('tdp').value||'';$('rep').hidden=false;document.body.classList.add('repon');drawRep();scrollTo(0,0)}
 function closeRep(){$('rep').hidden=true;document.body.classList.remove('repon');render()}
 function drawRep(){
@@ -867,7 +870,7 @@ function drawRep(){
   const rank=(arr,k)=>{let rk=0,pv=null;[...arr].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k]).forEach((x,i)=>{const v=Math.round(x[k]*10);if(v!==pv){rk=i+1;pv=v}x[k+'R']=rk})};rank(L,'c');rank(L,'q');
   const RT=RK?'تقرير الاستئذان والحسم المنفذ':'تقرير الاستئذان',per=perLab(),nD=L.filter(x=>x.q!=null).length;
   const A=RD?AA.filter(r=>r.dep===RD):AA,N=A.length,HO=A.some(r=>r.old),TT=[0,1,2].map(i=>A.filter(r=>tyI(r.ty)===i).length);
-  document.querySelectorAll('#rty button').forEach(b=>b.classList.toggle('on',b.dataset.t===RTY));const KK=RK?(D.ded||[]).filter(k=>mOK(k.d)):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
+  $('rty').style.display=KONLY?'none':'';document.querySelectorAll('#rty button').forEach(b=>b.classList.toggle('on',b.dataset.t===RTY));const KK=RK?(D.ded||[]).filter(k=>mOK(k.d)):[],kS=f=>{const x=KK.filter(f);return{a:x.filter(k=>k.k==='a').length,h:x.filter(k=>k.k==='h').reduce((s,k)=>s+k.v,0)}};
   const kTh=RK?'<th class="ka">أيام غياب منفذة</th><th class="kh">ساعات منفذة</th>':'',kTd=(g,b)=>RK?`<td class="ka">${b?'<b>':''}${g.a||'—'}${b?'</b>':''}</td><td class="kh">${b?'<b>':''}${g.h||'—'}${b?'</b>':''}</td>`:'',kKp=g=>RK?[[g.a,'أيام غياب منفذة'],[g.h,'ساعات منفذة']]:[];
   const kNote=RK?' الحسم المنفذ (أيام الغياب والساعات) بند مستقل لا يدخل في أعداد الاستئذان ونسبه.':'';
   const lg=`<div class="rlg"><span><i style="background:var(--t1)"></i>حضور متأخر</span><span><i style="background:var(--t2)"></i>خروج مبكر</span>${HO?'<span><i style="background:#9aa7ab"></i>غير مصنّف (من الملف السابق)</span>':''}</div>`;
@@ -939,7 +942,7 @@ function drawRep(){
   `<div class="rch"><h3>١) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>
   <div class="rch"><h3>٢) استئذانات موظفي الإدارة</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,me,x=>x.c?`${x.c}<small>${f1(x.c/N*100)}٪ من الإدارة</small>`:'0',ine,' be')}</div>`+ft;
 }
-$('repb').addEventListener('click',()=>{RTY='p';RK=false;openRep()});$('krep').addEventListener('click',()=>{RTY='k';RK=false;openRep()});$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
+$('repb').addEventListener('click',()=>{RTY='p';RK=false;KONLY=false;openRep()});$('krep').addEventListener('click',()=>{RTY='k';RK=false;KONLY=true;openRep()});$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
 $('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rty').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;RTY=b.dataset.t;RK=RTY==='b';drawRep()});
 $('rsel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;c.checked?SEL.add(c.value):SEL.delete(c.value);drawRep()});
 $('rsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.md){RMODE=b.dataset.md;drawRep();return}const t=b.dataset.top;if(t==null)return;const names=[...$('rsel').querySelectorAll('input[type=checkbox]')].map(i=>i.value);SEL=new Set(t==='all'?names:names.slice(0,+t));drawRep()});
