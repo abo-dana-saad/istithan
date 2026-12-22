@@ -388,7 +388,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
     <div id="klist"></div>
   </div>
   <div class="card">
-    <h2 id="kyt">ملخص السنة</h2>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 id="kyt" style="margin:0">ملخص السنة</h2><button class="btn gh" id="krep">📊 التقرير</button></div>
     <p class="note">غ: أيام الغياب المنفذة · س: الساعات المنفذة. اضغط على اسم الموظف لعرض بطاقته.</p>
     <div class="tw"><table class="kmx" id="kmx"></table></div>
   </div>
@@ -939,7 +939,7 @@ function drawRep(){
   `<div class="rch"><h3>١) تفاصيل الموظفين${MS.length?' حسب الشهر':''}</h3>${empTable(EL,true)}</div>
   <div class="rch"><h3>٢) استئذانات موظفي الإدارة</h3><p>مرتّبة من الأكثر إلى الأقل، مقسّمة حسب النوع.</p>${lg}${bars(EL,me,x=>x.c?`${x.c}<small>${f1(x.c/N*100)}٪ من الإدارة</small>`:'0',ine,' be')}</div>`+ft;
 }
-$('repb').addEventListener('click',openRep);$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
+$('repb').addEventListener('click',()=>{RTY='p';RK=false;openRep()});$('krep').addEventListener('click',()=>{RTY='k';RK=false;openRep()});$('rpx').addEventListener('click',closeRep);$('rpp').addEventListener('click',()=>window.print());
 $('rpd').addEventListener('change',()=>{RD=$('rpd').value;drawRep()});$('rty').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;RTY=b.dataset.t;RK=RTY==='b';drawRep()});
 $('rsel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;c.checked?SEL.add(c.value):SEL.delete(c.value);drawRep()});
 $('rsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.md){RMODE=b.dataset.md;drawRep();return}const t=b.dataset.top;if(t==null)return;const names=[...$('rsel').querySelectorAll('input[type=checkbox]')].map(i=>i.value);SEL=new Set(t==='all'?names:names.slice(0,+t));drawRep()});
