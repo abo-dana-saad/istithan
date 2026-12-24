@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6b5a2e">
+<meta name="robots" content="noindex">
+<title>تعديل الهيكل التنظيمي</title>
+<link rel="icon" href="icon-rased-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3ee;--card:#fff;--tx:#14232a;--mut:#5a6b66;--bd:#dde3dc;--pri:#6b5a2e;--acc:#8a7640;--ex:#a63d40;--ok:#1b7a4c;--sh:0 1px 2px rgba(16,30,60,.06),0 6px 20px rgba(16,30,60,.06)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
+button,input,select{font:inherit}
+.hero{background:var(--pri);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 46px}
+.hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hin h1{margin:0;font-size:1.3rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
+.pill{margin-inline-start:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;text-decoration:none}
+main{max-width:1100px;margin:-30px auto 0;padding:0 12px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:1.05rem;margin:0 0 10px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--pri);color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+.btn.gh{background:#fff;color:var(--pri);border:1px solid var(--bd)}.btn.ok{background:var(--ok)}.btn.dg{background:#fff;color:var(--ex);border:1px solid #f0c9c5}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:.86rem}
+.btn:disabled{opacity:.5;cursor:default}
+.note{color:var(--mut);font-size:.88rem;margin:6px 0}
+input,select{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:#fff;color:var(--tx);min-height:40px;max-width:100%;width:100%}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--mut);font-weight:600}
+.dlg{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:16px;overflow:auto}
+.dlg.on{display:flex}.dlg .card{width:min(520px,100%);margin-top:30px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14232a;color:#fff;padding:10px 16px;border-radius:12px;z-index:90;font-size:.92rem;max-width:92vw}
+.orgv{overflow:auto}
+.org{direction:rtl;color:#222;background:#fff;border-radius:10px;padding:6px 4px}
+.org .ohd{display:flex;align-items:center;gap:12px;padding:4px 2px 8px}
+.org .ohd img{height:64px;width:auto}
+.org .ohd b{display:block;font-size:1.25rem;color:#197860}
+.org .ohd span{font-size:.9rem;color:#595959;font-weight:600}
+.org .ogold{height:5px;background:#ffbd04;border-radius:3px;margin:0 0 12px}
+.org .ob{position:relative;border-radius:5px;padding:6px 8px;color:#fff;text-align:center}
+.org .ot{font-weight:600;font-size:.86rem}
+.org .os{font-size:.74rem;margin-top:2px}
+.org .pr{background:#00b050;min-width:200px}.org .pr .ot{font-size:1rem}
+.org .gr{background:#595959}
+.org .ol{background:#3c5a18}
+.org .off{background:#cbcbcb}
+.org .och{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px}
+.org .oe{font:inherit;border:0;cursor:pointer;background:#fff;color:#222;border-radius:999px;padding:0 8px;font-size:.72rem;line-height:1.7;min-height:0}
+.org .os .oe{background:none;color:#fff;padding:0;font-weight:600;font-size:.74rem}
+.org .oe:hover{box-shadow:0 0 0 2px #ffbd04}
+.org .orow{display:flex;gap:8px;justify-content:center;align-items:flex-start}
+.org .ln{position:absolute;background:#8a8a8a;display:block}
+.org .ovl{width:2px;height:14px;background:#8a8a8a;margin:0 auto}
+.org .otw{position:relative;display:flex;gap:24px;align-items:flex-start}
+.org .otw>.ln{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
+.org .otw>.ocol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.org .otw .sr{left:-12px;top:50%;width:12px;height:2px;margin-top:-1px}
+.org .otw .sl{right:-12px;top:50%;width:12px;height:2px;margin-top:-1px}
+.org .otw .orow{gap:12px}
+.org .otw .orow>.ob{flex:1}
+.org .amr{display:flex;justify-content:center}.org .amr>.ob{width:62%}
+.org .o3w{position:relative;padding-top:16px;display:flex;gap:10px;align-items:flex-start}
+.org .o3w>.ln{top:0;height:2px;right:calc((100% - 20px)/7);left:calc((100% - 20px)/7)}
+.org .odp{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+.org .odp.wd{flex:1.5}
+.org .odp>.ln{top:-16px;height:16px;left:50%;width:2px;margin-left:-1px}
+.org .osec{display:flex;flex-direction:column;gap:6px;padding-right:14px;margin-top:6px}
+.org .osec .ln.v{right:-9px;top:-6px;width:2px;height:calc(100% + 6px)}
+.org .osec .ob:last-child .ln.v{height:22px}
+.org .osec .ln.h{right:-9px;top:14px;width:9px;height:2px}
+.org .oun{margin-top:12px;border:1.5px dashed #b2352e;border-radius:8px;padding:8px;color:#b2352e;font-size:.8rem;text-align:center}
+.org .oun .oe{background:#fbe9e7;color:#b2352e}
+.orgx .org{padding:0}.orgx .ot,.orgx .os,.orgx .oe{white-space:nowrap}
+@media(max-width:700px){.orgv .otw,.orgv .o3w{flex-direction:column;align-items:stretch;padding-top:0;gap:8px}.orgv .otw>.ln,.orgv .o3w>.ln,.orgv .odp>.ln,.orgv .otw .sr,.orgv .otw .sl{display:none}.orgv .amr>.ob{width:100%}.orgv .ohd img{height:50px}.orgv .ohd b{font-size:1.05rem}}
+
+.org .oe{cursor:pointer}
+.org .oe.oc{box-shadow:0 0 0 2px #ffbd04;background:#fff3c4}.org .os .oe.oc{background:#ffbd04;color:#222;padding:0 6px;border-radius:999px}
+.pl{display:flex;flex-direction:column;gap:6px}
+.pi{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff}
+.pi .d{flex:1;min-width:220px;font-weight:600}.pi small{display:block;color:var(--mut);font-weight:400}
+.lk{background:#f6f3ea;border:1px solid #e6dcc2;border-radius:12px;padding:10px}
+.lk input{direction:ltr;font-size:.85rem}
+.bad{color:var(--ex);font-weight:600}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hin"><div><h1>تعديل الهيكل التنظيمي</h1><p id="sub">التعديلات تُرسل للإدارة، ولا يتغيّر الهيكل إلا بعد اعتمادها</p></div><a class="pill" id="home" href="./" hidden>↩ راصد</a></div></header>
+<main>
+  <div class="card" id="vmsg" hidden><p class="note" id="msg" style="margin:0"></p></div>
+  <div class="card" id="vadm" hidden>
+    <h2>رابط تعديل الهيكل</h2>
+    <p class="note">ترسله لموظف يعدّل في الهيكل (الاسم، الوحدة، الوظيفة، والنقل بين الإدارات والأقسام) دون حذف أو إضافة. كل تعديل يصلك هنا طلبًا، ولا يتغيّر الهيكل إلا باعتمادك.</p>
+    <div id="lkb"></div>
+  </div>
+  <div class="card" id="vpend" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pt">التعديلات المرسلة</h2><span class="row" id="pall"></span></div>
+    <div class="pl" id="pl"></div>
+  </div>
+  <div class="card" id="vorg" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">الهيكل</h2><span class="note" style="margin:0" id="oh"></span></div>
+    <div class="orgv"><div class="org" id="org"></div></div>
+  </div>
+</main>
+
+<div class="dlg" id="dlg"><div class="card">
+  <h2 id="dt">تعديل</h2>
+  <div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
+    <label class="f">الاسم<input id="fn" maxlength="80" autocomplete="off"></label>
+    <label class="f">الوحدة<select id="fu"></select></label>
+    <label class="f">الوظيفة<select id="fjs"></select></label>
+    <label class="f" id="fjw" hidden>اكتب الوظيفة<input id="fj" maxlength="40" autocomplete="off"></label>
+  </div>
+  <p class="note" id="fcur"></p>
+  <p class="note bad" id="fmsg"></p>
+  <div class="row"><button class="btn" id="fsave">إرسال للاعتماد</button><button class="btn gh" id="fcan">إلغاء</button><button class="btn dg" id="fund" hidden style="margin-inline-start:auto">سحب التعديل</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const GS='https://script.google.com/macros/s/AKfycbxoo__CllJUWA1jQWMDRCIjAwuF2PU_gqyWW7Krmn5Cw-5ZFyO71ShZGVu6yu6zh_QFuQ/exec',AKK='istithan-ak',AK=(()=>{try{return localStorage.getItem(AKK)}catch(e){return null}})();
+const OK=(location.hash.match(/^#k-([A-Za-z0-9]{10,64})$/)||[])[1]||'',ADM=!OK&&!!AK;
+const LOGO='data:image/webp;base64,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';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tT;function toast(t,ms=3000){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,ms)}
+async function gs(o,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify(OK?{...o,ok_k:OK}:{...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const errT=r=>({auth:OK?'الرابط غير صالح أو أُوقف — اطلب رابطًا جديدًا من الإدارة':'لا توجد صلاحية، افتح راصد من رابط الإدارة',dup:'هذا الاسم موجود في الهيكل',nf:'الموظف غير موجود في الهيكل، حدّث الصفحة',bad:'أكمل البيانات',max:'طلبات كثيرة بانتظار الاعتماد'})[r&&r.err]||'تعذّر الاتصال، حاول مرة أخرى';
+const ORG={pres:'رئيس المحكمة',off:'مكتب رئيس المحكمة',dw:'الدوائر القضائية',perf:'قسم مراقبة الأداء والعمليات',exe:'إدارة التنفيذ القضائي',
+  ast:'مساعد رئيس المحكمة',asto:'مكتب مساعد رئيس المحكمة',tech:'المكتب الفني',jud:'قسم شؤون القضاة',am:'أمانة المحكمة',tns:'المكتب التنسيقي',
+  svc:'إدارة الخدمات المشتركة',com:'قسم الاتصالات الإدارية',mnt:'قسم الخدمات والصيانة',hr:'قسم الموارد البشرية',
+  isn:'إدارة الإسناد القضائي',exp:'قسم الخبراء',res:'قسم الباحثين',bai:'قسم محضري الخصوم',sec:'قسم أمانة السر',ses:'قسم الجلسات',
+  cla:'إدارة الدعاوى والأحكام',ben:'قسم خدمات المستفيدين',dlv:'قسم تسليم الأحكام',doc:'قسم الوثائق والمحفوظات',cls:'قسم الدعاوى'};
+const ORG_K=Object.fromEntries(Object.entries(ORG).map(([k,v])=>[v,k]));
+const ORG_KIDS={svc:['com','mnt','hr'],isn:['exp','res','bai','sec','ses'],cla:['ben','dlv','doc','cls'],am:['tns']};
+const ORG_GRP=[['رئاسة المحكمة',['pres','off','dw','perf','exe','ast','asto','tech','jud']],['أمانة المحكمة',['am','tns']],['إدارة الخدمات المشتركة',['svc','com','mnt','hr']],['إدارة الإسناد القضائي',['isn','exp','res','bai','sec','ses']],['إدارة الدعاوى والأحكام',['cla','ben','dlv','doc','cls']]];
+const ORG_JOBS=['مدير الإدارة','رئيس القسم','مدير المكتب','الأمين','مساعد الأمين','مراسل','سائق','معقب','استقبال'];
+const orgLead=j=>/^(مدير|رئيس|الأمين$|مساعد الأمين)/.test(String(j||'').trim());
+const orgShort=n=>{const t=String(n).trim().split(/\s+/).filter(w=>w!=='بن'&&w!=='ابن');return t.length>3?[t[0],t[1],t[t.length-1]].join(' '):t.join(' ')};
+
+let ORGR=[],PEND=[],KEY='',CUR=null;
+function orgHTML(rows,chg){const M={},U=[];Object.keys(ORG).forEach(k=>M[k]={h:[],e:[]});
+  rows.forEach((r,i)=>{const k=ORG_K[r.u];if(!k){U.push({i,r});return}(orgLead(r.j)?M[k].h:M[k].e).push({i,r})});
+  const cnt=k=>M[k].h.length+M[k].e.length,on=k=>k==='pres'||cnt(k)>0||(ORG_KIDS[k]||[]).some(c=>cnt(c)>0);
+  const nm=(x,lead)=>`<span class="oe${chg.has(x.r.n)?' oc':''}" data-pn="${esc(x.r.o||x.r.n)}" role="button" tabindex="0" title="${esc(x.r.n)}">${esc(orgShort(x.r.n))}${!lead&&x.r.j?` (${esc(x.r.j)})`:''}</span>`;
+  const box=(k,cls,ln='')=>`<div class="ob ${on(k)?cls:'off'}">${ln}<div class="ot">${esc(ORG[k])}</div>${M[k].h.map(x=>`<div class="os">${esc(x.r.j)}: ${nm(x,1)}</div>`).join('')}${M[k].e.length?`<div class="och">${M[k].e.map(x=>nm(x)).join('')}</div>`:''}</div>`;
+  const R='<i class="ln sr"></i>',Lf='<i class="ln sl"></i>',T='<i class="ln v"></i><i class="ln h"></i>';
+  const dep=(k,w)=>`<div class="odp${w?' wd':''}"><i class="ln"></i>${box(k,'ol')}<div class="osec">${ORG_KIDS[k].map(c=>box(c,'gr',T)).join('')}</div></div>`;
+  return `<div class="ohd"><img src="${LOGO}" alt="شعار وزارة العدل"><div><b>المحكمة العامة بالمجمعة</b><span>الهيكل التنظيمي</span></div></div><div class="ogold"></div>
+  <div class="orow">${box('pres','pr')}</div><div class="ovl"></div>
+  <div class="otw"><i class="ln"></i><div class="ocol">${box('off','gr',R)}${box('dw','gr',R)}${box('perf','gr',R)}${box('exe','gr',R)}</div>
+    <div class="ocol"><div class="orow">${box('ast','gr',Lf)}${box('asto','gr',Lf)}</div>${box('tech','gr',Lf)}${box('jud','gr',Lf)}</div></div>
+  <div class="ovl"></div><div class="amr">${box('am','ol')}</div>
+  <div class="otw"><i class="ln"></i><div class="ocol"></div><div class="ocol" style="align-items:flex-start;padding:8px 0 2px">${box('tns','gr',Lf)}</div></div>
+  <div class="o3w"><i class="ln"></i>${dep('svc')}${dep('isn',1)}${dep('cla')}</div>
+  ${U.length?`<div class="oun"><b>خارج الوحدات المعروفة (${U.length})</b><div class="och">${U.map(x=>nm(x)).join('')}</div></div>`:''}`}
+const unitOpts=sel=>(sel&&!ORG_K[sel]?`<option selected>${esc(sel)}</option>`:'')+ORG_GRP.map(([g,ks])=>`<optgroup label="${esc(g)}">${ks.map(k=>`<option${ORG[k]===sel?' selected':''}>${esc(ORG[k])}</option>`).join('')}</optgroup>`).join('');
+function desc(p){const a=p.n,b=p.to,mv=p.fr.u!==b.u,jc=(p.fr.j||'')!==(b.j||''),rn=a!==b.n,L=[];
+  if(rn)L.push(`تعديل الاسم إلى «${esc(b.n)}»`);
+  if(mv)L.push(`نقل من ${esc(p.fr.u)} إلى <b>${esc(b.u)}</b>`);
+  if(jc)L.push(orgLead(b.j)?`تكليف ${esc(b.j)}`:orgLead(p.fr.j)?`إعفاء من ${esc(p.fr.j)}${b.j?' ليصبح '+esc(b.j):''}`:`تغيير الوظيفة إلى ${esc(b.j||'بدون وظيفة')}`);
+  return `<b>${esc(a)}</b>: ${L.join('، ')||'بلا تغيير'}`}
+function view(){const P={};PEND.forEach(p=>P[p.n]=p);
+  const rows=ORGR.map(r=>P[r.n]?{n:P[r.n].to.n,u:P[r.n].to.u,j:P[r.n].to.j,o:r.n}:r),chg=new Set(PEND.map(p=>p.to.n));
+  $('org').innerHTML=orgHTML(rows,chg);$('vorg').hidden=false;
+  $('oh').textContent=OK?'اضغط أي اسم لتعديله — الأسماء المظلّلة عليها تعديل بانتظار الاعتماد':'المظلّل: تعديل بانتظار اعتمادك (يظهر بعد التعديل)';
+  $('vpend').hidden=!PEND.length&&!ADM;$('pt').textContent=ADM?`طلبات بانتظار اعتمادك (${PEND.length})`:`تعديلاتك بانتظار الاعتماد (${PEND.length})`;
+  $('pall').innerHTML=ADM&&PEND.length?'<button class="btn ok sm" data-all="1">✔ اعتماد الكل</button><button class="btn dg sm" data-all="0">✕ رفض الكل</button>':'';
+  $('pl').innerHTML=PEND.length?PEND.map(p=>`<div class="pi"><div class="d">${desc(p)}<small>${esc(p.t||'')}${p.by?' — '+esc(p.by):''}</small></div>${ADM?`<button class="btn ok sm" data-ok="${esc(p.id)}">✔ اعتماد</button><button class="btn dg sm" data-no="${esc(p.id)}">✕ رفض</button>`:`<button class="btn gh sm" data-cx="${esc(p.id)}">سحب</button>`}</div>`).join(''):'<p class="note" style="margin:0">لا توجد طلبات.</p>'}
+function drawLink(){const u=KEY?location.origin+location.pathname+'#k-'+KEY:'';
+  $('lkb').innerHTML=KEY?`<div class="lk"><div class="row"><input id="lku" readonly value="${esc(u)}" style="flex:1;min-width:220px"><button class="btn sm" id="lkc">📋 نسخ</button>${navigator.share?'<button class="btn gh sm" id="lks">مشاركة</button>':''}</div>
+   <div class="row" style="margin-top:8px"><button class="btn gh sm" id="lkr">↻ رابط جديد</button><button class="btn dg sm" id="lko">إيقاف الرابط</button></div></div>`:`<button class="btn" id="lkn">+ إنشاء رابط</button>`}
+async function load(){
+  if(!OK&&!AK){$('vmsg').hidden=false;$('msg').textContent='هذه الصفحة تُفتح من رابط تعديل الهيكل، أو من راصد برابط الإدارة.';return}
+  const r=await gs({a:OK?'og_get':'ad_og'}).catch(()=>({}));
+  if(!r.ok){$('vmsg').hidden=false;$('msg').textContent=errT(r);return}
+  ORGR=r.org||[];PEND=r.pend||[];if(ADM){KEY=r.k||'';$('vadm').hidden=false;$('home').hidden=false;$('sub').textContent='راجع طلبات تعديل الهيكل واعتمدها';drawLink()}
+  view()}
+function openE(n){const r=ORGR.find(x=>x.n===n);if(!r)return;const p=PEND.find(x=>x.n===n),t=p?p.to:r;CUR=r;
+  $('dt').textContent='تعديل في الهيكل';$('fn').value=t.n;$('fu').innerHTML=unitOpts(t.u);
+  const jl=[...new Set([...ORG_JOBS,...ORGR.map(x=>x.j).filter(Boolean)])],op=a=>a.map(j=>`<option value="${esc(j)}"${j===(t.j||'')?' selected':''}>${esc(j)}</option>`).join('');
+  $('fjs').innerHTML=`<option value=""${t.j?'':' selected'}>موظف (بدون وظيفة)</option><optgroup label="القيادة">${op(jl.filter(orgLead))}</optgroup><optgroup label="وظائف أخرى">${op(jl.filter(j=>!orgLead(j)))}</optgroup><option value="__o">أخرى… اكتبها</option>`;
+  $('fj').value='';$('fjw').hidden=true;$('fmsg').textContent='';
+  $('fcur').innerHTML=`الحالي: ${esc(r.u)}${r.j?' — '+esc(r.j):''}${p?'<br><b style="color:#8a6d00">عليه تعديل بانتظار الاعتماد</b>':''}`;
+  $('fund').hidden=!p;$('fund').dataset.id=p?p.id:'';$('dlg').classList.add('on')}
+$('org').addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(b&&OK)openE(b.dataset.pn)});
+$('org').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=e.target.closest('[data-pn]');if(b&&OK)openE(b.dataset.pn)}});
+$('fjs').addEventListener('change',()=>{const o=$('fjs').value==='__o';$('fjw').hidden=!o;if(o)$('fj').focus()});
+$('fcan').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('fsave').addEventListener('click',async()=>{const n=$('fn').value.replace(/\s+/g,' ').trim(),u=$('fu').value,js=$('fjs').value,j=js==='__o'?$('fj').value.replace(/\s+/g,' ').trim():js;
+  if(js==='__o'&&!j){$('fmsg').textContent='اكتب الوظيفة';return}if(!n){$('fmsg').textContent='اكتب الاسم';return}if(!u){$('fmsg').textContent='اختر الوحدة';return}
+  if(n!==CUR.n&&ORGR.some(x=>x.n===n)){$('fmsg').textContent='هذا الاسم موجود في الهيكل';return}
+  const b=$('fsave');b.disabled=true;const r=await gs({a:'og_prop',n:CUR.n,to:{n,u,j}}).catch(()=>({}));b.disabled=false;
+  if(!r.ok){$('fmsg').textContent=errT(r);return}PEND=r.pend||[];$('dlg').classList.remove('on');view();
+  toast(PEND.some(p=>p.n===CUR.n)?'أُرسل للاعتماد ✓':'لا يوجد تغيير — أُلغي أي تعديل سابق')});
+$('fund').addEventListener('click',async()=>{const r=await gs({a:'og_cancel',id:$('fund').dataset.id}).catch(()=>({}));if(!r.ok){toast(errT(r));return}PEND=r.pend||[];$('dlg').classList.remove('on');view();toast('سُحب التعديل')});
+$('pl').addEventListener('click',async e=>{const b=e.target.closest('[data-ok],[data-no],[data-cx]');if(!b)return;b.disabled=true;
+  if(b.dataset.cx){const r=await gs({a:'og_cancel',id:b.dataset.cx}).catch(()=>({}));if(r.ok){PEND=r.pend||[];view();toast('سُحب التعديل')}else{b.disabled=false;toast(errT(r))}return}
+  await doIds([b.dataset.ok||b.dataset.no],!!b.dataset.ok)});
+$('pall').addEventListener('click',async e=>{const b=e.target.closest('[data-all]');if(!b)return;const ok=b.dataset.all==='1';
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent=ok?'تأكيد اعتماد الكل':'تأكيد رفض الكل';return}await doIds(PEND.map(p=>p.id),ok)});
+async function doIds(ids,ok){const r=await gs({a:'ad_og_do',ids,ok:ok?1:0}).catch(()=>({}));if(!r.ok){toast(errT(r));view();return}
+  PEND=r.pend||[];ORGR=r.org||ORGR;view();toast(ok?(r.skip&&r.skip.length?`اعتُمد ${r.done.length}، وتعذّر ${r.skip.length} (تغيّر الهيكل) — راجعه`:'اعتُمد ✓ وتحدّث الهيكل'):'رُفض')}
+$('lkb').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='lkc'){try{await navigator.clipboard.writeText($('lku').value);toast('نُسخ ✓')}catch(x){$('lku').select();document.execCommand('copy');toast('نُسخ ✓')}return}
+  if(b.id==='lks'){navigator.share({title:'تعديل الهيكل التنظيمي',url:$('lku').value}).catch(()=>{});return}
+  if(b.id==='lko'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الإيقاف';return}
+  if(b.id==='lkr'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد — يتوقف الرابط القديم';return}
+  b.disabled=true;const r=await gs({a:'ad_og_ck',off:b.id==='lko'?1:0,renew:b.id==='lkr'?1:0}).catch(()=>({}));b.disabled=false;
+  if(!r.ok){toast(errT(r));return}KEY=r.k||'';drawLink();toast(b.id==='lko'?'أُوقف الرابط':'جاهز — انسخ الرابط وأرسله')});
+addEventListener('hashchange',()=>location.reload());
+load();
+</script>
+</body>
+</html>
