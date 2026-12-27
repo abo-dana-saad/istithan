@@ -307,7 +307,7 @@ $('imok').addEventListener('click',async()=>{const A=IMP.filter(x=>x.kind==='att
 const RSM={},RSL={};async function rsmLoad(y){if(RSM[y]||RSL[y])return;RSL[y]=1;try{const r=await gs({a:'ad_get',year:String(y)},90000);if(!r||!r.recs)throw 0;const o={},add=(k,c,t)=>{const x=o[k]||(o[k]={d:0,o:0});x[t]+=c};
     r.recs.forEach(x=>{if(x.st==='معتمد'&&String(x.d).startsWith(String(y)))add(x.n+'|'+String(x.d).slice(0,7),1,'d')});(r.old||[]).forEach(x=>add(x.n+'|'+y+'-'+String(x.mo).padStart(2,'0'),+x.c||0,'o'));RSM[y]=o;if(!$('v-rp').hidden)drawRp()}catch(e){RSL[y]=0}}
 function fillRp(){rsmLoad(YR);const opts=MON.map((m,i)=>`<option value="${i}">${m}</option>`).join('');const ms=ROWS.filter(r=>r.m.startsWith(YR)).map(r=>+r.m.slice(5)-1);
-  $('rf').innerHTML=opts;$('rt').innerHTML=opts;$('rf').value=ms.length?Math.min(...ms):0;$('rt').value=ms.length?Math.max(...ms):today.getMonth();drawRp()}
+  $('rf').innerHTML=opts;$('rt').innerHTML=opts;$('rf').value=ms.length?Math.min(...ms):0;$('rt').value=+YR===today.getFullYear()?today.getMonth():ms.length?Math.max(...ms):11;$('rf').value=0;drawRp()}
 ['rf','rt','rd','rs','rv','rc'].forEach(id=>$(id).addEventListener('change',drawRp));
 const pc=(v,w)=>w?(Math.round(v/w*1000)/10).toFixed(1)+'٪':'—';
 const SB=[['n','بالاسم'],['t','الأكثر إجمالًا'],['0','مرضي'],['1','متفرق'],['2','اعتيادي'],['3','غياب'],['4','مهمة'],['5','حضور متأخر'],['6','خروج مبكر'],['p','استئذانًا (تأخر + خروج)'],['7','أخرى'],['8','حسم أيام'],['9','حسم ساعات']];
