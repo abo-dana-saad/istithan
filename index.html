@@ -282,6 +282,15 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
 .org .oun .oe{background:#fbe9e7;color:#b2352e}
 .orgx .org{padding:0}.orgx .ot,.orgx .os,.orgx .oe{white-space:nowrap}
 @media(max-width:700px){#org .otw,#org .o3w{flex-direction:column;align-items:stretch;padding-top:0;gap:8px}#org .otw>.ln,#org .o3w>.ln,#org .odp>.ln,#org .otw .sr,#org .otw .sl{display:none}#org .amr>.ob{width:100%}#org .ohd img{height:50px}#org .ohd b{font-size:1.05rem}}
+.dcard{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--acl,#eef4ee);border:1.5px solid var(--pri)}
+.dcard .dn{background:var(--pri);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:1.15rem;min-width:84px;text-align:center}
+.dcard .dt{flex:1;display:grid;gap:2px;min-width:140px}.dcard .dt b{font-size:1.1rem}.dcard .dt small{color:var(--mut);font-weight:600}
+.dcard .rel,.grp .rel{font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 10px;background:#fff;border:1px solid var(--pri);color:var(--pri)}
+.dcard.we{border-color:#c0675e;background:#fdecec}.dcard.we .dn,.grp.we .dn{background:#a8443a}.dcard.we .rel,.grp.we .rel{border-color:#c0675e;color:#a8443a}
+.dcard .nv{display:flex;gap:4px}.dcard .nv button{border:1px solid var(--bd);background:#fff;border-radius:8px;min-width:34px;height:34px;font:inherit;font-weight:800;cursor:pointer}
+.grp{margin:16px 0 8px;padding:8px 10px;border-radius:12px;background:var(--acl,#eef4ee);border-inline-start:5px solid var(--pri);color:var(--tx);flex-wrap:wrap}
+.grp .dn{background:var(--pri);color:#fff;border-radius:8px;padding:4px 10px;font-weight:800}.grp .gd{font-weight:800}.grp .gc{margin-inline-start:auto;font-size:.8rem;font-weight:800;color:var(--pri)}
+.grp.we{background:#fdecec;border-inline-start-color:#a8443a}
 </style>
 </head>
 <body>
@@ -334,7 +343,7 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
     <h2>تسجيل مباشر من الإدارة</h2>
     <div class="tsel" id="qty"><button data-t="0" class="on">حضور متأخر</button><button data-t="1">خروج مبكر</button></div>
     <div class="row" style="margin-top:8px"><input id="qd" type="date" style="max-width:180px" title="تاريخ الاستئذان"><input id="qs" placeholder="اكتب اسم الموظف…" autocomplete="off" style="flex:1;min-width:160px"></div>
-    <p class="note" id="qdh" style="margin:6px 0 0;font-weight:700;color:var(--pri)"></p>
+    <div id="qdh"></div>
     <div id="qres" class="emps" style="margin-top:8px"></div>
     <p class="note">اختر النوع والتاريخ، ثم اضغط على اسم الموظف ليُسجَّل استئذانه معتمدًا.</p>
   </div>
@@ -687,8 +696,12 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)g
 /* requests page */
 function dateChips(box,cur,on){const t=today(),opts=[[t,'اليوم'],[addD(t,-1),'أمس']];
   box.innerHTML=opts.map(([d,l])=>`<button data-d="${d}" class="${d===cur?'on':''}">${l}</button>`).join('');box.onclick=e=>{const b=e.target.closest('[data-d]');if(b)on(b.dataset.d)}}
+function relD(s){const n=Math.round((new Date(s+'T12:00:00')-new Date(D.today+'T12:00:00'))/864e5);return n===0?'اليوم':n===-1?'أمس':n===1?'غدًا':n<0?`قبل ${-n} ${-n<=10?'أيام':'يومًا'}`:`بعد ${n} ${n<=10?'أيام':'يومًا'}`}
+const isWE=s=>{const g=new Date(s+'T12:00:00').getDay();return g===5||g===6};
+function dCard(s){const d=new Date(s+'T12:00:00');return`<div class="dcard${isWE(s)?' we':''}"><span class="dn">${dayName(s)}</span><span class="dt"><b>${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}م</b><small>${hj(s,'dmy')}${isWE(s)?' · ⚠ عطلة نهاية الأسبوع':''}</small></span><span class="rel">${relD(s)}</span><span class="nv"><button type="button" data-qn="1" title="اليوم التالي">›</button><button type="button" data-qn="-1" title="اليوم السابق">‹</button>${s!==D.today?'<button type="button" data-qn="0" title="اليوم" style="min-width:52px">اليوم</button>':''}</span></div>`}
+function grpH(s,L){const d=new Date(s+'T12:00:00'),cn=L.filter(x=>x.d===s).length;return`<div class="grp${isWE(s)?' we':''}"><span class="dn">${dayName(s)}</span><span class="gd">${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}</span><small>${hj(s,'dmy')}</small><span class="rel">${relD(s)}</span><span class="gc">${cn} ${cn>2&&cn<11?'طلبات':'طلب'}</span></div>`}
 function drawReq(){
-  $('qd').value=QD;$('qdh').textContent=`${fmtD(QD)} ${QD.slice(0,4)} · ${hj(QD,'dmy')}`;
+  $('qd').value=QD;$('qdh').innerHTML=dCard(QD);
   document.querySelectorAll('#qty button').forEach(b=>b.classList.toggle('on',+b.dataset.t===QT));
   const q=norm($('qs').value),has=new Map();D.recs.filter(r=>r.d===QD&&r.st!==NO&&tyI(r.ty)===QT).forEach(r=>has.set(r.n,r));
   const list=D.emps.filter(e=>e.a&&nmHas(e.n,q)).slice(0,q?40:0);
@@ -698,13 +711,13 @@ function drawReq(){
   $('pdep').innerHTML=`<option value="">كل الإدارات (${PA.length})</option>`+pdeps.map(d=>`<option value="${esc(d)}"${d===pd?' selected':''}>${esc(d)} (${pc(d)})</option>`).join('');
   const P=PA.filter(r=>!pd||r.dep===pd).sort((a,b)=>b.d.localeCompare(a.d)||a.dep.localeCompare(b.dep)||a.n.localeCompare(b.n,'ar'));
   $('okall').hidden=P.length<2;if(!$('okall').dataset.sure)$('okall').textContent=pd?'✓ اعتماد طلبات '+pd:'✓ اعتماد الكل';
-  let h='',last='';P.forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${hj(r.d,'dmy')}</small></div>`}
+  let h='',last='';P.forEach(r=>{if(r.d!==last){last=r.d;h+=grpH(r.d,P)}
     h+=`<div class="it pe"><div><b>${esc(r.n)} ${tyChip(r)}</b><small><span class="dot" style="background:${dcol(r.dep)};width:8px;height:8px"></span> ${esc(r.dep)} · سجّله: ${esc(r.by)} · ${esc(r.t.slice(11))}</small></div><div class="row"><button class="btn ok sm" data-ok="${r.id}">✓ اعتماد</button><button class="btn gh sm" data-no="${r.id}">✕ رفض</button></div></div>`});
   const cw=wkStart(D.today);$('wdone').innerHTML=D.depts.length?`<div class="row" style="margin-bottom:8px">${D.depts.map(x=>{const w=(x.done||'').slice(0,10),ok=w===cw||w===addD(cw,-7)&&new Date(D.today+'T12:00:00').getDay()<2;return`<span class="chip ${ok?'c-ok':'c-n'}" title="${esc(x.done||'')}">${ok?'✓':'…'} ${esc(x.name)}${w?' · أنهى أسبوع '+fmtD(w).replace(/^\S+ /,''):' · لم يُنهِ'}</span>`}).join('')}</div>`:'';
   $('plist').innerHTML=h||(pd?`<p class="note ok-t">✓ لا توجد طلبات من ${esc(pd)} بانتظار الاعتماد.</p>`:'<p class="note ok-t">✓ لا توجد طلبات بانتظار الاعتماد.</p>');
 }
 $('qty').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){QT=+b.dataset.t;drawReq()}});
-$('qs').addEventListener('input',drawReq);$('qd').addEventListener('change',()=>{if($('qd').value){QD=$('qd').value;drawReq()}});
+$('qs').addEventListener('input',drawReq);$('qdh').addEventListener('click',e=>{const b=e.target.closest('[data-qn]');if(!b)return;const n=+b.dataset.qn;QD=n?addD(QD,n):D.today;drawReq()});$('qd').addEventListener('change',()=>{if($('qd').value){QD=$('qd').value;drawReq()}});
 $('qres').addEventListener('click',async e=>{const b=e.target.closest('[data-qa]');if(!b||b.disabled)return;const n=b.dataset.qa,d=QD,ty=TYPES[QT];b.disabled=true;
   const ex=D.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO&&tyI(r.ty)===QT),ot=D.recs.find(r=>r.n===n&&r.d===d&&r.st!==NO&&tyI(r.ty)!==QT);
   if(ot){toast(`${n} مسجّل له ${ot.ty||TYPES[0]} (${ot.st}) في هذا اليوم، ولا يُقبل أكثر من استئذان واحد في اليوم`,5000);b.disabled=false;return}
@@ -731,7 +744,7 @@ function drawLog(){
   const R=D.recs.filter(r=>r.d.slice(0,4)===YEAR&&(q||!fm||r.d.slice(0,7)===fm)&&(!fd||r.dep===fd)&&(!fs||r.st===fs)&&(!ft||(r.ty||TYPES[0])===ft)&&nmHas(r.n,q)).sort((a,b)=>b.d.localeCompare(a.d)||a.n.localeCompare(b.n));
   const c=s=>R.filter(r=>r.st===s).length,ct=i=>R.filter(r=>tyI(r.ty)===i).length;const nm=[...new Set(R.map(r=>r.n))];let es='';if(q&&nm.length===1){const A1=R.filter(r=>r.st===OK),mm=Array(12).fill(0);A1.forEach(r=>mm[+r.d.slice(5,7)-1]++);es=`<div class="esum"><b>${esc(nm[0])}</b> <small>${esc(empOf(nm[0])?.d||R[0].dep)}</small><div class="esm">${mm.map((v,i)=>`<span class="${v?'on':''}${D.limit&&v>+D.limit?' ov':''}" title="${MON[i]}"><small>${MON[i]}</small><b>${v||'·'}</b></span>`).join('')}</div></div>`}
   $('lsum').innerHTML=(q?'<span class="chip c-n">🔎 البحث يشمل كل '+YEAR+'</span> ':'')+`العدد: <b>${R.length}</b> (حضور متأخر ${ct(0)} · خروج مبكر ${ct(1)}) · معتمد ${c(OK)} · معلق ${c(PEND)} · مرفوض ${c(NO)}`;
-  let h='',last='';R.slice(0,400).forEach(r=>{if(r.d!==last){last=r.d;h+=`<div class="grp">${fmtD(r.d)} <small>${hj(r.d,'dmy')}</small></div>`}
+  let h='',last='';R.slice(0,400).forEach(r=>{if(r.d!==last){last=r.d;h+=grpH(r.d,R)}
     h+=`<div class="it ${r.st===OK?'ok':r.st===PEND?'pe':'no'}"><div><b>${esc(r.n)} ${tyChip(r)}${r.q?' <span class="chip c-q">⏳ بانتظار الإرسال</span>':''}</b><small>${esc(r.dep)} · ${esc(r.by)}</small></div><div class="row"><span class="chip ${stc(r.st)}">${r.st}</span>${r.st!==OK?`<button class="btn ok sm" data-lok="${r.id}">✓</button>`:''}<button class="btn gh sm" data-ldel="${r.id}" title="حذف">🗑</button></div></div>`});
   $('llist').innerHTML=es+(h||'<p class="note">لا توجد سجلات.</p>');
 }
