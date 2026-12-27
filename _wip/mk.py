@@ -1,0 +1,6 @@
+p=open('/home/claude/at/page.html').read()
+css=open('/home/claude/jlcss.txt').read()
+out=p.replace('__CSS__',css).replace('__LOGO__',open('/home/claude/at/logo.txt').read())
+open('/home/claude/at/at.html','w').write(out.replace('__GS__',open('/home/claude/at/gs.txt').read()))
+import os;os.makedirs('/home/claude/at/tst',exist_ok=True)
+open('/home/claude/at/tst/at.html','w').write(out.replace('__GS__','https://script.google.com/macros/s/TEST/exec'))

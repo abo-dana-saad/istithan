@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f6b4f">
+<meta name="robots" content="noindex">
+<title>الحضور والإجازات</title>
+<link rel="icon" href="icon-rased-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>__CSS__
+:root{--pri:#3f6b4f;--acc:#557f63;--acl:#edf3ef}
+.ent{width:100%;border-collapse:collapse;font-size:.86rem}
+.ent th,.ent td{border-bottom:1px solid var(--bd);padding:5px 4px;text-align:center;white-space:nowrap}
+.ent th{background:var(--acl);color:var(--pri);font-size:.78rem;position:sticky;top:0}
+.ent td.l{text-align:right;white-space:normal;min-width:150px}.ent td.l small{display:block;color:var(--mut);font-size:.74rem}
+.ent input{width:46px;min-height:32px;padding:3px 4px;text-align:center;border-radius:8px}
+.ent input.w{width:52px;background:#f7f8f6}
+.ent tr.has td.l b{color:var(--pri)}
+.tw{overflow:auto;max-height:70vh}
+.dlg{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:16px;overflow:auto}
+.dlg.on{display:flex}.dlg .card{width:min(1000px,100%);margin-top:20px}
+.chip{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:1px 9px;font-size:.76rem;margin:2px;background:#fff}
+.chip.bad{border-color:#f0c9c5;color:var(--ex);background:#fdf3f2}
+.rp table{width:100%;border-collapse:collapse;font-size:.84rem}
+.rp th,.rp td{border:1px solid var(--bd);padding:5px 6px;text-align:center}
+.rp th{background:var(--acl);color:var(--pri)}
+.rp td.l{text-align:right}.rp td.l small{display:block;color:var(--mut);font-size:.74rem}
+.rp tr.tot td{font-weight:700;background:#f6f8f6}
+.ecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ec{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;break-inside:avoid}
+.ec h4{margin:0 0 6px;font-size:.92rem;color:var(--pri)}.ec h4 small{display:block;color:var(--mut);font-weight:400;font-size:.76rem}
+.ec table{font-size:.8rem}.ec td,.ec th{padding:3px 5px}
+.ph{display:none}.ph span{display:block}.ph b{display:block}
+.sel{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.pct{color:var(--mut);font-size:.72rem;display:block}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hin"><div><h1>الحضور والإجازات</h1><p>المحكمة العامة بالمجمعة</p></div><a class="pill" href="./">↩ راصد</a></div></header>
+<main>
+  <div class="card" id="noauth" hidden><h2>لا توجد صلاحية</h2><p class="note">افتح هذه الصفحة من راصد على جهاز الإدارة.</p></div>
+  <div id="app" hidden>
+    <div class="card noprint"><div class="bar1">
+      <div class="yrb"><label class="f">السنة<select id="yr"></select></label><div class="sv" id="svst"></div></div>
+      <div class="row"><label class="btn sm" style="cursor:pointer">📄 استيراد PDF<input type="file" id="pdf" accept=".pdf,application/pdf" multiple hidden></label></div></div>
+      <p class="note" style="margin-bottom:0">ارفع تقارير «الحضور والانصراف» من النظام (ملف لكل موظف، وتقدر تختار عدة ملفات مرة وحدة) — تُحسب الأنواع لكل شهر تلقائيًا وتراجعها قبل الحفظ. لا يُحفظ رقم الهوية ولا تفاصيل الأيام.</p></div>
+    <div class="tabs noprint"><button data-t="in" class="on">الإدخال</button><button data-t="rp">التقرير</button></div>
+    <section id="v-in">
+      <div class="card noprint"><div class="mons" id="mons"></div></div>
+      <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 id="mt" style="margin:0"></h2><span class="row"><input id="fq" placeholder="بحث بالاسم" style="max-width:180px;min-height:32px"><label class="f" style="flex-direction:row;align-items:center;gap:6px">أيام العمل للكل<input id="wall" type="number" min="0" max="31" style="width:64px;min-height:32px"></label><button class="btn gh sm" id="wset">تطبيق</button></span></div>
+        <div class="tw"><table class="ent" id="ent"></table></div>
+        <p class="note">متفرق: إجازة اعتيادية أقل من ٥ أيام + الاضطرارية + غياب بعذر (المادة ١٥٦) · اعتيادي: ٥ أيام فأكثر · مرضي: مرضية + مرافقة مريض. تُحفظ الأرقام تلقائيًا.</p></div>
+    </section>
+    <section id="v-rp" hidden>
+      <div class="card noprint"><div class="sel">
+        <label class="f">من شهر<select id="rf"></select></label><label class="f">إلى شهر<select id="rt"></select></label>
+        <label class="f">الإدارة<select id="rd"><option value="">كل الإدارات</option></select></label>
+        <label class="f">الترتيب<select id="rs"><option value="n">بالاسم</option><option value="t">الأكثر إجازات وغيابًا</option><option value="0">الأكثر مرضيًا</option><option value="3">الأكثر غيابًا</option><option value="5">الأكثر تأخرًا</option></select></label>
+        <label class="f">العرض<select id="rv"><option value="t">جدول</option><option value="c">بطاقة لكل موظف</option><option value="b">الاثنان</option></select></label>
+        <button class="btn sm" id="prt">🖨 طباعة / PDF</button></div></div>
+      <div class="card rp" id="rpo"></div>
+    </section>
+  </div>
+</main>
+<div class="dlg" id="imd"><div class="card">
+  <h2>مراجعة الاستيراد</h2>
+  <p class="note" id="imn"></p>
+  <div class="tw"><table class="ent" id="imt"></table></div>
+  <p class="note bad" id="imm"></p>
+  <div class="row"><button class="btn" id="imok">حفظ</button><button class="btn gh" id="imx">إلغاء</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const GS='__GS__',AKK='istithan-ak',AK=(()=>{try{return localStorage.getItem(AKK)}catch(e){return null}})();
+const LOGO='__LOGO__';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tT;function toast(t,ms=3000){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,ms)}
+async function gs(o,ms=45000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(GS,{method:'POST',body:JSON.stringify({...o,ak:AK}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const TY=['مرضي','متفرق','اعتيادي','غياب','مهمة','حضور متأخر','خروج مبكر','أخرى'],LV=[0,1,2,3,4];
+let ROWS=[],EMPS=[],YR='',MI=0,PEND={},SVT=0;
+const key=(m,n)=>m+'|'+n,R=()=>{const o={};ROWS.forEach(r=>o[key(r.m,r.n)]=r);return o};
+const mk=(y,i)=>y+'-'+String(i+1).padStart(2,'0');
+const wdDef=m=>{const [y,mm]=m.split('-').map(Number),d=new Date(y,mm-1,1);let n=0;while(d.getMonth()===mm-1){const w=d.getDay();if(w!==5&&w!==6)n++;d.setDate(d.getDate()+1)}return n};
+const today=new Date(),TY0=String(today.getFullYear());
+/* ---------- names ---------- */
+const nrm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
+const toks=s=>nrm(s).split(' ').filter(w=>w&&w!=='بن'&&w!=='ابن'&&w!=='بنت');
+function matchEmp(name){const t=toks(name);if(!t.length)return '';let best='',bs=0;
+  EMPS.forEach(e=>{const u=toks(e.n);if(!u.length||u[0]!==t[0])return;let s=0;t.forEach(w=>{if(u.includes(w))s++});if(u[u.length-1]===t[t.length-1])s+=.5;if(s>bs){bs=s;best=e.n}});
+  return bs>=2?best:''}
+/* ---------- load / save ---------- */
+async function load(){const r=await gs({a:'ad_at'}).catch(()=>({}));if(!r.ok){$('noauth').hidden=false;if(r.err&&r.err!=='auth')$('noauth').querySelector('p').textContent='تعذّر الاتصال، حدّث الصفحة';return}
+  ROWS=r.rows||[];EMPS=(r.emps||[]).sort((a,b)=>a.n.localeCompare(b.n,'ar'));$('app').hidden=false;
+  const ys=[...new Set([TY0,...ROWS.map(x=>x.m.slice(0,4))])].sort();$('yr').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
+  YR=ys.includes('2026')&&!ROWS.some(x=>x.m.startsWith(TY0))?'2026':TY0;$('yr').value=YR;
+  const ms=ROWS.filter(x=>x.m.startsWith(YR)).map(x=>+x.m.slice(5,7)-1);MI=ms.length?Math.max(...ms):today.getMonth();
+  const dl=[...new Set(EMPS.map(e=>e.d).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));$('rd').innerHTML='<option value="">كل الإدارات</option>'+dl.map(d=>`<option>${esc(d)}</option>`).join('');
+  drawIn();fillRp()}
+function svSt(t){$('svst').textContent=t}
+function queue(m,n){PEND[key(m,n)]=1;svSt('…');clearTimeout(SVT);SVT=setTimeout(flush,900)}
+async function flush(){const ks=Object.keys(PEND);if(!ks.length)return;PEND={};const o=R();
+  const rows=ks.map(k=>{const r=o[k];if(r)return{m:r.m,n:r.n,v:r.v,w:r.w};const [m,n]=k.split('|');return{m,n,del:1}});
+  const r=await gs({a:'ad_at_save',rows}).catch(()=>({}));if(r.ok){svSt('✓ محفوظ')}else{ks.forEach(k=>PEND[k]=1);svSt('⚠ لم يُحفظ');toast('تعذّر الحفظ — سيُعاد المحاولة');SVT=setTimeout(flush,5000)}}
+async function saveMany(rows){svSt('…');const r=await gs({a:'ad_at_save',rows},90000).catch(()=>({}));if(!r.ok){svSt('⚠ لم يُحفظ');return false}ROWS=r.rows||ROWS;svSt('✓ محفوظ');return true}
+/* ---------- entry ---------- */
+function drawIn(){const o=R();
+  $('mons').innerHTML=MON.map((m,i)=>{const k=mk(YR,i),c=ROWS.filter(r=>r.m===k).length;return`<button class="mon${i===MI?' on':''}" data-mi="${i}"><b>${m}</b><small>${c?c+' موظف':'—'}</small></button>`}).join('');
+  const M=mk(YR,MI),q=nrm($('fq').value);$('mt').textContent=`${MON[MI]} ${YR}`;$('wall').placeholder=wdDef(M);
+  const L=EMPS.filter(e=>!q||nrm(e.n).includes(q));
+  $('ent').innerHTML=`<thead><tr><th>الموظف</th>${TY.map(t=>`<th>${t}</th>`).join('')}<th>أيام العمل</th></tr></thead><tbody>${L.map(e=>{const r=o[key(M,e.n)];
+    return`<tr${r?' class="has"':''} data-n="${esc(e.n)}"><td class="l"><b>${esc(e.n)}</b><small>${esc(e.d||'')}</small></td>${TY.map((t,i)=>`<td><input type="number" min="0" max="31" inputmode="numeric" data-i="${i}" value="${r&&r.v[i]?r.v[i]:''}" aria-label="${t} — ${esc(e.n)}"></td>`).join('')}<td><input class="w" type="number" min="0" max="31" data-i="w" value="${r?r.w:''}" placeholder="${wdDef(M)}" aria-label="أيام العمل — ${esc(e.n)}"></td></tr>`}).join('')}</tbody>`}
+$('mons').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b)return;MI=+b.dataset.mi;drawIn()});
+$('fq').addEventListener('input',drawIn);
+$('yr').addEventListener('change',()=>{YR=$('yr').value;drawIn();fillRp()});
+$('ent').addEventListener('input',e=>{const inp=e.target.closest('input');if(!inp)return;const tr=inp.closest('tr'),n=tr.dataset.n,M=mk(YR,MI),o=R();
+  let r=o[key(M,n)];if(!r){r={m:M,n,v:Array(8).fill(0),w:wdDef(M)};ROWS.push(r)}
+  const v=Math.max(0,Math.min(31,Math.round(+inp.value||0)));if(inp.dataset.i==='w')r.w=inp.value===''?wdDef(M):v;else r.v[+inp.dataset.i]=v;
+  if(r.v.every(x=>!x)&&inp.dataset.i!=='w'&&!tr.querySelector('.w').value){ROWS=ROWS.filter(x=>x!==r);tr.classList.remove('has')}else tr.classList.add('has');
+  queue(M,n)});
+$('wset').addEventListener('click',()=>{const v=+$('wall').value;if(!v){toast('اكتب عدد أيام العمل');return}const M=mk(YR,MI);ROWS.filter(r=>r.m===M).forEach(r=>{r.w=v;queue(M,r.n)});drawIn();toast('طُبّق على موظفي الشهر المسجّلين')});
+/* ---------- PDF ---------- */
+let PDFJS=null;
+async function pdfLib(){if(PDFJS)return PDFJS;const v='5.4.530';PDFJS=await import(`https://cdn.jsdelivr.net/npm/pdfjs-dist@${v}/legacy/build/pdf.min.mjs`);PDFJS.GlobalWorkerOptions.workerSrc=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${v}/legacy/build/pdf.worker.min.mjs`;return PDFJS}
+const DEC=s=>[...s].map(ch=>{const c=ch.codePointAt(0);return(c>=0x370&&c<=0x3FF)||(c>=0x2B0&&c<=0x2FF)?String.fromCodePoint(c+0xFB00):ch}).join('').normalize('NFKC').replace(/\u0003/g,' ').replace(/[\u0000-\u0002\u0004-\u001F]/g,'').trim();
+const rev=s=>[...s].reverse().join('');
+async function parsePdf(file){const L=await pdfLib(),doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,T=[];
+  for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();tc.items.forEach(it=>{const s=DEC(it.str||'');if(s)T.push(s)})}
+  const days={};let buf=[];
+  for(let i=0;i<T.length;i++){const t=T[i];
+    if(/^14\d\d-\d\d-\d\d$/.test(t)){const nums=[];let j=i+1;while(j<T.length&&nums.length<3){if(/^\d+$/.test(T[j]))nums.push(T[j]);else if(nums.length&&!/^م$/.test(T[j]))break;j++}
+      if(nums.length===3&&nums[0].length===4){days[`${nums[0]}-${nums[1].padStart(2,'0')}-${nums[2].padStart(2,'0')}`]=nrm(buf.map(rev).join(' '));buf=[];i=j-1;continue}}
+    buf.push(t)}
+  let name=file.name.replace(/\.pdf$/i,'').split(/_-_| - |-_/)[0].replace(/_/g,' ').trim();
+  if(!toks(name).length){const h=T.map(rev).find(x=>/\d{10}/.test(x));if(h)name=h.replace(/\d+/g,' ')}
+  return{name,days}}
+function classify(days){const K=Object.keys(days).sort(),st=d=>days[d],cls={};
+  const off=s=>/نهايه|عيد|التاسيس|الوطني|رسميه/.test(s);
+  K.forEach(d=>{const s=st(d).replace(/عدد ايام الغياب|ايام الغياب/g,' ');let c=null;
+    if(off(s))c='off';else if(/بعذر/.test(s))c=1;else if(/مرضيه|مرافقه/.test(s))c=0;else if(/اضطراريه/.test(s))c=1;else if(/اعتياديه/.test(s))c='a';
+    else if(/غائب|غياب/.test(s))c=3;else if(/مهمه/.test(s))c=4;else if(/اجازه/.test(s))c=7;
+    cls[d]={c,late:/حضور متاخر/.test(s),early:/خروج مبكر/.test(s),s}});
+  const W=K.filter(d=>cls[d].c!=='off');let run=[];const endRun=()=>{const t=run.length>=5?2:1;run.forEach(d=>cls[d].c=t);run=[]};
+  W.forEach(d=>{if(cls[d].c==='a')run.push(d);else if(run.length)endRun()});if(run.length)endRun();
+  const M={},unk={};K.forEach(d=>{const m=d.slice(0,7),x=cls[d];const r=M[m]||(M[m]={v:Array(8).fill(0),w:0});if(x.c==='off')return;r.w++;
+    if(typeof x.c==='number')r.v[x.c]++;if(x.late)r.v[5]++;if(x.early)r.v[6]++;
+    if(x.c===7){const k=x.s.replace(/\s*(يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر|رمضان|شوال|الورديه|االساسيه|الاساسيه|صلےه).*$/,'').trim().slice(0,30);unk[k]=(unk[k]||0)+1}});
+  return{M,unk}}
+let IMP=[];
+$('pdf').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;svSt('⏳ قراءة الملفات…');IMP=[];
+  try{await pdfLib()}catch(x){svSt('');toast('تعذّر تحميل قارئ PDF — تأكد من الاتصال');return}
+  for(const f of fs){try{const p=await parsePdf(f),c=classify(p.days);IMP.push({file:f.name,name:p.name,emp:matchEmp(p.name),M:c.M,unk:c.unk,nd:Object.keys(p.days).length})}catch(x){IMP.push({file:f.name,err:1})}}
+  svSt('');drawImp()});
+function drawImp(){const ok=IMP.filter(x=>!x.err&&x.nd);
+  $('imn').textContent=`${IMP.length} ملف — راجع الموظف المطابق لكل ملف. تُستبدل أرقام الأشهر الموجودة في الملف لهذا الموظف.`;
+  const opt=s=>`<option value="">— اختر الموظف —</option>`+EMPS.map(e=>`<option${e.n===s?' selected':''}>${esc(e.n)}</option>`).join('');
+  $('imt').innerHTML=`<thead><tr><th>الملف / الموظف</th><th>الفترة</th>${TY.map(t=>`<th>${t}</th>`).join('')}<th>أيام العمل</th></tr></thead><tbody>${IMP.map((x,i)=>{
+    if(x.err||!x.nd)return`<tr><td class="l"><b>${esc(x.file)}</b><small class="bad">تعذّرت قراءة الملف — ليس تقرير حضور وانصراف؟</small></td><td colspan="${TY.length+2}"></td></tr>`;
+    const ms=Object.keys(x.M).sort(),t=Array(8).fill(0);let w=0;ms.forEach(m=>{x.M[m].v.forEach((v,k)=>t[k]+=v);w+=x.M[m].w});
+    return`<tr><td class="l"><select data-ii="${i}" style="min-width:200px;${x.emp?'':'border-color:var(--ex)'}">${opt(x.emp)}</select><small>${esc(x.name)}${Object.keys(x.unk).length?' · '+Object.entries(x.unk).map(([k,v])=>`<span class="chip">${esc(k)}: ${v}</span>`).join(''):''}</small></td>
+      <td>${ms.length?`${MON[+ms[0].slice(5)-1]}–${MON[+ms[ms.length-1].slice(5)-1]} ${ms[0].slice(0,4)}`:''}</td>${t.map(v=>`<td>${v||''}</td>`).join('')}<td>${w}</td></tr>`}).join('')}</tbody>`;
+  $('imm').textContent='';$('imd').classList.add('on')}
+$('imt').addEventListener('change',e=>{const s=e.target.closest('[data-ii]');if(s){IMP[+s.dataset.ii].emp=s.value;s.style.borderColor=s.value?'':'var(--ex)'}});
+$('imx').addEventListener('click',()=>$('imd').classList.remove('on'));
+$('imok').addEventListener('click',async()=>{const ok=IMP.filter(x=>!x.err&&x.nd);const miss=ok.filter(x=>!x.emp);if(miss.length){$('imm').textContent=`اختر الموظف لـ ${miss.length} ملف أو احذفها بإلغاء`;return}
+  const dup=ok.map(x=>x.emp).filter((n,i,a)=>a.indexOf(n)!==i);if(dup.length){$('imm').textContent='موظف مختار لأكثر من ملف: '+[...new Set(dup)].join('، ');return}
+  const rows=[];ok.forEach(x=>Object.entries(x.M).forEach(([m,r])=>rows.push({m,n:x.emp,v:r.v,w:r.w})));
+  const b=$('imok');b.disabled=true;b.textContent='جارٍ الحفظ…';const s=await saveMany(rows);b.disabled=false;b.textContent='حفظ';
+  if(!s){$('imm').textContent='تعذّر الحفظ، حاول مرة أخرى';return}$('imd').classList.remove('on');
+  const ys=[...new Set(rows.map(r=>r.m.slice(0,4)))];if(ys.length&&!ys.includes(YR)){YR=ys[0];if(![...$('yr').options].some(o=>o.value===YR))$('yr').insertAdjacentHTML('beforeend',`<option>${YR}</option>`);$('yr').value=YR}
+  drawIn();fillRp();toast(`حُفظت بيانات ${ok.length} موظف ✓`,4000)});
+/* ---------- report ---------- */
+function fillRp(){const opts=MON.map((m,i)=>`<option value="${i}">${m}</option>`).join('');const ms=ROWS.filter(r=>r.m.startsWith(YR)).map(r=>+r.m.slice(5)-1);
+  $('rf').innerHTML=opts;$('rt').innerHTML=opts;$('rf').value=ms.length?Math.min(...ms):0;$('rt').value=ms.length?Math.max(...ms):today.getMonth();drawRp()}
+['rf','rt','rd','rs','rv'].forEach(id=>$(id).addEventListener('change',drawRp));
+const pc=(v,w)=>w?(Math.round(v/w*1000)/10).toFixed(1)+'٪':'—';
+function drawRp(){let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t,f];const lo=mk(YR,f),hi=mk(YR,t),D=$('rd').value,dm={};EMPS.forEach(e=>dm[e.n]=e.d);
+  const A={};ROWS.filter(r=>r.m>=lo&&r.m<=hi).forEach(r=>{if(D&&dm[r.n]!==D)return;const x=A[r.n]||(A[r.n]={n:r.n,d:dm[r.n]||'',v:Array(8).fill(0),w:0});r.v.forEach((v,i)=>x.v[i]+=v);x.w+=r.w});
+  let L=Object.values(A);const tot=x=>LV.reduce((s,i)=>s+x.v[i],0)+x.v[7],S=$('rs').value;
+  L.sort(S==='n'?(a,b)=>a.n.localeCompare(b.n,'ar'):S==='t'?(a,b)=>tot(b)-tot(a)||a.n.localeCompare(b.n,'ar'):(a,b)=>b.v[+S]-a.v[+S]||a.n.localeCompare(b.n,'ar'));
+  const G={v:Array(8).fill(0),w:0};L.forEach(x=>{x.v.forEach((v,i)=>G.v[i]+=v);G.w+=x.w});
+  const per=f===t?`${MON[f]} ${YR}`:`${MON[f]} – ${MON[t]} ${YR}`,V=$('rv').value;
+  const head=`<div class="ph"><img src="${LOGO}" alt="شعار وزارة العدل" style="height:54px"><div><b>المملكة العربية السعودية — وزارة العدل</b><span>المحكمة العامة بالمجمعة — تقرير الحضور والإجازات والغياب</span><span>الفترة: ${per}${D?' — '+esc(D):''}</span></div></div>`;
+  if(!L.length){$('rpo').innerHTML=head+'<p class="note">لا توجد بيانات في هذه الفترة.</p>';return}
+  const kp=`<div class="kp" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">${[['موظفون',L.length],['أيام مرضي',G.v[0]],['أيام غياب',G.v[3]],['حضور متأخر',G.v[5]]].map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join('')}</div>`;
+  const tbl=`<h3 style="margin:6px 0">الملخص — ${per}</h3><div style="overflow:auto"><table><thead><tr><th>م</th><th>الموظف</th><th>أيام العمل</th>${TY.map((x,i)=>i===7&&!G.v[7]?'':`<th>${x}</th>`).join('')}<th>مجموع الإجازات والغياب</th><th>النسبة</th></tr></thead><tbody>
+    ${L.map((x,j)=>`<tr><td>${j+1}</td><td class="l"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></td><td>${x.w}</td>${x.v.map((v,i)=>i===7&&!G.v[7]?'':`<td>${v||''}</td>`).join('')}<td><b>${tot(x)}</b></td><td>${pc(tot(x),x.w)}</td></tr>`).join('')}
+    <tr class="tot"><td></td><td class="l">المجموع</td><td>${G.w}</td>${G.v.map((v,i)=>i===7&&!G.v[7]?'':`<td>${v}</td>`).join('')}<td>${tot(G)}</td><td>${pc(tot(G),G.w)}</td></tr></tbody></table></div>
+    <p class="note">النسبة = مجموع أيام الإجازات والغياب ÷ أيام العمل. الحضور المتأخر والخروج المبكر عدد مرات ولا تدخل في المجموع.</p>`;
+  const card=x=>{const rws=TY.map((ty,i)=>i===7&&!x.v[7]?'':`<tr><td>${i+1}</td><td class="l">${ty}</td><td>${x.v[i]}</td><td>${i<5||i===7?pc(x.v[i],x.w):'<small>مرات</small>'}</td></tr>`).join('');
+    return`<div class="ec"><h4>${esc(x.n)}<small>${esc(x.d)} · أيام العمل ${x.w}</small></h4><table><thead><tr><th>م</th><th>النوع</th><th>العدد</th><th>النسبة</th></tr></thead><tbody>${rws}<tr class="tot"><td></td><td class="l">مجموع الإجازات والغياب</td><td>${tot(x)}</td><td>${pc(tot(x),x.w)}</td></tr></tbody></table></div>`};
+  $('rpo').innerHTML=head+kp+(V!=='c'?tbl:'')+(V!=='t'?`<h3 style="margin:14px 0 6px">بطاقات الموظفين</h3><div class="ecs">${L.map(card).join('')}</div>`:'')}
+$('prt').addEventListener('click',()=>print());
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('v-in').hidden=b.dataset.t!=='in';$('v-rp').hidden=b.dataset.t!=='rp';if(b.dataset.t==='rp')drawRp()});
+if(!AK){$('noauth').hidden=false}else load();
+</script>
+</body>
+</html>
