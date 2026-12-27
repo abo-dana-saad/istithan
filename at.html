@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2c3e5c">
 <meta name="robots" content="noindex">
-<title>الحضور والإجازات</title>
+<title>الحضور والإجازات والحسم</title>
 <link rel="icon" href="icon-rased-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,13 +110,13 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
 </style>
 </head>
 <body>
-<header class="hero"><div class="hin"><div><h1>الحضور والإجازات</h1><p>المحكمة العامة بالمجمعة</p></div><a class="pill" href="./">↩ راصد</a></div></header>
+<header class="hero"><div class="hin"><div><h1>الحضور والإجازات والحسم</h1><p>المحكمة العامة بالمجمعة</p></div><a class="pill" href="./">↩ راصد</a></div></header>
 <main>
   <div class="card" id="noauth" hidden><h2>لا توجد صلاحية</h2><p class="note">افتح هذه الصفحة من راصد على جهاز الإدارة.</p></div>
   <div id="app" hidden>
     <div class="card noprint"><div class="bar1">
       <div class="yrb"><label class="f">السنة<select id="yr"></select></label><div class="sv" id="svst"></div></div>
-      <div class="row"><label class="btn sm" style="cursor:pointer">📄 استيراد PDF<input type="file" id="pdf" accept=".pdf,application/pdf" multiple hidden></label></div></div>
+      <div class="row"><label class="btn sm" style="cursor:pointer">📄 استيراد PDF<input type="file" id="pdf" accept=".pdf,application/pdf" multiple hidden></label><button class="btn gh sm" id="mig">📥 نقل الحسم القديم</button></div></div>
       <p class="note" style="margin-bottom:0">ارفع تقارير «الحضور والانصراف» (ملف لكل موظف) و/أو «بيان المتغيبين» الشهري (يُؤخذ منه حسم الأيام والساعات وتواريخ الغياب) — يتعرّف على نوع الملف تلقائيًا، وتراجع قبل الحفظ. لا يُحفظ رقم الهوية ولا تفاصيل الأيام.</p></div>
     <div class="tabs noprint"><button data-t="in" class="on">الإدخال</button><button data-t="rp">التقرير</button></div>
     <section id="v-in">
@@ -258,10 +258,25 @@ function drawImp(){const A=IMP.filter(x=>x.kind==='att'),S=IMP.filter(x=>x.kind=
   S.forEach(x=>{const i=IMP.indexOf(x),M=x.m?mk(x.y,x.m-1):'';
     h+=`<thead><tr><th colspan="2" style="text-align:right">بيان المتغيبين — ${esc(x.file)} · الشهر <select data-sm="${i}" style="min-height:30px">${MON.map((n,k)=>`<option value="${k+1}"${k+1===x.m?' selected':''}>${n}</option>`).join('')}</select> <input data-sy="${i}" value="${x.y}" style="width:70px;min-height:30px"> · ${x.rows.length} موظف</th><th>حسم أيام</th><th>حسم ساعات</th><th colspan="2">تواريخ الغياب</th><th colspan="2">غياب في تقرير الحضور</th></tr></thead><tbody>${x.rows.map((r,j)=>{const a=o[key(M,r.emp)],ga=a?a.v[3]:null;
       return`<tr><td class="l" colspan="2"><select data-si="${i}:${j}" style="min-width:220px;${r.emp?'':'border-color:var(--ex)'}">${empOpt(r.emp)}</select><small>${esc(r.name)}</small></td><td><b>${r.days||''}</b></td><td><b>${r.hrs||''}</b></td><td colspan="2">${r.dts.join('، ')}</td><td colspan="2">${ga==null?'<small>—</small>':ga===r.days?`${ga} ✓`:`<b style="color:var(--ex)">${ga} ⚠</b>`}</td></tr>`}).join('')}</tbody>`});
+  IMP.forEach((x,i)=>{if(x.kind!=='mig')return;const nT=x.rows.filter(r=>!r.skip).length;
+    h+=`<thead><tr><th style="text-align:right"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ma="${i}" ${x.rows.every(r=>r.skip||r.on)?'checked':''} style="width:auto;min-height:0">الموظف</label></th><th>الشهر</th><th>حسم أيام</th><th>تواريخ الغياب</th><th>مستبعد (جمعة/سبت)</th><th>حسم ساعات</th><th>الحالة</th></tr></thead><tbody>${x.rows.map((r,j)=>`<tr${r.skip?' style="opacity:.55"':''}><td class="l"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-mr="${i}:${j}" ${r.on?'checked':''}${r.skip?' disabled':''} style="width:auto;min-height:0"><b>${esc(r.n)}</b></label>${r.unk?'<small class="bad">ليس في قائمة الموظفين الحالية</small>':''}</td><td>${MON[+r.m.slice(5)-1]} ${r.m.slice(0,4)}</td><td><b>${r.a.length||''}</b></td><td>${r.a.join('، ')}</td><td>${r.we.length?`<b style="color:var(--ex)">${r.we.join('، ')}</b>`:''}</td><td><b>${r.h||''}</b></td><td>${r.skip?'<small>الشهر فيه بيان متغيبين — يُعتمد البيان</small>':'سيُنقل'}</td></tr>`).join('')}</tbody>`;
+    $('imn').innerHTML=`نقل الحسم المسجّل في قسم الحسم القديم: ${nT} سطر (موظف/شهر). أيام الجمعة والسبت المسجّلة غيابًا تُستبعد تلقائيًا (بالأحمر). راجع التواريخ — لو فيها يوم عطلة رسمية عدّله بعد النقل من جدول الإدخال. الأشهر اللي رفعت لها بيان متغيبين ما تتغيّر.`});
   $('imt').innerHTML=h;$('imm').textContent='';$('imd').classList.add('on')}
+$('mig').addEventListener('click',async()=>{const b=$('mig');b.disabled=true;svSt('⏳ قراءة قسم الحسم القديم…');
+  try{const Y0=2025,Y1=new Date().getFullYear()+1,all=[];
+    for(let y=Y0;y<=Y1;y++){const r=await gs({a:'ad_get',year:String(y)},90000).catch(()=>null);if(r&&r.ded)r.ded.forEach(k=>{if(String(k.d||'').startsWith(String(y))&&!all.some(z=>z.id&&z.id===k.id))all.push(k)})}
+    const SM=new Set(ROWS.filter(r=>r.v[8]||r.v[9]||r.dt).map(r=>r.m)),G={},EN=new Set(EMPS.map(e=>e.n));
+    all.forEach(k=>{const m=String(k.d).slice(0,7),g=G[m+'|'+k.n]||(G[m+'|'+k.n]={m,n:k.n,a:[],we:[],h:0});
+      if(k.k==='a'){const d=+String(k.d).slice(8,10),w=new Date(+m.slice(0,4),+m.slice(5)-1,d).getDay();if(!d)return;(w===5||w===6?g.we:g.a).push(d)}else if(k.k==='h')g.h+=+k.v||0});
+    const rows=Object.values(G).map(g=>({...g,a:[...new Set(g.a)].sort((p,q)=>p-q),we:[...new Set(g.we)].sort((p,q)=>p-q),skip:SM.has(g.m),unk:!EN.has(g.n)})).filter(g=>g.a.length||g.h||g.we.length).map(g=>({...g,on:!g.skip}))
+      .sort((p,q)=>p.m<q.m?-1:p.m>q.m?1:p.n.localeCompare(q.n,'ar'));
+    svSt('');if(!rows.length){toast('ما فيه حسم مسجّل في القسم القديم');return}IMP=[{kind:'mig',rows}];drawImp()}
+  catch(e){svSt('');toast('تعذّر قراءة القسم القديم')}finally{b.disabled=false}});
 $('imt').addEventListener('change',e=>{const s=e.target.closest('[data-ii]');if(s){IMP[+s.dataset.ii].emp=s.value;s.style.borderColor=s.value?'':'var(--ex)';return}
   const t=e.target.closest('[data-si]');if(t){const[i,j]=t.dataset.si.split(':').map(Number);IMP[i].rows[j].emp=t.value;t.style.borderColor=t.value?'':'var(--ex)';return}
   const m=e.target.closest('[data-sm]');if(m){IMP[+m.dataset.sm].m=+m.value;drawImp();return}
+  const mr=e.target.closest('[data-mr]');if(mr){const[i,j]=mr.dataset.mr.split(':').map(Number);IMP[i].rows[j].on=mr.checked;return}
+  const ma=e.target.closest('[data-ma]');if(ma){IMP[+ma.dataset.ma].rows.forEach(r=>{if(!r.skip)r.on=ma.checked});drawImp();return}
   const y=e.target.closest('[data-sy]');if(y){IMP[+y.dataset.sy].y=+y.value||+YR;drawImp()}});
 $('imx').addEventListener('click',()=>$('imd').classList.remove('on'));
 $('imok').addEventListener('click',async()=>{const A=IMP.filter(x=>x.kind==='att'&&x.nd),S=IMP.filter(x=>x.kind==='st'),N=null;
@@ -272,10 +287,12 @@ $('imok').addEventListener('click',async()=>{const A=IMP.filter(x=>x.kind==='att
   const rows=[];A.forEach(x=>Object.entries(x.M).forEach(([m,r])=>rows.push({m,n:x.emp,v:r.v.slice(0,8).concat([N,N]),w:r.w})));
   S.forEach(x=>{const M=mk(x.y,x.m-1),seen=new Set();x.rows.filter(r=>r.emp).forEach(r=>{seen.add(r.emp);rows.push({m:M,n:r.emp,v:Array(8).fill(N).concat([r.days,r.hrs]),dt:r.dts.join(','),w:R()[key(M,r.emp)]?N:wdDef(M)})});
     ROWS.filter(r=>r.m===M&&!seen.has(r.n)&&(r.v[8]||r.v[9]||r.dt)).forEach(r=>rows.push({m:M,n:r.n,v:Array(8).fill(N).concat([0,0]),dt:'',w:N}))});
+  const MG=IMP.filter(x=>x.kind==='mig');MG.forEach(x=>x.rows.filter(r=>r.on&&!r.skip).forEach(r=>rows.push({m:r.m,n:r.n,v:Array(8).fill(N).concat([r.a.length,r.h]),dt:r.a.join(','),w:R()[key(r.m,r.n)]?N:wdDef(r.m)})));
+  if(!rows.length){$('imm').textContent='ما فيه شي محدد للحفظ';return}
   const b=$('imok');b.disabled=true;b.textContent='جارٍ الحفظ…';const s=await saveMany(rows);b.disabled=false;b.textContent='حفظ';
   if(!s){$('imm').textContent='تعذّر الحفظ، حاول مرة أخرى';return}$('imd').classList.remove('on');
   const ys=[...new Set(rows.map(r=>r.m.slice(0,4)))];if(ys.length&&!ys.includes(YR)){YR=ys[0];if(![...$('yr').options].some(o=>o.value===YR))$('yr').insertAdjacentHTML('beforeend',`<option>${YR}</option>`);$('yr').value=YR}
-  drawIn();fillRp();toast(`حُفظ ✓ ${A.length?A.length+' تقرير حضور':''}${A.length&&S.length?' و':''}${S.length?S.length+' بيان متغيبين':''}`,4000)});
+  drawIn();fillRp();toast(MG.length?`نُقل ${rows.length} سطر من القسم القديم ✓`:`حُفظ ✓ ${A.length?A.length+' تقرير حضور':''}${A.length&&S.length?' و':''}${S.length?S.length+' بيان متغيبين':''}`,4000)});
 /* ---------- report ---------- */
 function fillRp(){const opts=MON.map((m,i)=>`<option value="${i}">${m}</option>`).join('');const ms=ROWS.filter(r=>r.m.startsWith(YR)).map(r=>+r.m.slice(5)-1);
   $('rf').innerHTML=opts;$('rt').innerHTML=opts;$('rf').value=ms.length?Math.min(...ms):0;$('rt').value=ms.length?Math.max(...ms):today.getMonth();drawRp()}

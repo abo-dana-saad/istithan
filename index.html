@@ -311,14 +311,14 @@ td.ka{color:var(--ex);font-weight:700}td.kh{color:var(--t2);font-weight:700}.rtb
   <h3 class="hsec">اليومي</h3>
   <div class="hmt">
     <button class="tile" data-go="req" style="--tc:#136f63"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ttx"><b>الاستئذان</b><small id="hi-ist"></small></span></button>
-    <button class="tile" data-go="ded" style="--tc:#a63d40"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg></span><span class="ttx"><b>الحسم</b><small id="hi-ded"></small></span></button>
+    <a class="tile" href="at.html" style="--tc:#a63d40"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg></span><span class="ttx"><b>الحضور والإجازات والحسم</b><small id="hi-ded"></small></span></a>
   </div>
   <h3 class="hsec">السجلات</h3>
   <div class="hmt">
     <a class="tile" href="mh.html" style="--tc:#0f5c4a"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 12h6M9 16h3"/></svg></span><span class="ttx"><b>المحاضر</b><small id="hi-mh"></small></span></a>
     <a class="tile" id="tcar" href="car.html" style="--tc:#0e5f66"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2M9 17h6M3 11h15M10 11V6"/></svg></span><span class="ttx"><b>حركة السيارة</b><small id="hi-car"></small></span></a>
     <a class="tile" href="jl.html" style="--tc:#8a5a2b"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="ttx"><b>الجلسات</b><small>إحصاء شهري للجلسات</small></span></a>
-    <a class="tile" href="at.html" style="--tc:#2c3e5c"><span class="tic"><svg class="ti" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg></span><span class="ttx"><b>الحضور والإجازات</b><small>المرضي والمتفرق والغياب</small></span></a>
+    
   </div>
   <h3 class="hsec">الإدارة</h3>
   <div class="hmt">
@@ -563,7 +563,11 @@ let D=null,PAGE='home',YEAR=null,QD=null,QT=0;
 const Y0=2027,curY=t=>String(Math.max(Y0,+String(t||ymd(new Date())).slice(0,4))),nowY=t=>String(t||ymd(new Date())).slice(0,4);
 try{D=JSON.parse(ls.get(CK)||'null')}catch(e){}
 const today=()=>D&&D.today||ymd(new Date());
-async function load(quiet){try{const r=await gs({a:'ad_get',ak:AK,year:YEAR||nowY(today())});if(r.err){toast(errT(r),5000);if(r.err==='auth')$('gate').hidden=false;return false}
+function mergeDed(old,at,y,emps){y=String(y);const p2=i=>String(i).padStart(2,'0'),EM={};(emps||(D&&D.emps)||[]).forEach(e=>EM[e.n]=e.d);const R=(at||[]).filter(r=>String(r.m).startsWith(y)),SM=new Set(R.filter(r=>r.v[8]||r.v[9]||r.dt).map(r=>r.m)),out=(old||[]).filter(k=>!SM.has(String(k.d).slice(0,7)));
+  R.forEach(r=>{if(!SM.has(r.m))return;const dep=EM[r.n]||'',ds=String(r.dt||'').split(',').map(Number).filter(Boolean);
+    ds.forEach(d=>out.push({id:'at_'+r.m+r.n+d,n:r.n,dep,k:'a',d:r.m+'-'+p2(d),v:1}));for(let i=ds.length;i<(+r.v[8]||0);i++)out.push({id:'at_'+r.m+r.n+'u'+i,n:r.n,dep,k:'a',d:r.m+'-01',v:1,u:1});
+    if(+r.v[9])out.push({id:'at_'+r.m+r.n+'h',n:r.n,dep,k:'h',d:r.m,v:+r.v[9]})});return out}
+async function load(quiet){try{const y0=YEAR||nowY(today()),[r,ra]=await Promise.all([gs({a:'ad_get',ak:AK,year:y0}),gs({a:'ad_at',ak:AK}).catch(()=>null)]);if(!r.err){r.at=ra&&ra.ok?ra.rows||[]:(D&&D.at)||[];r.dedRaw=r.ded||[];r.ded=mergeDed(r.dedRaw,r.at,y0,r.emps)}if(r.err){toast(errT(r),5000);if(r.err==='auth')$('gate').hidden=false;return false}
     D=r;oqMerge();ls.set(CK,JSON.stringify(D));if(!YEAR)YEAR=nowY(D.today);if(!QD)QD=D.today;render();oqUI();if(oqGet().length)setTimeout(oqFlush,300);return true}
   catch(e){if(D){const t=ymd(new Date());if(t>D.today)D.today=t}if(!quiet)toast('لا يوجد اتصال، تُعرض آخر بيانات محفوظة',4000);render();oqUI();return false}}
 function oqMerge(){if(!D)return;oqGet().filter(x=>x.a==='ad_add').forEach(x=>{if(!D.recs.some(r=>r.id==='q_'+x.qid))D.recs.push({id:'q_'+x.qid,d:x.d,n:x.n,dep:empOf(x.n)?.d||'',st:OK,by:'الإدارة',t:'',at:'',ty:x.ty,q:1})})}
@@ -676,7 +680,7 @@ function setSec(k){if(k)document.body.dataset.sec=k;else delete document.body.da
 const PTITLE={req:'الاستئذان',log:'الاستئذان',stat:'الاستئذان',ded:'الحسم المنفذ',org:'الهيكل',set:'الإعدادات'};
 function drawHome(){if(!$('hlogo').src)$('hlogo').src=ORG_LOGO;const m=D.today.slice(0,7),pend=D.recs.filter(r=>r.st===PEND).length,mo=D.recs.filter(r=>r.st===OK&&r.d.slice(0,7)===m).length;
   $('hi-ist').innerHTML=(pend?`<span class="bad-t">${pend} بانتظار الاعتماد</span>`:'✓ لا طلبات معلّقة')+`<br>هذا الشهر: ${mo}`;
-  const dm=(D.ded||[]).filter(x=>x.d.slice(0,7)===m);$('hi-ded').innerHTML=`هذا الشهر: ${dm.length}`;
+  const dm=(D.ded||[]).filter(x=>x.d.slice(0,7)===m);{const da=dm.filter(x=>x.k==='a').length,dh=dm.filter(x=>x.k==='h').reduce((t,x)=>t+(+x.v||0),0);$('hi-ded').innerHTML=da||dh?`حسم هذا الشهر: ${[da?da+' يوم':'',dh?dh+' ساعة':''].filter(Boolean).join(' · ')}`:'المرضي والمتفرق والغياب والحسم'}
   const f=d=>d?d.replace(/-/g,'/')+'م':'—',L=D.mhl||{};const C=D.car;$('hi-car').innerHTML=C?((C.open&&C.open.length)?(C.open.length>1?`<span class="bad-t">${C.open.length} سيارات خارج</span>`:`<span class="bad-t">مع ${esc(C.open[0].rc)} منذ ${esc(C.open[0].to)}</span>`):(C.cars>1?'✓ السيارات موجودة':'✓ السيارة موجودة'))+`<br>حركات الشهر: ${C.month}`:'سجل الحركة والبيان الشهري';$('hi-mh').innerHTML=D.mhl?`آخر مياه: ${f(L.w)}<br>آخر صرف: ${f(L.s)}`:'محاضر المياه والصرف'}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
 
@@ -1076,7 +1080,7 @@ const ymEnd=ym=>`${ym}-${p2(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate())
 const HMY=(()=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric'})}catch(e){return null}})();
 const hjMY=s=>{try{return HMY.format(new Date(s+'T12:00:00')).replace(/[\u200e\u200f]/g,'').replace(/\s*هـ/,'').trim()}catch(e){return''}};
 const ymHj=ym=>{const a=hjMY(ym+'-01'),b=hjMY(ymEnd(ym)),sp=x=>[x.replace(/\s*\d+$/,''),(x.match(/\d+$/)||[''])[0]],[am,ay]=sp(a),[bm,by]=sp(b);return am===bm?a:ay===by?`${am} – ${bm} ${by}`:`${a} – ${b}`};
-async function dedYear(y){if(y===YEAR)return KDS();if(KYC[y])return KYC[y];try{const r=await gs({a:'ad_get',ak:AK,year:y});if(r.ok!==0&&r.ded){KYC[y]=r.ded;return r.ded}}catch(e){}return null}
+async function dedYear(y){if(y===YEAR)return KDS();if(KYC[y])return KYC[y];try{const r=await gs({a:'ad_get',ak:AK,year:y});if(r.ok!==0&&r.ded){KYC[y]=mergeDed(r.ded,D.at,y);return KYC[y]}}catch(e){}return null}
 function openEC(n){const e=empOf(n),K=KDS().filter(k=>k.n===n);EC={n,dep:e?e.d:(K[0]?.dep||''),f:'',t:''};
   EC.t=D.today;EC.f=ymAdd(D.today.slice(0,7),-11)+'-01';
   $('eid').value='';$('emg').value=ls.get('ist-mgr-'+EC.dep)||'';$('esg').checked=false;sgUI();if(!ls.get('ist-mysig'))gs({a:'ad_mysig',ak:AK}).then(r=>{if(r&&r.sig){ls.set('ist-mysig',r.sig);ls.set('ist-mysig-sv','1');sgUI()}}).catch(()=>{});else if(!ls.get('ist-mysig-sv'))gs({a:'ad_mysig',ak:AK,set:ls.get('ist-mysig')}).then(r=>{if(r&&r.ok)ls.set('ist-mysig-sv','1')}).catch(()=>{});
@@ -1097,7 +1101,7 @@ async function drawEC(){if($('ecard').hidden)return;
   $('ecpap').innerHTML=`<div class="ehd">وزارة العدل<br>المحكمة العامة بالمجمعة</div><h1 style="margin-bottom:14px">بطاقة موظف</h1>
    <div class="einf"><div><span>الاسم:</span> <b>${esc(EC.n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(EC.dep)}</b></div></div><div class="eper"><span>الفترة:</span> من <b>${hj(EC.f,'dmy')}</b> (${gd(EC.f)}م) إلى <b>${hj(EC.t,'dmy')}</b> (${gd(EC.t)}م)</div>
    <table><colgroup><col style="width:21%"><col style="width:11%"><col style="width:54%"><col style="width:14%"></colgroup><thead><tr><th>الشهر</th><th>أيام الغياب المنفذ</th><th>تواريخ الغياب</th><th>الساعات المحسومة</th></tr></thead><tbody>
-   ${rows.map(r=>`<tr><td class="l">${r.lab}</td><td>${r.a.length||'—'}</td><td>${r.a.length?r.a.map(k=>+k.d.slice(8)).join('، '):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
+   ${rows.map(r=>`<tr><td class="l">${r.lab}</td><td>${r.a.length||'—'}</td><td>${r.a.length?(r.a.filter(k=>!k.u).map(k=>+k.d.slice(8)).join('، ')||'')+(r.a.some(k=>k.u)?` ${r.a.filter(k=>!k.u).length?'+ ':''}${r.a.filter(k=>k.u).length} بدون تاريخ`:''):'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
    <tr class="tot"><td class="l">المجموع</td><td>${ta}</td><td></td><td>${th}</td></tr></tbody></table>
    <p style="margin:10px 0 0;font-weight:700">بلغ مجموع غياب المذكور (${ta}) ${ta>=3&&ta<=10?'أيام':'يومًا'}، ومجموع الساعات المحسومة (${th}) ${th>=3&&th<=10?'ساعات':'ساعة'} خلال الفترة المشار إليها.</p>
    <div class="esig"><b>مدير الإدارة</b>${$('esg').checked&&ls.get('ist-mysig')?`<img class="esgi" src="${ls.get('ist-mysig')}" alt="التوقيع">`:'<div class="sp"></div>'}<div class="mg">${mg?esc(mg):'<span class="blank" style="min-width:220px"></span>'}</div></div>`}
