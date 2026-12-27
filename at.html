@@ -108,6 +108,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
 .pct{color:var(--mut);font-size:.72rem;display:block}
 .ent input.dd{border-color:#e0b4b0}.ent input.dd:not(:placeholder-shown){background:#fdecec;border-color:#c0675e}.ent td.dd1,.ent th.dd1{border-right:2px solid #e0b4b0}.rp th.dh{background:#fdecec;color:#8a2a22}.wr{color:var(--ex);font-weight:700;cursor:help}
 .sortb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.sortb>span{font-size:.82rem;color:var(--mut);font-weight:700;margin-inline-end:2px}.sortb button{border:1.5px solid var(--bd);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.84rem;font-weight:600;color:var(--tx);cursor:pointer}.sortb button.on{background:var(--pri);border-color:var(--pri);color:#fff}.sortb button.dd{border-color:#e0b4b0;color:#8a2a22}.sortb button.dd.on{background:#8a2a22;border-color:#8a2a22;color:#fff}
+.rp .ph2{background:#eef1f6}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
       <div class="card noprint"><div class="sel">
         <label class="f">من شهر<select id="rf"></select></label><label class="f">إلى شهر<select id="rt"></select></label>
         <label class="f">الإدارة<select id="rd"><option value="">كل الإدارات</option></select></label>
-        <select id="rs" hidden><option value="n"></option><option value="t"></option><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option></select>
+        <select id="rs" hidden><option value="n"></option><option value="p"></option><option value="t"></option><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option></select>
         <label class="f">المحتوى<select id="rc"><option value="a">الكل</option><option value="l">الإجازات والغياب</option><option value="d">الحسم فقط</option></select></label>
         <label class="f">العرض<select id="rv"><option value="t">جدول</option><option value="c">بطاقة لكل موظف</option><option value="b">الاثنان</option></select></label>
         <button class="btn sm" id="prt">🖨 طباعة / PDF</button></div>
@@ -307,8 +308,8 @@ function fillRp(){const opts=MON.map((m,i)=>`<option value="${i}">${m}</option>`
   $('rf').innerHTML=opts;$('rt').innerHTML=opts;$('rf').value=ms.length?Math.min(...ms):0;$('rt').value=ms.length?Math.max(...ms):today.getMonth();drawRp()}
 ['rf','rt','rd','rs','rv','rc'].forEach(id=>$(id).addEventListener('change',drawRp));
 const pc=(v,w)=>w?(Math.round(v/w*1000)/10).toFixed(1)+'٪':'—';
-const SB=[['n','بالاسم'],['t','الأكثر إجمالًا'],['0','مرضي'],['1','متفرق'],['2','اعتيادي'],['3','غياب'],['4','مهمة'],['5','حضور متأخر'],['6','خروج مبكر'],['7','أخرى'],['8','حسم أيام'],['9','حسم ساعات']];
-function drawSB(){const C=$('rc').value,v=$('rs').value,ok=k=>k==='n'||(C==='d'?k==='8'||k==='9':C==='l'?k!=='8'&&k!=='9':true)&&!(C==='d'&&k==='t');
+const SB=[['n','بالاسم'],['t','الأكثر إجمالًا'],['0','مرضي'],['1','متفرق'],['2','اعتيادي'],['3','غياب'],['4','مهمة'],['5','حضور متأخر'],['6','خروج مبكر'],['p','استئذانًا (تأخر + خروج)'],['7','أخرى'],['8','حسم أيام'],['9','حسم ساعات']];
+function drawSB(){const C=$('rc').value,v=$('rs').value,ok=k=>k==='n'||(C==='d'?k==='8'||k==='9':C==='l'?k!=='8'&&k!=='9':true)&&!(C==='d'&&(k==='t'||k==='p'));
   if(!ok(v))$('rs').value='n';$('rsb').innerHTML='<span>الترتيب:</span>'+SB.filter(([k])=>ok(k)).map(([k,t])=>`<button type="button" data-sk="${k}" class="${k==='8'||k==='9'?'dd ':''}${$('rs').value===k?'on':''}">${k==='n'||k==='t'?t:(k==='9'?'الأكثر ':'الأكثر ')+t}</button>`).join('')}
 $('rsb').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;$('rs').value=b.dataset.sk;drawRp()});
 function drawRp(){drawSB();let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t,f];const lo=mk(YR,f),hi=mk(YR,t),D=$('rd').value,C=$('rc').value,dm={};EMPS.forEach(e=>dm[e.n]=e.d);
@@ -317,7 +318,7 @@ function drawRp(){drawSB();let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t
     if(r.dt)x.dts.push(MON[+r.m.slice(5)-1]+': '+r.dt.split(',').join('، '));if(SM.has(r.m)&&r.v[3]!==r.v[8])x.mis.push(`${MON[+r.m.slice(5)-1]} (غياب ${r.v[3]} / حسم ${r.v[8]})`)});
   const tot=x=>LV.reduce((s,i)=>s+x.v[i],0)+x.v[7],S=$('rs').value;
   let L=Object.values(A);if(C==='d')L=L.filter(x=>x.v[8]||x.v[9]||x.mis.length);
-  L.sort(S==='n'?(a,b)=>a.n.localeCompare(b.n,'ar'):S==='t'?(a,b)=>tot(b)-tot(a)||a.n.localeCompare(b.n,'ar'):(a,b)=>b.v[+S]-a.v[+S]||a.n.localeCompare(b.n,'ar'));
+  L.sort(S==='n'?(a,b)=>a.n.localeCompare(b.n,'ar'):S==='t'?(a,b)=>tot(b)-tot(a)||a.n.localeCompare(b.n,'ar'):S==='p'?(a,b)=>(b.v[5]+b.v[6])-(a.v[5]+a.v[6])||a.n.localeCompare(b.n,'ar'):(a,b)=>b.v[+S]-a.v[+S]||a.n.localeCompare(b.n,'ar'));
   const G={v:z(),w:0};L.forEach(x=>{x.v.forEach((v,i)=>G.v[i]+=v);G.w+=x.w});
   const per=f===t?`${MON[f]} ${YR}`:`${MON[f]} – ${MON[t]} ${YR}`,V=$('rv').value,ttl=C==='d'?'تقرير الحسم (الغياب والساعات)':C==='l'?'تقرير الحضور والإجازات والغياب':'تقرير الحضور والإجازات والحسم';
   const head=`<div class="ph"><img src="${LOGO}" alt="شعار وزارة العدل" style="height:54px"><div><b>المملكة العربية السعودية — وزارة العدل</b><span>المحكمة العامة بالمجمعة — ${ttl}</span><span>الفترة: ${per}${D?' — '+esc(D):''}</span></div></div>`;
@@ -326,11 +327,11 @@ function drawRp(){drawSB();let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t
   const K=C==='d'?[['موظفون',L.length],['حسم أيام',G.v[8]],['حسم ساعات',G.v[9]],['اختلاف غياب/حسم',nMis]]:C==='l'?[['موظفون',L.length],['أيام مرضي',G.v[0]],['أيام غياب',G.v[3]],['حضور متأخر',G.v[5]]]:[['موظفون',L.length],['أيام مرضي',G.v[0]],['أيام غياب',G.v[3]],['حسم أيام',G.v[8]],['حسم ساعات',G.v[9]]];
   const kp=`<div class="kp" style="grid-template-columns:repeat(${K.length},1fr);margin-bottom:12px">${K.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join('')}</div>`;
   const th=i=>`<th${i>=8?' class="dh"':''}>${TY[i]}</th>`,mk2=x=>x.mis.length?` <span class="wr" title="${esc(x.mis.join(' — '))}">⚠</span>`:'';
-  const tbl=`<h3 style="margin:6px 0">الملخص — ${per}</h3><div style="overflow:auto"><table><thead><tr><th>م</th><th>الموظف</th>${LS?'<th>أيام العمل</th>':''}${IX.map(th).join('')}${LS?'<th>مجموع الإجازات والغياب</th><th>النسبة</th>':''}${C!=='l'?'<th>تواريخ الغياب</th>':''}</tr></thead><tbody>
-    ${L.map((x,j)=>`<tr><td>${j+1}</td><td class="l"><b>${esc(x.n)}</b>${C!=='l'?mk2(x):''}<small>${esc(x.d)}</small></td>${LS?`<td>${x.w}</td>`:''}${IX.map(i=>`<td>${x.v[i]||''}</td>`).join('')}${LS?`<td><b>${tot(x)}</b></td><td>${pc(tot(x),x.w)}</td>`:''}${C!=='l'?`<td class="l"><small style="display:block">${esc(x.dts.join(' · '))}</small></td>`:''}</tr>`).join('')}
-    <tr class="tot"><td></td><td class="l">المجموع</td>${LS?`<td>${G.w}</td>`:''}${IX.map(i=>`<td>${G.v[i]}</td>`).join('')}${LS?`<td>${tot(G)}</td><td>${pc(tot(G),G.w)}</td>`:''}${C!=='l'?'<td></td>':''}</tr></tbody></table></div>
-    <p class="note">${LS?'النسبة = مجموع أيام الإجازات والغياب ÷ أيام العمل. الحضور المتأخر والخروج المبكر عدد مرات ولا تدخل في المجموع. ':''}${C!=='l'?'الحسم من «بيان المتغيبين» الشهري (حسم الأيام والساعات المنفّذة). ⚠ = عدد أيام الغياب في تقرير الحضور يختلف عن حسم الأيام في البيان لنفس الشهر.':''}</p>`;
-  const card=x=>{const rws=IX.filter(i=>i!==7||x.v[7]).map((i,k)=>`<tr><td>${k+1}</td><td class="l">${TY[i]}</td><td>${x.v[i]}</td><td>${i<5||i===7?pc(x.v[i],x.w):i===9?'<small>ساعة</small>':i===8?'<small>يوم</small>':'<small>مرات</small>'}</td></tr>`).join('');
+  const tbl=`<h3 style="margin:6px 0">الملخص — ${per}</h3><div style="overflow:auto"><table><thead><tr><th>م</th><th>الموظف</th>${LS?'<th>أيام العمل</th>':''}${IX.map(i=>th(i)+(i===6?'<th class="ph2">مجموع الاستئذان</th>':'')).join('')}${LS?'<th>مجموع الإجازات والغياب</th><th>النسبة</th>':''}${C!=='l'?'<th>تواريخ الغياب</th>':''}</tr></thead><tbody>
+    ${L.map((x,j)=>`<tr><td>${j+1}</td><td class="l"><b>${esc(x.n)}</b>${C!=='l'?mk2(x):''}<small>${esc(x.d)}</small></td>${LS?`<td>${x.w}</td>`:''}${IX.map(i=>`<td>${x.v[i]||''}</td>`+(i===6?`<td class="ph2"><b>${x.v[5]+x.v[6]||''}</b></td>`:'')).join('')}${LS?`<td><b>${tot(x)}</b></td><td>${pc(tot(x),x.w)}</td>`:''}${C!=='l'?`<td class="l"><small style="display:block">${esc(x.dts.join(' · '))}</small></td>`:''}</tr>`).join('')}
+    <tr class="tot"><td></td><td class="l">المجموع</td>${LS?`<td>${G.w}</td>`:''}${IX.map(i=>`<td>${G.v[i]}</td>`+(i===6?`<td class="ph2">${G.v[5]+G.v[6]}</td>`:'')).join('')}${LS?`<td>${tot(G)}</td><td>${pc(tot(G),G.w)}</td>`:''}${C!=='l'?'<td></td>':''}</tr></tbody></table></div>
+    <p class="note">${LS?'النسبة = مجموع أيام الإجازات والغياب ÷ أيام العمل. الحضور المتأخر والخروج المبكر عدد مرات ولا تدخل في المجموع، و«مجموع الاستئذان» = حضور متأخر + خروج مبكر. ':''}${C!=='l'?'الحسم من «بيان المتغيبين» الشهري (حسم الأيام والساعات المنفّذة). ⚠ = عدد أيام الغياب في تقرير الحضور يختلف عن حسم الأيام في البيان لنفس الشهر.':''}</p>`;
+  const card=x=>{const rws=IX.filter(i=>i!==7||x.v[7]).map((i,k)=>`<tr><td>${k+1}</td><td class="l">${TY[i]}</td><td>${x.v[i]}</td><td>${i<5||i===7?pc(x.v[i],x.w):i===9?'<small>ساعة</small>':i===8?'<small>يوم</small>':'<small>مرات</small>'}</td></tr>`+(i===6?`<tr class="ph2"><td></td><td class="l"><b>مجموع الاستئذان</b></td><td><b>${x.v[5]+x.v[6]}</b></td><td><small>مرات</small></td></tr>`:'')).join('');
     return`<div class="ec"><h4>${esc(x.n)}<small>${esc(x.d)}${LS?' · أيام العمل '+x.w:''}</small></h4><table><thead><tr><th>م</th><th>النوع</th><th>العدد</th><th>${LS?'النسبة':''}</th></tr></thead><tbody>${rws}${LS?`<tr class="tot"><td></td><td class="l">مجموع الإجازات والغياب</td><td>${tot(x)}</td><td>${pc(tot(x),x.w)}</td></tr>`:''}</tbody></table>${C!=='l'&&x.dts.length?`<p class="note" style="margin:6px 0 0">تواريخ الغياب — ${esc(x.dts.join(' · '))}</p>`:''}${C!=='l'&&x.mis.length?`<p class="note" style="margin:4px 0 0;color:var(--ex)">⚠ اختلاف: ${esc(x.mis.join(' · '))}</p>`:''}</div>`};
   $('rpo').innerHTML=head+kp+(V!=='c'?tbl:'')+(V!=='t'?`<h3 style="margin:14px 0 6px">بطاقات الموظفين</h3><div class="ecs">${L.map(card).join('')}</div>`:'')}
 $('prt').addEventListener('click',()=>print());
