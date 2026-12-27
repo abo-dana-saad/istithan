@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3f6b4f">
+<meta name="theme-color" content="#2c3e5c">
 <meta name="robots" content="noindex">
 <title>الحضور والإجازات</title>
 <link rel="icon" href="icon-rased-192.png">
@@ -74,13 +74,20 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
   @page{size:A4 landscape;margin:10mm}
 }
 
-:root{--pri:#3f6b4f;--acc:#557f63;--acl:#edf3ef}
+:root{--pri:#2c3e5c;--acc:#41577a;--acl:#eef1f6}
 .ent{width:100%;border-collapse:collapse;font-size:.86rem}
 .ent th,.ent td{border-bottom:1px solid var(--bd);padding:5px 4px;text-align:center;white-space:nowrap}
 .ent th{background:var(--acl);color:var(--pri);font-size:.78rem;position:sticky;top:0}
 .ent td.l{text-align:right;white-space:normal;min-width:150px}.ent td.l small{display:block;color:var(--mut);font-size:.74rem}
-.ent input{width:46px;min-height:32px;padding:3px 4px;text-align:center;border-radius:8px}
-.ent input.w{width:52px;background:#f7f8f6}
+.ent input{width:58px;min-height:40px;padding:4px;text-align:center;border-radius:9px;border:1.5px solid #b6bfcc;background:#fff;font-size:1rem;font-weight:700;color:var(--tx);-moz-appearance:textfield}
+.ent input::-webkit-outer-spin-button,.ent input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ent input:not(:placeholder-shown){background:#fff8e6;border-color:#d9b25a}
+.ent input::placeholder{color:#c9cfd8;font-weight:400}
+.ent input:focus{outline:3px solid #f0d58f;border-color:#b8860b;background:#fff}
+.ent input.w{width:60px;background:#f2f4f7;border-style:dashed;font-weight:600}
+.ent tbody tr:nth-child(even){background:#fafbfc}
+.ent tbody tr:hover{background:#f2f4f8}
+.ent th{font-size:.82rem;padding:8px 4px}
 .ent tr.has td.l b{color:var(--pri)}
 .tw{overflow:auto;max-height:70vh}
 .dlg{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:16px;overflow:auto}
@@ -176,7 +183,7 @@ function drawIn(){const o=R();
   const M=mk(YR,MI),q=nrm($('fq').value);$('mt').textContent=`${MON[MI]} ${YR}`;$('wall').placeholder=wdDef(M);
   const L=EMPS.filter(e=>!q||nrm(e.n).includes(q));
   $('ent').innerHTML=`<thead><tr><th>الموظف</th>${TY.map(t=>`<th>${t}</th>`).join('')}<th>أيام العمل</th></tr></thead><tbody>${L.map(e=>{const r=o[key(M,e.n)];
-    return`<tr${r?' class="has"':''} data-n="${esc(e.n)}"><td class="l"><b>${esc(e.n)}</b><small>${esc(e.d||'')}</small></td>${TY.map((t,i)=>`<td><input type="number" min="0" max="31" inputmode="numeric" data-i="${i}" value="${r&&r.v[i]?r.v[i]:''}" aria-label="${t} — ${esc(e.n)}"></td>`).join('')}<td><input class="w" type="number" min="0" max="31" data-i="w" value="${r?r.w:''}" placeholder="${wdDef(M)}" aria-label="أيام العمل — ${esc(e.n)}"></td></tr>`}).join('')}</tbody>`}
+    return`<tr${r?' class="has"':''} data-n="${esc(e.n)}"><td class="l"><b>${esc(e.n)}</b><small>${esc(e.d||'')}</small></td>${TY.map((t,i)=>`<td><input type="number" min="0" max="31" inputmode="numeric" data-i="${i}" value="${r&&r.v[i]?r.v[i]:''}" placeholder="0" aria-label="${t} — ${esc(e.n)}"></td>`).join('')}<td><input class="w" type="number" min="0" max="31" data-i="w" value="${r?r.w:''}" placeholder="${wdDef(M)}" aria-label="أيام العمل — ${esc(e.n)}"></td></tr>`}).join('')}</tbody>`}
 $('mons').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b)return;MI=+b.dataset.mi;drawIn()});
 $('fq').addEventListener('input',drawIn);
 $('yr').addEventListener('change',()=>{YR=$('yr').value;drawIn();fillRp()});
