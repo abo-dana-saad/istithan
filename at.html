@@ -107,6 +107,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
 .sel{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .pct{color:var(--mut);font-size:.72rem;display:block}
 .ent input.dd{border-color:#e0b4b0}.ent input.dd:not(:placeholder-shown){background:#fdecec;border-color:#c0675e}.ent td.dd1,.ent th.dd1{border-right:2px solid #e0b4b0}.rp th.dh{background:#fdecec;color:#8a2a22}.wr{color:var(--ex);font-weight:700;cursor:help}
+.sortb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.sortb>span{font-size:.82rem;color:var(--mut);font-weight:700;margin-inline-end:2px}.sortb button{border:1.5px solid var(--bd);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.84rem;font-weight:600;color:var(--tx);cursor:pointer}.sortb button.on{background:var(--pri);border-color:var(--pri);color:#fff}.sortb button.dd{border-color:#e0b4b0;color:#8a2a22}.sortb button.dd.on{background:#8a2a22;border-color:#8a2a22;color:#fff}
 </style>
 </head>
 <body>
@@ -129,10 +130,11 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
       <div class="card noprint"><div class="sel">
         <label class="f">من شهر<select id="rf"></select></label><label class="f">إلى شهر<select id="rt"></select></label>
         <label class="f">الإدارة<select id="rd"><option value="">كل الإدارات</option></select></label>
-        <label class="f">الترتيب<select id="rs"><option value="n">بالاسم</option><option value="t">الأكثر إجازات وغيابًا</option><option value="0">الأكثر مرضيًا</option><option value="3">الأكثر غيابًا</option><option value="5">الأكثر تأخرًا</option><option value="8">الأكثر حسم أيام</option><option value="9">الأكثر حسم ساعات</option></select></label>
+        <select id="rs" hidden><option value="n"></option><option value="t"></option><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option></select>
         <label class="f">المحتوى<select id="rc"><option value="a">الكل</option><option value="l">الإجازات والغياب</option><option value="d">الحسم فقط</option></select></label>
         <label class="f">العرض<select id="rv"><option value="t">جدول</option><option value="c">بطاقة لكل موظف</option><option value="b">الاثنان</option></select></label>
-        <button class="btn sm" id="prt">🖨 طباعة / PDF</button></div></div>
+        <button class="btn sm" id="prt">🖨 طباعة / PDF</button></div>
+        <div class="sortb" id="rsb"><span>الترتيب:</span></div></div>
       <div class="card rp" id="rpo"></div>
     </section>
   </div>
@@ -298,7 +300,11 @@ function fillRp(){const opts=MON.map((m,i)=>`<option value="${i}">${m}</option>`
   $('rf').innerHTML=opts;$('rt').innerHTML=opts;$('rf').value=ms.length?Math.min(...ms):0;$('rt').value=ms.length?Math.max(...ms):today.getMonth();drawRp()}
 ['rf','rt','rd','rs','rv','rc'].forEach(id=>$(id).addEventListener('change',drawRp));
 const pc=(v,w)=>w?(Math.round(v/w*1000)/10).toFixed(1)+'٪':'—';
-function drawRp(){let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t,f];const lo=mk(YR,f),hi=mk(YR,t),D=$('rd').value,C=$('rc').value,dm={};EMPS.forEach(e=>dm[e.n]=e.d);
+const SB=[['n','بالاسم'],['t','الأكثر إجمالًا'],['0','مرضي'],['1','متفرق'],['2','اعتيادي'],['3','غياب'],['4','مهمة'],['5','حضور متأخر'],['6','خروج مبكر'],['7','أخرى'],['8','حسم أيام'],['9','حسم ساعات']];
+function drawSB(){const C=$('rc').value,v=$('rs').value,ok=k=>k==='n'||(C==='d'?k==='8'||k==='9':C==='l'?k!=='8'&&k!=='9':true)&&!(C==='d'&&k==='t');
+  if(!ok(v))$('rs').value='n';$('rsb').innerHTML='<span>الترتيب:</span>'+SB.filter(([k])=>ok(k)).map(([k,t])=>`<button type="button" data-sk="${k}" class="${k==='8'||k==='9'?'dd ':''}${$('rs').value===k?'on':''}">${k==='n'||k==='t'?t:(k==='9'?'الأكثر ':'الأكثر ')+t}</button>`).join('')}
+$('rsb').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;$('rs').value=b.dataset.sk;drawRp()});
+function drawRp(){drawSB();let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t,f];const lo=mk(YR,f),hi=mk(YR,t),D=$('rd').value,C=$('rc').value,dm={};EMPS.forEach(e=>dm[e.n]=e.d);
   const SM=new Set(ROWS.filter(r=>r.v[8]||r.v[9]||r.dt).map(r=>r.m));
   const A={};ROWS.filter(r=>r.m>=lo&&r.m<=hi).forEach(r=>{if(D&&dm[r.n]!==D)return;const x=A[r.n]||(A[r.n]={n:r.n,d:dm[r.n]||'',v:z(),w:0,dts:[],mis:[]});r.v.forEach((v,i)=>x.v[i]+=v);x.w+=r.w;
     if(r.dt)x.dts.push(MON[+r.m.slice(5)-1]+': '+r.dt.split(',').join('، '));if(SM.has(r.m)&&r.v[3]!==r.v[8])x.mis.push(`${MON[+r.m.slice(5)-1]} (غياب ${r.v[3]} / حسم ${r.v[8]})`)});
