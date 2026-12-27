@@ -169,7 +169,7 @@ const today=new Date(),TY0=String(today.getFullYear());
 const nrm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
 const toks=s=>nrm(s).split(' ').filter(w=>w&&w!=='بن'&&w!=='ابن'&&w!=='بنت');
 function matchEmp(name){const t=toks(name);if(!t.length)return '';let best='',bs=0;
-  EMPS.forEach(e=>{const u=toks(e.n);if(!u.length||u[0]!==t[0])return;let s=0;t.forEach(w=>{if(u.includes(w))s++});if(u[u.length-1]===t[t.length-1])s+=.5;if(s>bs){bs=s;best=e.n}});
+  EMPS.forEach(e=>{const u=toks(e.n);if(!u.length||u[0]!==t[0])return;let s=0;t.forEach(w=>{if(u.includes(w))s++});if(u[u.length-1]===t[t.length-1])s+=.5;if(t.length>=3&&u.length>=3&&t[1]!==u[1])s-=1.5;if(s>bs){bs=s;best=e.n}});
   return bs>=2?best:''}
 /* ---------- load / save ---------- */
 async function load(){const r=await gs({a:'ad_at'}).catch(()=>({}));if(!r.ok){$('noauth').hidden=false;if(r.err&&r.err!=='auth')$('noauth').querySelector('p').textContent='تعذّر الاتصال، حدّث الصفحة';return}
@@ -234,15 +234,15 @@ function parseSt(IT){const rows=[];let y=0,m=0;
 function classify(days){const K=Object.keys(days).sort(),st=d=>days[d],cls={};
   const off=s=>/نهايه|عيد|التاسيس|الوطني|رسميه/.test(s);
   K.forEach(d=>{const s=st(d).replace(/عدد ايام الغياب|ايام الغياب/g,' ');let c=null;
-    if(off(s))c='off';else if(/بعذر/.test(s))c=1;else if(/مرضيه|مرافقه/.test(s))c=0;else if(/اضطراريه/.test(s))c=1;else if(/اعتياديه/.test(s))c='a';
+    if(/طي القيد|طي قيد|التقاعد|انتهاء الخدمه|انهاء الخدمه/.test(s))c='ret';else if(off(s))c='off';else if(/بعذر/.test(s))c=1;else if(/مرضيه|مرافقه/.test(s))c=0;else if(/اضطراريه/.test(s))c=1;else if(/اعتياديه/.test(s))c='a';
     else if(/غائب|غياب/.test(s))c=3;else if(/مهمه/.test(s))c=4;else if(/اجازه/.test(s))c=7;
     cls[d]={c,late:/حضور متاخر/.test(s),early:/خروج مبكر/.test(s),s}});
-  const W=K.filter(d=>cls[d].c!=='off');let run=[];const endRun=()=>{const t=run.length>=5?2:1;run.forEach(d=>cls[d].c=t);run=[]};
+  const W=K.filter(d=>cls[d].c!=='off'&&cls[d].c!=='ret');let run=[];const endRun=()=>{const t=run.length>=5?2:1;run.forEach(d=>cls[d].c=t);run=[]};
   W.forEach(d=>{if(cls[d].c==='a')run.push(d);else if(run.length)endRun()});if(run.length)endRun();
-  const M={},unk={};K.forEach(d=>{const m=d.slice(0,7),x=cls[d];const r=M[m]||(M[m]={v:z(),w:0,ld:[],ed:[]});if(x.c==='off')return;r.w++;
+  const M={},unk={};let ret=0;K.forEach(d=>{const m=d.slice(0,7),x=cls[d];const r=M[m]||(M[m]={v:z(),w:0,ld:[],ed:[]});if(x.c==='off')return;if(x.c==='ret'){ret++;return}r.w++;
     if(typeof x.c==='number')r.v[x.c]++;if(x.late){r.v[5]++;r.ld.push(d)}if(x.early){r.v[6]++;r.ed.push(d)}
     if(x.c===7){const k=x.s.replace(/\s*(يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر|رمضان|شوال|الورديه|االساسيه|الاساسيه|صلےه).*$/,'').trim().slice(0,30);unk[k]=(unk[k]||0)+1}});
-  return{M,unk}}
+  return{M,unk,ret}}
 let RSR=null;async function rsLoad(ys){RSR=RSR||{};for(const y of ys){if(RSR[y])continue;const r=await gs({a:'ad_get',year:String(y)},90000).catch(()=>null);if(!r||!r.recs)throw 0;RSR[y]=new Set(r.recs.filter(x=>x.st==='معتمد'&&x.d).map(x=>x.n+'|'+String(x.d).slice(0,10)))}}
 const inRS=(n,d)=>!!(RSR&&RSR[d.slice(0,4)]&&RSR[d.slice(0,4)].has(n+'|'+d));
 function adjRS(x){let cl=0,ce=0;const det=[];const M={};Object.entries(x.M).forEach(([m,r])=>{const v=r.v.slice(),ld=r.ld.filter(d=>!(x.emp&&inRS(x.emp,d))),ed=r.ed.filter(d=>!(x.emp&&inRS(x.emp,d)));
@@ -253,7 +253,7 @@ $('pdf').addEventListener('change',async e=>{const fs=[...e.target.files];e.targ
   try{await pdfLib()}catch(x){svSt('');toast('تعذّر تحميل قارئ PDF — تأكد من الاتصال');return}
   for(const f of fs){try{const{T,IT}=await readPdf(f);
       if(isSt(T)){const st=parseSt(IT);IMP.push({kind:'st',file:f.name,y:st.y||+YR,m:st.m,rows:st.rows.map(r=>({...r,emp:matchEmp(r.name)}))})}
-      else{const p=parseAtt(T,f.name),c=classify(p.days);IMP.push({kind:'att',file:f.name,name:p.name,emp:matchEmp(p.name),M:c.M,unk:c.unk,nd:Object.keys(p.days).length})}}
+      else{const p=parseAtt(T,f.name),c=classify(p.days);IMP.push({kind:'att',file:f.name,name:p.name,emp:c.ret?'':matchEmp(p.name),M:c.M,unk:c.unk,ret:c.ret,nd:Object.keys(p.days).length})}}
     catch(x){IMP.push({kind:'err',file:f.name})}}
   const ys=[...new Set(IMP.filter(x=>x.kind==='att'&&x.nd).flatMap(x=>Object.keys(x.M).map(m=>m.slice(0,4))))];
   if(ys.length){svSt('⏳ مطابقة الاستئذان مع راصد…');try{await rsLoad(ys)}catch(e){RSR=null;toast('تعذّر قراءة استئذان راصد — تُحسب الأذونات كلها',5000)}}
@@ -265,7 +265,7 @@ function drawImp(){const A=IMP.filter(x=>x.kind==='att'),S=IMP.filter(x=>x.kind=
   if(E.length)h+=`<tbody>${E.map(x=>`<tr><td class="l" colspan="13"><b>${esc(x.file)}</b> <small class="bad" style="display:inline">تعذّرت قراءة الملف</small></td></tr>`).join('')}</tbody>`;
   if(A.filter(x=>x.nd).length)h+=`<thead><tr><th>تقرير الحضور — الموظف</th><th>الفترة</th>${TY.slice(0,8).map(t=>`<th>${t}</th>`).join('')}<th>أيام العمل</th></tr></thead><tbody>${IMP.map((x,i)=>{if(x.kind!=='att'||!x.nd)return'';
     const J=adjRS(x),ms=Object.keys(J.M).sort(),t=z();let w=0;ms.forEach(m=>{J.M[m].v.forEach((v,k)=>t[k]+=v);w+=J.M[m].w});
-    return`<tr><td class="l"><select data-ii="${i}" style="min-width:200px;${x.emp?'':'border-color:var(--ex)'}">${empOpt(x.emp)}</select><small>${esc(x.name)}${J.det.length?` · <span class="chip" style="border-color:#9fc5b8;color:#136f63;background:#eef7f3" title="${esc(J.det.join('، '))}">منها مسجّل في راصد: ${J.cl?J.cl+' تأخر':''}${J.cl&&J.ce?' و':''}${J.ce?J.ce+' خروج':''} — ${J.det.map(d=>+d.slice(8)+'/'+ +d.slice(5,7)).join('، ')}</span>`:''}${Object.keys(x.unk).length?' · '+Object.entries(x.unk).map(([k,v])=>`<span class="chip">${esc(k)}: ${v}</span>`).join(''):''}</small></td>
+    return`<tr><td class="l"><select data-ii="${i}" style="min-width:200px;${x.emp?'':'border-color:var(--ex)'}">${empOpt(x.emp)}</select><small>${esc(x.name)}${x.ret?` · <span class="chip" style="border-color:#c0675e;color:#a8443a;background:#fdecec">⚠ الملف فيه «طي قيد / تقاعد» في ${x.ret} يوم — تأكد إنه الموظف الصحيح</span>`:''}${J.det.length?` · <span class="chip" style="border-color:#9fc5b8;color:#136f63;background:#eef7f3" title="${esc(J.det.join('، '))}">منها مسجّل في راصد: ${J.cl?J.cl+' تأخر':''}${J.cl&&J.ce?' و':''}${J.ce?J.ce+' خروج':''} — ${J.det.map(d=>+d.slice(8)+'/'+ +d.slice(5,7)).join('، ')}</span>`:''}${Object.keys(x.unk).length?' · '+Object.entries(x.unk).map(([k,v])=>`<span class="chip">${esc(k)}: ${v}</span>`).join(''):''}</small></td>
       <td>${ms.length?`${MON[+ms[0].slice(5)-1]}–${MON[+ms[ms.length-1].slice(5)-1]} ${ms[0].slice(0,4)}`:''}</td>${t.slice(0,8).map(v=>`<td>${v||''}</td>`).join('')}<td>${w}</td></tr>`}).join('')}</tbody>`;
   S.forEach(x=>{const i=IMP.indexOf(x),M=x.m?mk(x.y,x.m-1):'';
     h+=`<thead><tr><th colspan="2" style="text-align:right">بيان المتغيبين — ${esc(x.file)} · الشهر <select data-sm="${i}" style="min-height:30px">${MON.map((n,k)=>`<option value="${k+1}"${k+1===x.m?' selected':''}>${n}</option>`).join('')}</select> <input data-sy="${i}" value="${x.y}" style="width:70px;min-height:30px"> · ${x.rows.length} موظف</th><th>حسم أيام</th><th>حسم ساعات</th><th colspan="2">تواريخ الغياب</th><th colspan="2">غياب في تقرير الحضور</th></tr></thead><tbody>${x.rows.map((r,j)=>{const a=o[key(M,r.emp)],ga=a?a.v[3]:null;
