@@ -134,6 +134,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
         <label class="f">الإدارة<select id="rd"><option value="">كل الإدارات</option></select></label>
         <select id="rs" hidden><option value="n"></option><option value="p"></option><option value="t"></option><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option></select>
         <label class="f">المحتوى<select id="rc"><option value="a">الكل</option><option value="l">الإجازات والغياب</option><option value="d">الحسم فقط</option></select></label>
+        <label class="f">العدد<select id="rn"><option value="0">الكل</option><option value="10">الأكثر 10</option><option value="20">الأكثر 20</option><option value="30">الأكثر 30</option><option value="50">الأكثر 50</option></select></label>
         <label class="f">العرض<select id="rv"><option value="t">جدول</option><option value="c">بطاقة لكل موظف</option><option value="b">الاثنان</option></select></label>
         <button class="btn sm" id="prt">🖨 طباعة / PDF</button></div>
         <div class="sortb" id="rsb"><span>الترتيب:</span></div></div>
@@ -309,7 +310,8 @@ const RSM={},RSL={};async function rsmLoad(y){if(RSM[y]||RSL[y])return;RSL[y]=1;
     r.recs.forEach(x=>{if(x.st==='معتمد'&&String(x.d).startsWith(String(y)))add(x.n+'|'+String(x.d).slice(0,7),1,'d')});(r.old||[]).forEach(x=>add(x.n+'|'+y+'-'+String(x.mo).padStart(2,'0'),+x.c||0,'o'));RSM[y]=o;if(!$('v-rp').hidden)drawRp()}catch(e){RSL[y]=0}}
 function fillRp(){rsmLoad(YR);const opts=MON.map((m,i)=>`<option value="${i}">${m}</option>`).join('');const ms=ROWS.filter(r=>r.m.startsWith(YR)).map(r=>+r.m.slice(5)-1);
   $('rf').innerHTML=opts;$('rt').innerHTML=opts;$('rf').value=ms.length?Math.min(...ms):0;$('rt').value=+YR===today.getFullYear()?today.getMonth():ms.length?Math.max(...ms):11;$('rf').value=0;drawRp()}
-['rf','rt','rd','rs','rv','rc'].forEach(id=>$(id).addEventListener('change',drawRp));
+try{$('rn').value=localStorage.getItem('at-rn')||'0'}catch(e){}$('rn').addEventListener('change',()=>{try{localStorage.setItem('at-rn',$('rn').value)}catch(e){}});
+['rf','rt','rd','rs','rv','rc','rn'].forEach(id=>$(id).addEventListener('change',drawRp));
 const pc=(v,w)=>w?(Math.round(v/w*1000)/10).toFixed(1)+'٪':'—';
 const SB=[['0','مرضي'],['1','متفرق'],['2','اعتيادي'],['3','غياب'],['4','مهمة'],['5','حضور متأخر'],['6','خروج مبكر'],['p','الاستئذان (تأخر + خروج)'],['7','أخرى'],['8','حسم أيام'],['9','حسم ساعات']];
 let SEL=new Set();try{SEL=new Set(JSON.parse(localStorage.getItem('at-sel')||'[]'))}catch(e){}
@@ -321,6 +323,7 @@ function drawSB(){const C=$('rc').value,ok=k=>C==='d'?k==='8'||k==='9':C==='l'?k
 $('rsb').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk;
   if(k==='n'||k==='t'||k==='x'){SEL.clear();if(k!=='x')$('rs').value=k}else if(SEL.has(k))SEL.delete(k);else SEL.add(k)
   svSel();drawRp()});
+function cutN(L,met){const N=+$('rn').value;if(!N||L.length<=N)return L;const th=met(L[N-1]);return L.filter((x,i)=>i<N||met(x)===th)}
 function drawRp(){drawSB();const FOC=SEL.size>0;let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t,f];const lo=mk(YR,f),hi=mk(YR,t),D=$('rd').value,C=$('rc').value,dm={};EMPS.forEach(e=>dm[e.n]=e.d);
   const SM=new Set(ROWS.filter(r=>r.v[8]||r.v[9]||r.dt).map(r=>r.m));
   const A={};ROWS.filter(r=>r.m>=lo&&r.m<=hi).forEach(r=>{if(D&&dm[r.n]!==D)return;const x=A[r.n]||(A[r.n]={n:r.n,d:dm[r.n]||'',v:z(),w:0,dts:[],mis:[],rd:0,ro:0});r.v.forEach((v,i)=>x.v[i]+=v);x.w+=r.w;
@@ -332,12 +335,13 @@ function drawRp(){drawSB();const FOC=SEL.size>0;let f=+$('rf').value,t=+$('rt').
   const tot=x=>LV.reduce((s,i)=>s+x.v[i],0)+x.v[7],S=$('rs').value;
   let L=Object.values(A);if(C==='d')L=L.filter(x=>x.v[8]||x.v[9]||x.mis.length);else if(C==='l')L=L.filter(x=>x.w||x.v.slice(0,8).some(Boolean)||x.rd||x.ro);
   if(!FOC)L.sort(S==='n'?(a,b)=>a.n.localeCompare(b.n,'ar'):S==='t'?(a,b)=>tot(b)-tot(a)||a.n.localeCompare(b.n,'ar'):S==='p'?(a,b)=>pq(b)-pq(a)||a.n.localeCompare(b.n,'ar'):(a,b)=>b.v[+S]-a.v[+S]||a.n.localeCompare(b.n,'ar'));
+  const NC=+$('rn').value&&(FOC||S!=='n');if(!FOC&&S!=='n')L=cutN(L,S==='t'?tot:S==='p'?pq:x=>x.v[+S]);
   const G={v:z(),w:0,rd:0,ro:0,pq:0};L.forEach(x=>{x.v.forEach((v,i)=>G.v[i]+=v);G.w+=x.w;G.rd+=x.rd;G.ro+=x.ro;G.pq+=x.pq});
   const per=f===t?`${MON[f]} ${YR}`:`${MON[f]} – ${MON[t]} ${YR}`,V=$('rv').value,ttl=FOC?'تقرير '+SB.filter(x=>SEL.has(x[0])).map(x=>x[0]==='p'?'الاستئذان':x[1]).join(' و'):C==='d'?'تقرير الحسم (الغياب والساعات)':C==='l'?'تقرير الحضور والإجازات والغياب':'تقرير الحضور والإجازات والحسم';
-  const head=`<div class="ph"><img src="${LOGO}" alt="شعار وزارة العدل" style="height:54px"><div><b>المملكة العربية السعودية — وزارة العدل</b><span>المحكمة العامة بالمجمعة — ${ttl}</span><span>الفترة: ${per}${D?' — '+esc(D):''}</span></div></div>`;
+  const head=`<div class="ph"><img src="${LOGO}" alt="شعار وزارة العدل" style="height:54px"><div><b>المملكة العربية السعودية — وزارة العدل</b><span>المحكمة العامة بالمجمعة — ${ttl}</span><span>الفترة: ${per}${D?' — '+esc(D):''}${NC?' — الأكثر '+$('rn').value+(L.length>+$('rn').value?' (مع المتساوين: '+L.length+')':''):''}</span></div></div>`;
   if(!L.length){$('rpo').innerHTML=head+'<p class="note">لا توجد بيانات في هذه الفترة.</p>';return}
   if(FOC){const ks=SB.map(x=>x[0]).filter(k=>SEL.has(k)),val=(x,k)=>k==='p'?pq(x):x.v[+k],kn=ks.filter(k=>k!=='9').length?ks.filter(k=>k!=='9'):ks,sm=x=>kn.reduce((t,k)=>t+val(x,k),0),hh=x=>ks.includes('9')&&kn!==ks?x.v[9]:0,hasL=ks.some(k=>/^[012347]$/.test(k)),lv=x=>ks.filter(k=>/^[012347]$/.test(k)).reduce((t,k)=>t+x.v[+k],0),nm=k=>k==='p'?'مجموع الاستئذان':TY[+k],dd=k=>k==='8'||k==='9';
-    L=L.filter(x=>sm(x)>0||hh(x)>0).sort((a,b)=>sm(b)-sm(a)||hh(b)-hh(a)||a.n.localeCompare(b.n,'ar'));const GS=ks.map(k=>L.reduce((t,x)=>t+val(x,k),0)),GW=L.reduce((t,x)=>t+x.w,0),GL=L.reduce((t,x)=>t+lv(x),0);
+    L=cutN(L.filter(x=>sm(x)>0||hh(x)>0).sort((a,b)=>sm(b)-sm(a)||hh(b)-hh(a)||a.n.localeCompare(b.n,'ar')),x=>sm(x)*1e5+hh(x));const GS=ks.map(k=>L.reduce((t,x)=>t+val(x,k),0)),GW=L.reduce((t,x)=>t+x.w,0),GL=L.reduce((t,x)=>t+lv(x),0);
     const sub=ks.map(nm).join(' + ');if(!L.length){$('rpo').innerHTML=head+`<p class="note">لا يوجد موظف عنده ${esc(sub)} في هذه الفترة.</p>`;return}
     const K=[['موظفون',L.length],...ks.slice(0,5).map((k,i)=>[nm(k),GS[i]])];
     const kp=`<div class="kp" style="grid-template-columns:repeat(${K.length},1fr);margin-bottom:12px">${K.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join('')}</div>`;
