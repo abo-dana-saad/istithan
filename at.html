@@ -158,6 +158,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--m
 </div></div>
 <div class="dlg" id="ecd"><div class="card" style="max-width:860px">
   <div class="row noprint" style="flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px">
+    <label class="f">من شهر<input type="month" id="ecf" style="width:150px"></label><label class="f">إلى شهر<input type="month" id="ect" style="width:150px"></label>
     <label class="f">رقم الهوية (لا يُحفظ)<input id="eci" inputmode="numeric" style="width:150px"></label>
     <label class="f">مدير الإدارة<input id="ecm" style="width:200px"></label>
     <label class="f" id="ecsl" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="ecs" style="width:auto;min-height:0">توقيعي</label>
@@ -394,8 +395,9 @@ $('prt').addEventListener('click',()=>print());
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let ECN='';const HJ=(()=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){return null}})();
 const hjd=s=>{try{return HJ?HJ.format(new Date(s+'T12:00:00')).replace(/[\u200e\u200f]/g,''):''}catch(e){return''}},gd=s=>s.split('-').reverse().join('/');
-function drawEC(){const n=ECN;let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t,f];const dep=(EMPS.find(e=>e.n===n)||{}).d||'',ms=[];for(let i=f;i<=t;i++)ms.push(mk(YR,i));
-  const fd=ms[0]+'-01',ld=new Date(+YR,t+1,0),td=`${YR}-${String(t+1).padStart(2,'0')}-${String(ld.getDate()).padStart(2,'0')}`;
+function drawEC(){const n=ECN;let a1=$('ecf').value,a2=$('ect').value;if(!/^\d{4}-\d{2}$/.test(a1)||!/^\d{4}-\d{2}$/.test(a2))return;if(a1>a2)[a1,a2]=[a2,a1];const dep=(EMPS.find(e=>e.n===n)||{}).d||'',ms=[];
+  for(let y=+a1.slice(0,4),m=+a1.slice(5)-1;ms.length<36;m++){if(m>11){m=0;y++}const k=mk(y,m);ms.push(k);if(k>=a2)break}
+  const fd=ms[0]+'-01',le=ms[ms.length-1],ld=new Date(+le.slice(0,4),+le.slice(5),0),td=`${le}-${String(ld.getDate()).padStart(2,'0')}`;
   const R=ms.map(m=>{const r=ROWS.find(x=>x.n===n&&x.m===m),ds=r&&r.dt?r.dt.split(',').map(Number).filter(Boolean).sort((a,b)=>a-b):[],a=r?r.v[8]:0,h=r?r.v[9]:0;return{m,a,h,ds}});
   const ta=R.reduce((x,r)=>x+r.a,0),th=R.reduce((x,r)=>x+r.h,0),id=$('eci').value.trim(),mg=$('ecm').value.trim(),sg=lsg('ist-mysig');$('ecsl').hidden=!sg;
   const pl=(x,a,b)=>x>=3&&x<=10?a:b;
@@ -403,13 +405,13 @@ function drawEC(){const n=ECN;let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]
    <div class="einf"><div><span>الاسم:</span> <b>${esc(n)}</b></div><div><span>رقم الهوية:</span> ${id?`<b>${esc(id)}</b>`:'<span class="blank"></span>'}</div><div><span>الإدارة:</span> <b>${esc(dep)}</b></div></div>
    <div><span style="color:#555">الفترة:</span> من <b>${hjd(fd)}</b> (${gd(fd)}م) إلى <b>${hjd(td)}</b> (${gd(td)}م)</div>
    <table><thead><tr><th style="width:21%">الشهر</th><th style="width:12%">أيام الغياب المنفذ</th><th>تواريخ الغياب</th><th style="width:14%">الساعات المحسومة</th></tr></thead><tbody>
-   ${R.map(r=>`<tr><td class="l">${MON[+r.m.slice(5)-1]} ${YR}</td><td>${r.a||'—'}</td><td>${r.ds.length?r.ds.join('، ')+(r.a>r.ds.length?` + ${r.a-r.ds.length} بدون تاريخ`:''):r.a?r.a+' بدون تاريخ':'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
+   ${R.map(r=>`<tr><td class="l">${MON[+r.m.slice(5)-1]} ${r.m.slice(0,4)}</td><td>${r.a||'—'}</td><td>${r.ds.length?r.ds.join('، ')+(r.a>r.ds.length?` + ${r.a-r.ds.length} بدون تاريخ`:''):r.a?r.a+' بدون تاريخ':'—'}</td><td>${r.h||'—'}</td></tr>`).join('')}
    <tr class="tot"><td class="l">المجموع</td><td>${ta}</td><td></td><td>${th}</td></tr></tbody></table>
    <p style="margin:10px 0 0;font-weight:700">بلغ مجموع غياب المذكور (${ta}) ${pl(ta,'أيام','يومًا')}، ومجموع الساعات المحسومة (${th}) ${pl(th,'ساعات','ساعة')} خلال الفترة المشار إليها.</p>
    <div class="esig"><span>مدير الإدارة</span>${$('ecs').checked&&sg?`<img src="${sg}" alt="التوقيع">`:'<div style="height:16px"></div>'}<span>${mg?esc(mg):'<span class="blank" style="min-width:200px"></span>'}</span></div>`}
-$('rpo').addEventListener('click',e=>{const b=e.target.closest('[data-ec]');if(!b)return;ECN=b.dataset.ec;const dep=(EMPS.find(x=>x.n===ECN)||{}).d||'';$('eci').value='';$('ecm').value=lsg('ist-mgr-'+dep)||'';$('ecs').checked=false;drawEC();$('ecd').classList.add('on')});
+$('rpo').addEventListener('click',e=>{const b=e.target.closest('[data-ec]');if(!b)return;ECN=b.dataset.ec;const dep=(EMPS.find(x=>x.n===ECN)||{}).d||'';{let f=+$('rf').value,t=+$('rt').value;if(f>t)[f,t]=[t,f];$('ecf').value=mk(YR,f);$('ect').value=mk(YR,t)}$('eci').value='';$('ecm').value=lsg('ist-mgr-'+dep)||'';$('ecs').checked=false;drawEC();$('ecd').classList.add('on')});
 ['eci','ecm'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='ecm'){const dep=(EMPS.find(x=>x.n===ECN)||{}).d||'';lss('ist-mgr-'+dep,$('ecm').value.trim())}drawEC()}));
-$('ecs').addEventListener('change',drawEC);$('ecx2').addEventListener('click',()=>{$('ecd').classList.remove('on');$('eci').value=''});
+$('ecs').addEventListener('change',drawEC);['ecf','ect'].forEach(id=>$(id).addEventListener('change',drawEC));$('ecx2').addEventListener('click',()=>{$('ecd').classList.remove('on');$('eci').value=''});
 $('ecp').addEventListener('click',()=>{document.body.classList.add('ecpr');print();setTimeout(()=>document.body.classList.remove('ecpr'),500)});
 addEventListener('afterprint',()=>document.body.classList.remove('ecpr'));
 $('rpo').addEventListener('change',async e=>{const c=e.target.closest('[data-pf]');if(!c)return;c.disabled=true;const n=c.dataset.pf;const ok=await saveMany([c.checked?{m:PFM,n,v:[1,0,0,0,0,0,0,0,0,0],w:0}:{m:PFM,n,del:1}]);if(!ok)c.checked=!c.checked;drawRp();toast(ok?(c.checked?'اعتُمد استئذان '+n+' من ملفه':'رجع استئذان '+n+' إلى راصد'):'تعذّر الحفظ')});
